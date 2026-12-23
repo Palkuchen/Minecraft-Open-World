@@ -11,6 +11,7 @@ use crate::{
     Gate,
     figures::FigureState,
     kit,
+    level::{Level, Spot},
     restore::{prepare_items, restore},
 };
 
@@ -30,7 +31,10 @@ impl EventHandler<PlayerJoinEvent> for ArrivalHandler {
                     return;
                 }
             }
-            None => kit::equip(&join.player).await,
+            None => {
+                place(&join.player, &Level::start_spot()).await;
+                kit::equip(&join.player).await;
+            }
         }
         self.0.figures.set(&figure, FigureState::Active);
     }
@@ -39,16 +43,19 @@ impl EventHandler<PlayerJoinEvent> for ArrivalHandler {
 impl ArrivalHandler {
     async fn settle(&self, player: &Player, snapshot: &Snapshot) -> Result<(), String> {
         let items = prepare_items(snapshot)?;
-        let spot = self.0.level.spot(&snapshot.place);
-        player
-            .teleport(
-                spot.position,
-                Some(spot.yaw),
-                Some(spot.pitch),
-                player.get_world(),
-            )
-            .await;
+        place(player, &self.0.level.spot(&snapshot.place)).await;
         restore(player, snapshot, items).await;
         Ok(())
     }
+}
+
+async fn place(player: &Player, spot: &Spot) {
+    player
+        .teleport(
+            spot.position,
+            Some(spot.yaw),
+            Some(spot.pitch),
+            player.get_world(),
+        )
+        .await;
 }

@@ -41,6 +41,15 @@ impl Level {
             && floor(z) == self.gate_z
     }
 
+    /// Pumpkin picks a different spawn for every new world, so new figures get a fixed one.
+    pub const fn start_spot() -> Spot {
+        Spot {
+            position: (BLOCK_CENTER, STANDING_Y, BLOCK_CENTER),
+            yaw: 0.0,
+            pitch: 0.0,
+        }
+    }
+
     pub fn gate_spot(&self, offset_x: f64, yaw: f32, pitch: f32) -> Spot {
         Spot {
             position: (offset_x, STANDING_Y, self.arrival_z),

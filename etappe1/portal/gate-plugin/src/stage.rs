@@ -1,5 +1,7 @@
 use pumpkin_plugin_api::{
-    GameRule, GameRuleValue, Result, Server, common::BlockPos, host::world::BlockFlags,
+    GameRule, GameRuleValue, Result, Server,
+    common::BlockPos,
+    host::world::{BlockFlags, WorldSpawnLocation},
 };
 
 use crate::level::{FLOOR_Y, GATE_HALF_WIDTH, GATE_HEIGHT, Level};
@@ -14,6 +16,7 @@ pub async fn build(server: &Server, level: &Level) -> Result<()> {
         .next()
         .ok_or("the server has no world")?;
     world.set_game_rule(GameRule::SpawnMobs, GameRuleValue::Bool(false));
+    world.set_spawn_location(spawn_at_arrival(level));
     let side = GATE_HALF_WIDTH + 1;
     let top = FLOOR_Y + GATE_HEIGHT + 1;
     for x in -side..=side {
@@ -38,4 +41,18 @@ pub async fn build(server: &Server, level: &Level) -> Result<()> {
         }
     }
     Ok(())
+}
+
+/// Pumpkin sends the ground around the world spawn first. Arriving figures are moved to their
+/// place before the rest follows, so the spawn has to share their chunk or they sink in.
+fn spawn_at_arrival(level: &Level) -> WorldSpawnLocation {
+    WorldSpawnLocation {
+        pos: BlockPos {
+            x: 0,
+            y: FLOOR_Y + 1,
+            z: level.arrival_z.floor() as i32,
+        },
+        yaw: 0.0,
+        pitch: 0.0,
+    }
 }

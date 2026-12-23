@@ -19,7 +19,7 @@ Zwei Pumpkin-Server (Ebene A und B) laufen hinter einem Velocity-Proxy. Wer in d
 4. Ebene B holt die Figur ab und stellt sie vor das Portal.
 5. Speichert Ebene A danach noch einmal, lehnt der Dienst das ab. So entstehen keine doppelten Gegenstände.
 
-Antwortet B nicht, holt A die Figur nach 10 Sekunden zurück.
+Antwortet B nicht, holt A die Figur nach 6 Sekunden zurück.
 
 ## Benutzen
 

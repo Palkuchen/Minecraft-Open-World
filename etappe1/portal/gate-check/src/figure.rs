@@ -3,6 +3,15 @@ use azalea::{
     registry::{builtin::ItemKind, item::ItemStack},
 };
 
+const KIT_HEALTH: f32 = 13.0;
+const KIT_FOOD: u32 = 17;
+const KIT_ITEMS: [(ItemKind, i32); 4] = [
+    (ItemKind::IronSword, 1),
+    (ItemKind::Bread, 5),
+    (ItemKind::LeatherBoots, 1),
+    (ItemKind::Shield, 1),
+];
+
 /// Everything about a figure that must survive a crossing.
 #[derive(Clone, PartialEq)]
 pub struct Figure {
@@ -38,6 +47,26 @@ impl Figure {
         [ItemKind::IronSword, ItemKind::Bread]
             .iter()
             .all(|kind| self.inventory.iter().any(|item| item.kind() == *kind))
+    }
+
+    /// Names what differs from the kit every new figure starts with.
+    pub fn kit_problem(&self) -> Option<String> {
+        let total: i32 = self.inventory.iter().map(ItemStack::count).sum();
+        let kit_total: i32 = KIT_ITEMS.iter().map(|(_, count)| count).sum();
+        let has_items = KIT_ITEMS.iter().all(|(kind, count)| {
+            let owned = self.inventory.iter().filter(|item| item.kind() == *kind);
+            owned.map(ItemStack::count).sum::<i32>() == *count
+        });
+        let is_untouched = has_items
+            && total == kit_total
+            && self.food == KIT_FOOD
+            && (self.health - KIT_HEALTH).abs() < f32::EPSILON;
+        (!is_untouched).then(|| {
+            format!(
+                "not the test kit: {} health, {} food, {total} items",
+                self.health, self.food
+            )
+        })
     }
 
     pub fn differences(&self, other: &Self) -> Vec<String> {

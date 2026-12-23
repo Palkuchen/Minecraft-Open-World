@@ -12,7 +12,7 @@ use crate::{Gate, capture::capture, figures::FigureState};
 
 const PROXY_CHANNEL: &str = "bungeecord:main";
 const CONNECT_COMMAND: &str = "Connect";
-const ABORT_TICKS: u64 = 200;
+const ABORT_TICKS: u64 = 120;
 const GATE_CLOSED: &str = "Das Tor antwortet nicht. Versuche es gleich noch einmal.";
 
 pub async fn send_through_gate(gate: Arc<Gate>, player: Player, figure: String) {
