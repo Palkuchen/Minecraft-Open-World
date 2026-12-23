@@ -3,6 +3,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 START_TIMEOUT_SECONDS=60
+JAVA="$(find_java)"
 PLUGIN="$PORTAL_DIR/gate-plugin/target/wasm32-wasip3/release/gate_plugin.wasm"
 
 for port in $PROXY_PORT $LEVEL_A_PORT $LEVEL_B_PORT $HANDOVER_PORT; do
@@ -55,7 +56,9 @@ wait_for handover $HANDOVER_PORT
 start_level level-a $LEVEL_A_PORT level-b 10 7.5 grass_block
 start_level level-b $LEVEL_B_PORT level-a -10 -7.5 sand
 cp "$PORTAL_DIR/config/velocity.toml" "$RUNTIME_DIR/proxy/velocity.toml"
-launch proxy "$RUNTIME_DIR/proxy" java -Xms256M -Xmx512M -jar "$TOOLS_DIR/$VELOCITY_JAR"
+mkdir -p "$RUNTIME_DIR/proxy/plugins/bStats"
+echo "enabled=false" > "$RUNTIME_DIR/proxy/plugins/bStats/config.txt"
+launch proxy "$RUNTIME_DIR/proxy" "$JAVA" -Xms256M -Xmx512M -jar "$TOOLS_DIR/$VELOCITY_JAR"
 wait_for level-a $LEVEL_A_PORT
 wait_for level-b $LEVEL_B_PORT
 wait_for proxy $PROXY_PORT

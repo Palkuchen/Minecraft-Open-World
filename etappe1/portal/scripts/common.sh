@@ -17,3 +17,16 @@ source "$PORTAL_DIR/versions.env"
 is_open() {
     (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
 }
+
+# Velocity 4.4.1 needs Java 25.
+find_java() {
+    local candidate
+    for candidate in "${JAVA:-}" /usr/lib/jvm/java-25*/bin/java "$(command -v java)"; do
+        if [[ -x "$candidate" ]] && "$candidate" -version 2>&1 | grep -q 'version "\(2[5-9]\|[3-9][0-9]\)'; then
+            echo "$candidate"
+            return
+        fi
+    done
+    echo "Java 25 or newer is missing (Ubuntu: apt install openjdk-25-jre-headless)" >&2
+    return 1
+}

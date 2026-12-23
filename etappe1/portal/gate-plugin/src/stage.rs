@@ -1,4 +1,6 @@
-use pumpkin_plugin_api::{Result, Server, common::BlockPos, host::world::BlockFlags};
+use pumpkin_plugin_api::{
+    GameRule, GameRuleValue, Result, Server, common::BlockPos, host::world::BlockFlags,
+};
 
 use crate::level::{FLOOR_Y, GATE_HALF_WIDTH, GATE_HEIGHT, Level};
 
@@ -11,6 +13,7 @@ pub async fn build(server: &Server, level: &Level) -> Result<()> {
         .into_iter()
         .next()
         .ok_or("the server has no world")?;
+    world.set_game_rule(GameRule::SpawnMobs, GameRuleValue::Bool(false));
     let side = GATE_HALF_WIDTH + 1;
     let top = FLOOR_Y + GATE_HEIGHT + 1;
     for x in -side..=side {

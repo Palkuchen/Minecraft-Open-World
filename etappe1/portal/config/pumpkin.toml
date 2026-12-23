@@ -1,6 +1,6 @@
 # Test environment only: identities come from the proxy, so the port must stay on loopback.
 default_gamemode = "Survival"
-default_difficulty = "Peaceful"
+default_difficulty = "Easy"
 allow_nether = false
 allow_end = false
 spawn_protection = 0
