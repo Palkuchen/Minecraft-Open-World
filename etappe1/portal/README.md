@@ -27,7 +27,24 @@ Nötig sind Rust ab 1.97, für den Prüfbot zusätzlich Nightly, und Java ab 25.
 
     scripts/setup.sh                      # einmalig, baut unter anderem Pumpkin
     scripts/start.sh
-    (cd gate-check && cargo run --release -- 100)
+    (cd gate-check && cargo run --release --bin gate-check -- 100)
     scripts/stop.sh                       # mit --reset auch Welten und Figuren löschen
 
 Die Umgebung läuft im Offline-Modus und nimmt nur Verbindungen vom eigenen Rechner an. Sie darf nie aus dem Internet erreichbar sein.
+
+## Störfälle prüfen
+
+`gate-check` enthält ein zweites Programm für Störfälle. Vor jedem Lauf die Umgebung mit `stop.sh --reset` und `start.sh` frisch aufsetzen, sonst zählt `drops` liegen gebliebene Brote mit.
+
+    cd gate-check
+    cargo run --bin gate-trouble -- drops name1      # Brot kurz vor, in und nach dem Portal wegwerfen, danach zählen
+    cargo run --bin gate-trouble -- closed name2     # vorher Ebene B beenden, die Figur muss zurückkommen
+    cargo run --bin gate-trouble -- vanish name3 2   # Verbindung 2 Ticks nach dem Betreten trennen
+    cargo run --bin gate-trouble -- visit name3      # danach: Ausrüstung noch vollständig?
+
+## Bekannte Grenzen
+
+- **Serverabsturz:** Figuren werden alle 30 Sekunden, beim Wechsel und beim Verlassen gespeichert. Ein Absturz setzt eine Figur also um bis zu 30 Sekunden zurück. Gegenstände, die in dieser Zeit den Besitzer gewechselt haben, können dadurch fehlen oder doppelt sein.
+- **Anmelden:** Wer sich neu verbindet, landet immer auf Ebene A, auch wenn die Figur zuletzt auf B war. Ist A aus, kommt man nicht herein.
+- **Ladebildschirm:** Der Client durchläuft beim Wechsel die Konfigurationsphase. Ein kurzer Ladebildschirm ist zu erwarten, mit einem echten Client aber noch nicht geprüft.
+- **Zeiten:** Gemessen auf einem einzigen Rechner mit flachen Welten und einem Spieler.

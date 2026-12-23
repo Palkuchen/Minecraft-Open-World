@@ -1,6 +1,6 @@
 # Etappe 1: Schnittstelle zwischen Portal und Testbots
 
-Stand 23.12.2026, Entwurf 1. Ports, Versionen, Anmeldung und Koordinaten stehen fest.
+Stand 23.12.2026, Entwurf 2. Ports, Versionen, Anmeldung und Koordinaten stehen fest.
 Der Startbefehl ist getestet. Vorher einmal `setup.sh` ausführen. Änderungen stehen unten im Verlauf.
 
 ## Versionen
@@ -60,3 +60,5 @@ Während der Übergabe nimmt der alte Server keine Aktionen der Figur mehr an.
 - 23.12.2026: Entwurf 1
 - 23.12.2026: Ankunft korrigiert. Man kommt direkt vor dem Portal der neuen Ebene an, mit dem Rücken dazu.
 - 23.12.2026: Startbefehl getestet, Startausrüstung ergänzt.
+- 23.12.2026: Der Weltspawn liegt jetzt am Ankunftspunkt, damit Figuren bei der Ankunft nicht in den Boden sinken. Koordinaten und Ports sind unverändert.
+- 23.12.2026: Hinweis für Azalea-Bots: Azalea 0.17.0 meldet die geladene Welt nur einmal pro Verbindung. Nach einem Wechsel ignoriert Pumpkin den Bot deshalb zunächst. Abhilfe steht in `etappe1/portal/gate-check/src/client.rs`.
