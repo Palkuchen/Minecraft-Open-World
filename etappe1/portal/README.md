@@ -46,5 +46,5 @@ Die Umgebung läuft im Offline-Modus und nimmt nur Verbindungen vom eigenen Rech
 
 - **Serverabsturz:** Figuren werden alle 30 Sekunden, beim Wechsel und beim Verlassen gespeichert. Ein Absturz setzt eine Figur also um bis zu 30 Sekunden zurück. Gegenstände, die in dieser Zeit den Besitzer gewechselt haben, können dadurch fehlen oder doppelt sein.
 - **Anmelden:** Wer sich neu verbindet, landet immer auf Ebene A, auch wenn die Figur zuletzt auf B war. Ist A aus, kommt man nicht herein.
-- **Ladebildschirm:** Der Client durchläuft beim Wechsel die Konfigurationsphase. Ein kurzer Ladebildschirm ist zu erwarten, mit einem echten Client aber noch nicht geprüft.
+- **Ladebildschirm:** Der normale Client zeigt beim Wechsel rund eine Sekunde lang „Reconfiguring...“ und „Loading terrain...“, danach kurz nur Himmel (Messung der Testbots). Ohne Ladebildschirm geht es mit diesem Aufbau noch nicht.
 - **Zeiten:** Gemessen auf einem einzigen Rechner mit flachen Welten und einem Spieler.
