@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "Flat test level",
+    "min_format": 100,
+    "max_format": 999
+  }
+}

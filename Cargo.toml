@@ -1,0 +1,15 @@
+[workspace]
+resolver = "3"
+members = ["etappe1/portal/handover"]
+exclude = ["etappe1/portal/gate-plugin", "etappe1/bots"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0", features = ["float_roundtrip"] }
+thiserror = "2.0"

@@ -1,0 +1,24 @@
+# Test environment only: offline mode, so never expose this proxy to the internet.
+config-version = "2.9"
+bind = "127.0.0.1:25565"
+motd = "Etappe 1"
+show-max-players = 100
+online-mode = false
+force-key-authentication = false
+player-info-forwarding-mode = "modern"
+forwarding-secret-file = "forwarding.secret"
+
+[servers]
+level-a = "127.0.0.1:25601"
+level-b = "127.0.0.1:25602"
+try = ["level-a"]
+
+[forced-hosts]
+
+[advanced]
+login-ratelimit = 0
+bungee-plugin-message-channel = true
+failover-on-unexpected-server-disconnect = false
+
+[query]
+enabled = false
