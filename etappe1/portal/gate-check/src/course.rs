@@ -11,7 +11,7 @@ use crate::{
 };
 
 const CROSSING_TIMEOUT: Duration = Duration::from_secs(20);
-const SETTLE_TICKS: u32 = 20;
+const SETTLE_TICKS: u32 = 10;
 const HOTBAR_SLOTS: usize = 9;
 const GATE_DISTANCE: f64 = 10.0;
 const ARRIVAL_DISTANCE: f64 = 7.5;
@@ -99,11 +99,18 @@ impl Course {
                         chunks: Vec::new(),
                     });
                 } else if since.elapsed() > CROSSING_TIMEOUT {
-                    self.fail(bot, format!("never reached the gate, stuck at {position:?}"));
+                    self.fail(
+                        bot,
+                        format!("never reached the gate, stuck at {position:?}"),
+                    );
                 }
             }
             Phase::Crossing(observation) => {
-                if let Some(crossing) = finished(observation, position, !self.report.count().is_multiple_of(2)) {
+                if let Some(crossing) = finished(
+                    observation,
+                    position,
+                    !self.report.count().is_multiple_of(2),
+                ) {
                     self.report.add_crossing(crossing);
                     self.phase = Phase::Settling(SETTLE_TICKS);
                 } else if observation.entered.elapsed() > CROSSING_TIMEOUT {

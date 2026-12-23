@@ -1,4 +1,7 @@
-use azalea::prelude::*;
+use azalea::{
+    prelude::*,
+    registry::{builtin::ItemKind, item::ItemStack},
+};
 
 /// Everything about a figure that must survive a crossing.
 #[derive(Clone, PartialEq)]
@@ -8,7 +11,7 @@ pub struct Figure {
     saturation: f32,
     experience: String,
     selected_slot: u8,
-    inventory: String,
+    inventory: Vec<ItemStack>,
 }
 
 impl Figure {
@@ -20,7 +23,7 @@ impl Figure {
             saturation: hunger.saturation,
             experience: format!("{:?}", bot.experience()?),
             selected_slot: bot.selected_hotbar_slot()?,
-            inventory: format!("{:?}", bot.menu()?),
+            inventory: bot.menu()?.slots(),
         })
     }
 
@@ -32,7 +35,9 @@ impl Figure {
     }
 
     pub fn is_equipped(&self) -> bool {
-        self.inventory.contains("Bread") && self.inventory.contains("IronSword")
+        [ItemKind::IronSword, ItemKind::Bread]
+            .iter()
+            .all(|kind| self.inventory.iter().any(|item| item.kind() == *kind))
     }
 
     pub fn differences(&self, other: &Self) -> Vec<String> {
@@ -59,7 +64,11 @@ impl Figure {
             self.selected_slot.to_string(),
             other.selected_slot.to_string(),
         );
-        compare("inventory", self.inventory.clone(), other.inventory.clone());
+        for (slot, (before, after)) in self.inventory.iter().zip(&other.inventory).enumerate() {
+            if before != after {
+                found.push(format!("slot {slot}: {before:?} became {after:?}"));
+            }
+        }
         found
     }
 }

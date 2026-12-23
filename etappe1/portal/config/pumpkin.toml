@@ -30,6 +30,10 @@ enabled = true
 enabled = true
 secret = "@SECRET@"
 
+# The handover service stores the figures. A second copy per level would only go stale.
+[player_data]
+save_player_data = false
+
 [plugins]
 ask_permission_confirmation = false
 

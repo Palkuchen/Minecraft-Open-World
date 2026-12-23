@@ -4,19 +4,26 @@ mod course;
 mod figure;
 mod report;
 
-use std::{env, sync::Arc};
+use std::{
+    env,
+    sync::Arc,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
-use azalea::prelude::*;
+use azalea::{entity::HasClientLoaded, prelude::*, protocol::packets::game::ClientboundGamePacket};
 use parking_lot::Mutex;
 
 use crate::course::Course;
 
 const DEFAULT_ADDRESS: &str = "127.0.0.1:25565";
 const DEFAULT_CROSSINGS: usize = 100;
+const TRACE_VARIABLE: &str = "GATE_CHECK_TRACE";
+const TRACE_LENGTH: usize = 200;
 
 #[derive(Clone, Component, Default)]
 struct State {
     course: Arc<Mutex<Course>>,
+    trace: bool,
 }
 
 #[tokio::main]
@@ -32,6 +39,7 @@ async fn main() -> eyre::Result<()> {
         .unwrap_or(format!("gate{}", std::process::id()));
     let state = State {
         course: Arc::new(Mutex::new(Course::new(crossings))),
+        trace: env::var_os(TRACE_VARIABLE).is_some(),
     };
     let course = Arc::clone(&state.course);
     ClientBuilder::new()
@@ -47,7 +55,15 @@ async fn handle(bot: Client, event: Event, state: State) -> eyre::Result<()> {
     let mut course = state.course.lock();
     match event {
         Event::Tick => course.tick(&bot)?,
-        Event::Packet(packet) => course.observe(&packet),
+        Event::Packet(packet) => {
+            if state.trace {
+                trace(&packet);
+            }
+            if matches!(*packet, ClientboundGamePacket::Login(_)) {
+                forget_loaded_level(&bot);
+            }
+            course.observe(&packet);
+        }
         Event::Disconnect(reason) => {
             let reason = reason.map(|text| text.to_string()).unwrap_or_default();
             course.fail(&bot, format!("disconnected: {reason}"));
@@ -56,4 +72,21 @@ async fn handle(bot: Client, event: Event, state: State) -> eyre::Result<()> {
         _ => {}
     }
     Ok(())
+}
+
+/// The normal client reports a loaded level after every login. Azalea 0.17.0 does so only once per
+/// connection, and Pumpkin ignores the figure's actions until it hears that report.
+fn forget_loaded_level(bot: &Client) {
+    bot.ecs
+        .write()
+        .entity_mut(bot.entity)
+        .remove::<HasClientLoaded>();
+}
+
+fn trace(packet: &ClientboundGamePacket) {
+    let since_epoch = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default();
+    let text: String = format!("{packet:?}").chars().take(TRACE_LENGTH).collect();
+    println!("{} {text}", since_epoch.as_millis());
 }

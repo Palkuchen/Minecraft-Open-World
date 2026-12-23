@@ -18,7 +18,16 @@ impl EventHandler<PlayerLoginEvent> for LoginHandler {
         let Ok(mut login) = event.get() else { return };
         let figure = figure_id(&login.player);
         match self.0.client.claim(&figure, &self.0.level.name) {
-            Ok(snapshot) => self.0.figures.set(&figure, FigureState::Arriving(snapshot)),
+            Ok(snapshot) => {
+                // Pumpkin tells the client its slot only while the figure spawns, right after this.
+                if let Some(snapshot) = &snapshot {
+                    login
+                        .player
+                        .get_inventory()
+                        .set_selected_slot(snapshot.selected_slot);
+                }
+                self.0.figures.set(&figure, FigureState::Arriving(snapshot));
+            }
             Err(error) => {
                 tracing::warn!("figure {figure} refused: {error}");
                 login.cancelled = true;

@@ -27,9 +27,6 @@ pub async fn restore(player: &Player, snapshot: &Snapshot, items: ReadyItems) {
     for (slot, item) in (0u8..).zip(items.ender_chest) {
         player.set_ender_chest_item(slot, item).await;
     }
-    player
-        .get_inventory()
-        .set_selected_slot(snapshot.selected_slot);
     player.clear_effects();
     for effect in snapshot.effects.iter().filter_map(restore_effect) {
         player.add_effect(effect).await;
