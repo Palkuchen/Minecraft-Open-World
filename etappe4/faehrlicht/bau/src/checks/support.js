@@ -1,7 +1,7 @@
 import { DIRECTIONS, isSturdy } from "../core/block-data.js";
 
 const FALLS = /^(sand|red_sand|gravel|suspicious_.*|.*anvil|dragon_egg|pointed_dripstone)$/;
-const ON_SOIL = /^(short_grass|fern|dead_bush|short_dry_grass|tall_dry_grass|bush|firefly_bush|dandelion|poppy|blue_orchid|allium|azure_bluet|.*_tulip|oxeye_daisy|cornflower|lily_of_the_valley|torchflower|pink_petals|wildflowers|leaf_litter|azalea|flowering_azalea|sunflower|lilac|rose_bush|peony|tall_grass|large_fern|pitcher_plant|closed_eyeblossom|open_eyeblossom)$/;
+const ON_SOIL = /^(short_grass|fern|dead_bush|short_dry_grass|tall_dry_grass|bush|firefly_bush|dandelion|poppy|blue_orchid|allium|azure_bluet|(red|orange|white|pink)_tulip|oxeye_daisy|cornflower|lily_of_the_valley|torchflower|pink_petals|wildflowers|leaf_litter|azalea|flowering_azalea|sunflower|lilac|rose_bush|peony|tall_grass|large_fern|pitcher_plant|closed_eyeblossom|open_eyeblossom)$/;
 const SOIL = /^(grass_block|dirt|coarse_dirt|rooted_dirt|podzol|moss_block|pale_moss_block|mud|muddy_mangrove_roots|mycelium)$/;
 const ON_FLOOR = /(_carpet|_pressure_plate|^torch|^soul_torch|^redstone_torch|candle|^flower_pot|^potted_.*|_door)$/;
 const TWO_HIGH = /^(sunflower|lilac|rose_bush|peony|tall_grass|large_fern|pitcher_plant|.*_door)$/;

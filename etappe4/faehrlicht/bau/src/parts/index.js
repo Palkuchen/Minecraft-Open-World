@@ -10,5 +10,6 @@ export const PARTS = {
     "lotsenhaus-lagerhaus": () => import("./lotsenhaus-lagerhaus.js"),
     wohnhaeuser: () => import("./wohnhaeuser.js"),
     "hoefe-gaerten": () => import("./hoefe-gaerten.js"),
+    verstecke: () => import("./verstecke.js"),
     leben: () => import("./leben.js"),
 };

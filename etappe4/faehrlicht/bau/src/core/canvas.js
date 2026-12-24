@@ -69,6 +69,18 @@ export class LifeCanvas extends Canvas {
     }
 }
 
+/** Adds to finished neighbours inside its boxes: it fills air and loose ground, never replaces what stands there. */
+export class InfillCanvas extends Canvas {
+    constructor(world, part, ownerAt, boxes) {
+        super(world, part, ownerAt);
+        this.boxes = boxes;
+    }
+
+    allows(x, y, z) {
+        return this.boxes.some(({ west, east, north, south, bottom, top }) => x >= west && x <= east && z >= north && z <= south && y >= bottom && y <= top) && NATURAL.test(this.get(x, y, z).name);
+    }
+}
+
 class Frame extends Brush {
     constructor(canvas, turns, origin) {
         super();

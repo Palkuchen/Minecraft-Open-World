@@ -8,7 +8,6 @@ import { HOMES } from "../../zones.js";
 import { footprint } from "../../../../entwurf/src/houses.js";
 
 const FOUNDATION = 2;
-const LONGEST_END = 2;
 /** Calm plaster instead of a mix of tones. */
 const PLASTER = [["white_terracotta"], ["smooth_sandstone"], ["calcite"], ["yellow_terracotta"]];
 /** Ground floors that differ from the plaster above. */
@@ -95,7 +94,6 @@ function buildRoof(h) {
         buildHullRoof(halfOf(frame, (x) => x < 0), { ...roof, ends: left });
         buildHullRoof(halfOf(frame, (x) => x >= 0), { ...roof, ends: right });
         closeEnds(h);
-        fillBehindStems(h);
         return;
     }
     const wallAt = (across, up) => (across === 0 || up === 0 ? `${style.frame}[axis=${up === 0 && across !== 0 ? "z" : "y"}]` : pick(style.wall, across, up, seed));
@@ -123,18 +121,6 @@ function closeEnds({ frame, half, back, style, eaves, seed }) {
         for (let z = back; z <= 0; z++) {
             for (let y = eaves; frame.isAir(x, y, z) && y < eaves - back; y++) {
                 frame.set(x, y, z, pick(style.wall, z, y, seed));
-            }
-        }
-    }
-}
-
-/** Where the end planks meet the stem they are full blocks, or the sky would shine through beside it. */
-function fillBehindStems({ frame, half, middle, eaves }) {
-    for (let x = -half - LONGEST_END; x <= half + LONGEST_END; x++) {
-        for (let y = eaves; y <= eaves + half + LONGEST_END; y++) {
-            const { name } = frame.get(x, y, middle);
-            if (name.endsWith("_stairs")) {
-                frame.set(x, y, middle, fullBlock(name.replace("_stairs", "")));
             }
         }
     }

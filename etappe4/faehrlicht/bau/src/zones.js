@@ -3,6 +3,12 @@ import { AREAS, CRANE, FERRY, HILL, HOUSES, LEVELS, MOLES, MOLE_RADIUS, SHIPYARD
 
 export const BASE = "rohbau";
 export const LIFE = "leben";
+export const SECRETS = "verstecke";
+/** Roof path to the crow's nest and the yard with the singing well. Both lie between houses of other parts. */
+export const SECRET_BOXES = [
+    { west: -92, east: -50, north: -100, south: -58, bottom: 66, top: 112 },
+    { west: -96, east: -66, north: 72, south: 96, bottom: 64, top: 92 },
+];
 const PLOT_MARGIN = 3;
 const CELLAR_DEPTH = 6;
 const HOUSE_HEIGHT = 34;
@@ -109,5 +115,8 @@ export function ownerAt(x, y, z) {
 
 /** The boxes around everything a part owns, for pictures and checks. */
 export function areasOf(part) {
+    if (part === SECRETS) {
+        return SECRET_BOXES;
+    }
     return ZONES.filter((zone) => zone.part === part).map(({ west, east, north, south }) => ({ west: Math.floor(west), east: Math.ceil(east), north: Math.floor(north), south: Math.ceil(south) }));
 }

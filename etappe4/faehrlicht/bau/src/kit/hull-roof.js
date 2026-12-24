@@ -43,10 +43,10 @@ export function buildHullRoof(frame, { z: middle, y: eaves, halfLength, halfWidt
     }
 }
 
-/** A free edge becomes a stair that climbs towards the keel, everything else stays a plank. */
+/** A free edge becomes a stair that climbs towards the keel. Behind the stem it stays a plank, or the sky would shine through. */
 function plankAt(course, above, x, z, wood) {
     const [outX, outZ] = [Math.sign(x), Math.sign(z)];
-    if (above.holds(x, z)) {
+    if (z === 0 || above.holds(x, z)) {
         return fullBlock(wood);
     }
     if (outZ !== 0 && !course.holds(x, z + outZ)) {
