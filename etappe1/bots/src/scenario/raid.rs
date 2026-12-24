@@ -54,11 +54,7 @@ pub async fn run(options: &ScenarioOptions) -> Result<Report> {
         .map(|index| {
             let name = format!("{}{index}", options.name);
             let address = options.address.clone();
-            let plan = ShiftPlan::new(
-                index,
-                options.bots,
-                Duration::from_secs(options.swap_seconds),
-            );
+            let plan = ShiftPlan::new(index, options.bots, Duration::from_secs(options.swap_seconds));
             let duration = Duration::from_secs(options.seconds);
             spawn_blocking(move || {
                 let join_delay = JOIN_INTERVAL * index as u32;
@@ -71,7 +67,11 @@ pub async fn run(options: &ScenarioOptions) -> Result<Report> {
         .into_iter()
         .map(|outcome| outcome?)
         .collect::<Result<Vec<_>>>()?;
-    summarize(&mut report, &outcomes, Duration::from_secs(options.seconds));
+    summarize(
+        &mut report,
+        &outcomes,
+        Duration::from_secs(options.seconds),
+    );
     Ok(report)
 }
 
@@ -169,9 +169,7 @@ impl Raider {
         let arrived = after
             .last_arrival
             .ok_or_else(|| eyre!("arrival has no time"))?;
-        self.outcome
-            .switches
-            .push(arrived.saturating_duration_since(left));
+        self.outcome.switches.push(arrived.saturating_duration_since(left));
         sleep(SETTLE_TIME).await;
         Ok(())
     }
@@ -211,11 +209,7 @@ fn summarize(report: &mut Report, outcomes: &[Outcome], duration: Duration) {
     report.check(
         "connections",
         lost == 0,
-        format!(
-            "{} of {} bots stayed",
-            outcomes.len() - lost,
-            outcomes.len()
-        ),
+        format!("{} of {} bots stayed", outcomes.len() - lost, outcomes.len()),
     );
     report.check(
         "fighting",
@@ -226,10 +220,7 @@ fn summarize(report: &mut Report, outcomes: &[Outcome], duration: Duration) {
     report.check(
         "switches",
         !switches.is_empty() && slow == 0,
-        format!(
-            "{} switches, {slow} slower than {MAX_SWITCH:?}",
-            switches.len()
-        ),
+        format!("{} switches, {slow} slower than {MAX_SWITCH:?}", switches.len()),
     );
     report.check(
         "no problems",
@@ -237,9 +228,6 @@ fn summarize(report: &mut Report, outcomes: &[Outcome], duration: Duration) {
         format!("{} {problems:?}", problems.len()),
     );
     if let (Some(median), Some(slowest)) = (switches.get(switches.len() / 2), switches.last()) {
-        report.measure(
-            "switch duration",
-            format!("median {median:?}, slowest {slowest:?}"),
-        );
+        report.measure("switch duration", format!("median {median:?}, slowest {slowest:?}"));
     }
 }

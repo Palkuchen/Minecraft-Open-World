@@ -37,9 +37,9 @@ impl ShiftPlan {
     }
 
     fn swaps_until(&self, elapsed: Duration) -> u32 {
-        elapsed.checked_sub(self.offset).map_or(0, |since| {
-            (since.as_secs() / self.period.as_secs()) as u32 + 1
-        })
+        elapsed
+            .checked_sub(self.offset)
+            .map_or(0, |since| (since.as_secs() / self.period.as_secs()) as u32 + 1)
     }
 }
 
@@ -52,9 +52,7 @@ mod tests {
 
     #[test]
     fn levels_stay_balanced() {
-        let plans: Vec<_> = (0..BOTS)
-            .map(|index| ShiftPlan::new(index, BOTS, PERIOD))
-            .collect();
+        let plans: Vec<_> = (0..BOTS).map(|index| ShiftPlan::new(index, BOTS, PERIOD)).collect();
         for second in 0..PERIOD.as_secs() * 3 {
             let elapsed = Duration::from_secs(second);
             let in_a = plans

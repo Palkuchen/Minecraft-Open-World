@@ -9,6 +9,7 @@ readonly PORT="${PORT:-25565}"
 readonly WORLD_DIR="$RUNTIME_DIR/friends"
 readonly PID_FILE="$WORLD_DIR/server.pid"
 readonly CONSOLE="$WORLD_DIR/console"
+readonly ADDRESS_FILE="$WORLD_DIR/address"
 readonly GUEST_FILE="$WORLD_DIR/data/whitelist.json"
 readonly START_TIMEOUT_SECONDS=60
 readonly STOP_TIMEOUT_SECONDS=30
@@ -26,6 +27,11 @@ is_running() {
 
 require_running() {
     is_running || fail "The server is not running, start it first"
+}
+
+# Opened for reading too, because writing alone would wait forever if the server is gone.
+send() {
+    printf '%s\n' "$1" 1<> "$CONSOLE"
 }
 
 # Waits until the given command succeeds.
@@ -55,6 +61,10 @@ is_no_guest() {
     ! is_guest "$1"
 }
 
+has_answered() {
+    "$@" || ! is_running
+}
+
 start() {
     ((EUID != 0)) || fail "Do not run a server for others as root, use a normal account"
     is_running && fail "The server is already running"
@@ -73,13 +83,14 @@ start() {
         stop
         fail "The server did not start, see $WORLD_DIR/server.log"
     fi
-    evening_rules > "$CONSOLE"
+    send "$(evening_rules)"
+    echo "$LISTEN:$PORT" > "$ADDRESS_FILE"
     echo "Ready on $LISTEN:$PORT, only for invited players"
 }
 
 stop() {
     if is_running; then
-        echo stop > "$CONSOLE"
+        send stop
         wait_until "$STOP_TIMEOUT_SECONDS" has_stopped || kill -9 "$(cat "$PID_FILE")"
     fi
     rm -f "$PID_FILE" "$CONSOLE"
@@ -97,9 +108,11 @@ change_guests() {
             failed=1
             continue
         fi
-        echo "whitelist $command $name" > "$CONSOLE"
-        if wait_until "$GUEST_TIMEOUT_SECONDS" "$expectation" "$name"; then
+        send "whitelist $command $name"
+        if wait_until "$GUEST_TIMEOUT_SECONDS" has_answered "$expectation" "$name" && "$expectation" "$name"; then
             echo "$command: $name"
+        elif ! is_running; then
+            fail "The server has stopped, see $WORLD_DIR/server.log"
         else
             echo "$command $name did not work. Is the name right, and is Mojang reachable?" >&2
             failed=1
@@ -115,7 +128,7 @@ guests() {
 
 status() {
     if is_running; then
-        echo "Running on $(sed -n 's/^address = "\(.*\)"$/\1/p' "$WORLD_DIR/pumpkin.toml")"
+        echo "Running on $(cat "$ADDRESS_FILE")"
     else
         echo "Not running"
     fi
