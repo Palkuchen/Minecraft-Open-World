@@ -11,12 +11,12 @@ use crate::{
 };
 
 const GROUND_Y: i32 = 64;
-const PORTAL_A: BlockPos = BlockPos::new(0, GROUND_Y, 10);
-const PORTAL_B: BlockPos = BlockPos::new(0, GROUND_Y, -10);
+pub const PORTAL_A: BlockPos = BlockPos::new(0, GROUND_Y, 10);
+pub const PORTAL_B: BlockPos = BlockPos::new(0, GROUND_Y, -10);
 const ARRIVAL_IN_B_Z: f64 = -7.5;
 const ARRIVAL_IN_A_Z: f64 = 7.5;
 const ARRIVAL_TOLERANCE: f64 = 3.0;
-const MAX_SWITCH: Duration = Duration::from_secs(3);
+pub const MAX_SWITCH: Duration = Duration::from_secs(3);
 const WALK_TIMEOUT: Duration = Duration::from_secs(30);
 const SETTLE_TIME: Duration = Duration::from_secs(1);
 const MAX_HEALTH_CHANGE: f32 = 0.01;
