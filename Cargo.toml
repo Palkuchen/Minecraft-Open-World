@@ -9,6 +9,7 @@ members = [
     "etappe2/keeper",
     "etappe3/rules",
     "etappe4/landscape",
+    "monitor",
 ]
 exclude = [
     "etappe1/bots",
@@ -18,6 +19,7 @@ exclude = [
     "etappe2/checks",
     "etappe2/level-plugin",
     "etappe3/plugin",
+    "monitor/plugin",
 ]
 
 [workspace.package]

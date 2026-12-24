@@ -1,0 +1,27 @@
+# The page has no login, so the monitor refuses any address that is not on loopback.
+bind = "127.0.0.1:25680"
+sample_seconds = 5
+database = "figures.db"
+
+# Every service has a file NAME.pid in the runtime directory.
+[[service]]
+name = "proxy"
+label = "Proxy"
+kind = "proxy"
+address = "127.0.0.1:25565"
+
+[[service]]
+name = "level-a"
+label = "Ebene A"
+kind = "level"
+
+[[service]]
+name = "level-b"
+label = "Ebene B"
+kind = "level"
+
+[[service]]
+name = "keeper"
+label = "Figurendienst"
+kind = "helper"
+address = "127.0.0.1:25610"
