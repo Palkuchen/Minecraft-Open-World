@@ -17,7 +17,7 @@ Das fertige Paket (`pack.sh` baut es) braucht Linux mit glibc ab 2.38 und die ü
 | `./friends.sh status` | Zeigt, ob und wo der Server läuft. |
 | `./friends.sh stop` | Speichert und beendet. |
 
-`PORT=25570 ./friends.sh start` nimmt einen anderen Port. Alle Befehle mit demselben Port aufrufen.
+`PORT=25570 ./friends.sh start` nimmt einen anderen Port.
 
 ## Erst allein prüfen
 
