@@ -89,7 +89,10 @@ impl EventHandler<EntityKnockbackByEntityEvent> for Handler {
 impl EventHandler<EntityKnockbackEvent> for Handler {
     async fn handle(&self, _server: Server, event: EventRef<'_, EntityKnockbackEvent>) {
         let Ok(mut push) = event.get() else { return };
-        if push.hit_by_id.is_none() && self.0.fighters.is_being_hit(push.entity_id) {
+        if push.hit_by_id.is_none()
+            && (self.0.fighters.is_being_hit(push.entity_id)
+                || self.0.enemies.is_being_hit(push.entity_id))
+        {
             push.cancelled = true;
             let _ = event.set(push);
         }

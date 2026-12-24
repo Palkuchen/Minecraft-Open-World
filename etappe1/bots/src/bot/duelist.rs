@@ -3,7 +3,10 @@ use std::time::Duration;
 use azalea::{
     EntityRef, SprintDirection, Vec3, WalkDirection,
     core::{direction::Direction, position::BlockPos},
-    protocol::packets::game::{ServerboundPlayerAction, s_player_action::Action},
+    protocol::packets::game::{
+        ServerboundPlayerAction, ServerboundUseItem, s_interact::InteractionHand,
+        s_player_action::Action,
+    },
 };
 use eyre::Result;
 use tokio::time::{Instant, sleep};
@@ -17,6 +20,8 @@ const SAFE_DISTANCE: f64 = 0.7;
 const SAFETY_MARGIN: f64 = 1.2;
 /** Deeper inside an area, walking is not enough. */
 const DASH_DEPTH: f64 = 2.0;
+/** Long enough for the server to notice a held key. */
+const KEY_TIME: Duration = Duration::from_millis(120);
 const DASH_PAUSE: Duration = Duration::from_millis(1500);
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -130,6 +135,21 @@ pub fn press_dodge(bot: &TestBot) {
         direction: Direction::Down,
         seq: 0,
     });
+}
+
+/** The use key, by default together with the sneak key. */
+pub async fn press_surge(bot: &TestBot, sneaking: bool) -> Result<()> {
+    bot.client.set_crouching(sneaking)?;
+    sleep(KEY_TIME).await;
+    let look = bot.client.direction()?;
+    bot.client.write_packet(ServerboundUseItem {
+        hand: InteractionHand::MainHand,
+        seq: 0,
+        y_rot: look.y_rot(),
+        x_rot: look.x_rot(),
+    });
+    sleep(KEY_TIME).await;
+    Ok(bot.client.set_crouching(false)?)
 }
 
 fn look_along(bot: &TestBot, from: Vec3, to: Vec3) -> Result<()> {

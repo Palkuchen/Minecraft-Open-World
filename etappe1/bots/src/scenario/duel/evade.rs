@@ -6,15 +6,13 @@ use tokio::time::{Instant, sleep, sleep_until};
 
 use super::{
     foe::SILT_RUNNER,
-    stage::{ARENA_HALF_SIZE, CENTER, Stage},
+    stage::{AT_WALL, CENTER, Stage},
 };
 use crate::{
     bot::{Fighter, Mark, TestBot, press_dodge},
     report::Report,
 };
 
-/** With the back to a wall the dodge does not move the bot, so only its timing can help. */
-const AT_WALL: Vec3 = Vec3::new(CENTER.x, CENTER.y, 1.35 - ARENA_HALF_SIZE as f64);
 const ENEMY_DISTANCE: f64 = 2.5;
 const TOWARDS_ENEMY: f32 = 0.0;
 /** The swing of the normal enemy: announced for 24 ticks, decided 2 ticks after the strike. */

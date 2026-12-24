@@ -42,6 +42,11 @@ impl Armory {
         self.weapons.get(key)
     }
 
+    /// The Minecraft items that lend the weapons their looks.
+    pub fn looks(&self) -> impl Iterator<Item = &str> {
+        self.weapons.values().map(|weapon| weapon.look.as_str())
+    }
+
     pub const fn first(&self) -> &Arc<Weapon> {
         &self.first
     }

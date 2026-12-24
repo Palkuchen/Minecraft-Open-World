@@ -1,12 +1,13 @@
 use std::sync::Arc;
 
-use super::{ComboStep, Dash, Stamina, StaminaProfile, Weapon};
+use super::{ComboStep, Dash, Stamina, StaminaProfile, Surge, Weapon};
 use crate::Tick;
 
 #[derive(Clone, Copy, Debug)]
 pub struct FighterProfile {
     pub stamina: StaminaProfile,
     pub dash: Dash,
+    pub surge: Surge,
     pub dodge_cooldown: Tick,
     /// Time until a newly drawn weapon can strike.
     pub draw_time: Tick,
@@ -62,12 +63,13 @@ pub struct Status {
 
 #[derive(Clone, Debug)]
 pub struct Fighter {
-    weapon: Arc<Weapon>,
-    profile: FighterProfile,
-    stamina: Stamina,
-    next_step: usize,
-    ready_at: Tick,
-    chain_until: Tick,
+    pub(super) weapon: Arc<Weapon>,
+    pub(super) profile: FighterProfile,
+    pub(super) stamina: Stamina,
+    pub(super) next_step: usize,
+    pub(super) ready_at: Tick,
+    pub(super) chain_until: Tick,
+    pub(super) surge_ready_at: Tick,
     dodge_ready_at: Tick,
     evades_until: Tick,
     dodge_paid_off: bool,
@@ -84,6 +86,7 @@ impl Fighter {
             next_step: 0,
             ready_at: 0,
             chain_until: 0,
+            surge_ready_at: 0,
             dodge_ready_at: 0,
             evades_until: 0,
             dodge_paid_off: false,
@@ -112,14 +115,8 @@ impl Fighter {
         }
         let step = self.current_step(now);
         let ComboStep { damage, knockback } = self.weapon.steps[step];
-        let used_opening = now < self.opening_until;
-        let bonus = if used_opening {
-            self.profile.opening_bonus
-        } else {
-            1.0
-        };
+        let (bonus, used_opening) = self.use_opening(now);
         self.next_step = (step + 1) % self.weapon.steps.len();
-        self.opening_until = now;
         self.recover(now);
         Strike::Lands {
             step,
@@ -178,11 +175,20 @@ impl Fighter {
         }
     }
 
+    /// Returns the factor for the damage and whether there was an opening.
+    pub(super) const fn use_opening(&mut self, now: Tick) -> (f32, bool) {
+        if now >= self.opening_until {
+            return (1.0, false);
+        }
+        self.opening_until = now;
+        (self.profile.opening_bonus, true)
+    }
+
     const fn is_early(&self, now: Tick) -> bool {
         now + self.profile.early_tolerance < self.ready_at
     }
 
-    const fn current_step(&self, now: Tick) -> usize {
+    pub(super) const fn current_step(&self, now: Tick) -> usize {
         if now <= self.chain_until {
             self.next_step
         } else {
