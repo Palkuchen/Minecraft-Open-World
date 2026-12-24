@@ -5,7 +5,7 @@ use eyre::Result;
 use tokio::time::{Instant, sleep};
 
 use super::{
-    NORMAL_ENEMY,
+    foe::Foe,
     stage::{CENTER, Stage},
 };
 use crate::{
@@ -19,6 +19,13 @@ const APPEAR_TIMEOUT: Duration = Duration::from_secs(5);
 const FULL_HEALTH: f32 = 20.0;
 const BREAK: Duration = Duration::from_secs(1);
 
+#[derive(Clone, Copy)]
+pub struct Contest {
+    pub foe: Foe,
+    pub arms: Arms,
+    pub rounds: usize,
+}
+
 struct Outcome {
     won: bool,
     health: f32,
@@ -29,14 +36,14 @@ struct Outcome {
 pub async fn check_dodger(
     stage: &mut Stage,
     bot: &TestBot,
-    arms: Arms,
+    contest: Contest,
     line: &str,
-    rounds: usize,
     report: &mut Report,
 ) -> Result<()> {
+    let Contest { foe, arms, rounds } = contest;
     let mut outcomes = Vec::new();
     for _ in 0..rounds {
-        outcomes.push(fight(stage, bot, Tactics::LeavesMarks, arms).await?);
+        outcomes.push(fight(stage, bot, foe, Tactics::LeavesMarks, arms).await?);
     }
     let won = outcomes.iter().filter(|outcome| outcome.won).count();
     let unhurt = outcomes
@@ -46,18 +53,24 @@ pub async fn check_dodger(
     let seconds: Vec<f64> = outcomes.iter().map(|outcome| outcome.seconds).collect();
     let dashes: usize = outcomes.iter().map(|outcome| outcome.dashes).sum();
     report.check(
-        &format!("dodging bot beats the normal enemy alone, {line}"),
+        &format!("dodging bot beats {} alone, {line}", foe.name),
         rounds > 0 && won == rounds,
         format!("{won} of {rounds} won, {unhurt} unhurt, {dashes} dashes, seconds {seconds:.0?}"),
     );
     Ok(())
 }
 
-pub async fn check_stander(stage: &mut Stage, bot: &TestBot, report: &mut Report) -> Result<()> {
-    let outcome = fight(stage, bot, Tactics::StandsStill, KEEL_BLADE).await?;
+pub async fn check_stander(
+    stage: &mut Stage,
+    bot: &TestBot,
+    foe: Foe,
+    report: &mut Report,
+) -> Result<()> {
+    let outcome = fight(stage, bot, foe, Tactics::StandsStill, KEEL_BLADE).await?;
     report.check(
-        "standing and striking costs health",
-        outcome.health < FULL_HEALTH,
+        &format!("standing and striking against {} costs health", foe.name),
+        // Whoever died is back with full health.
+        !outcome.won || outcome.health < FULL_HEALTH,
         format!(
             "won: {}, {} health left after {:.1} s",
             outcome.won, outcome.health, outcome.seconds
@@ -66,11 +79,17 @@ pub async fn check_stander(stage: &mut Stage, bot: &TestBot, report: &mut Report
     Ok(())
 }
 
-async fn fight(stage: &mut Stage, bot: &TestBot, tactics: Tactics, arms: Arms) -> Result<Outcome> {
+async fn fight(
+    stage: &mut Stage,
+    bot: &TestBot,
+    foe: Foe,
+    tactics: Tactics,
+    arms: Arms,
+) -> Result<Outcome> {
     stage.prepare(bot, CENTER).await?;
-    stage.summon(NORMAL_ENEMY, "husk", ENEMY_PLACE)?;
+    stage.summon(foe, ENEMY_PLACE)?;
     let is_over =
-        |bot: &TestBot| Fighter::nearest_monster(bot).is_ok_and(|monster| monster.is_none());
+        |bot: &TestBot| Fighter::nearest_creature(bot).is_ok_and(|creature| creature.is_none());
     bot.wait_for("enemy", APPEAR_TIMEOUT, |bot| !is_over(bot))
         .await?;
     let deaths = bot.counts().deaths;

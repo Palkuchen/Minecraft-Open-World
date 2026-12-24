@@ -5,7 +5,7 @@ use eyre::Result;
 use tokio::time::{Instant, sleep, sleep_until};
 
 use super::{
-    NORMAL_ENEMY,
+    foe::SILT_RUNNER,
     stage::{ARENA_HALF_SIZE, CENTER, Stage},
 };
 use crate::{
@@ -53,11 +53,7 @@ pub async fn check(stage: &mut Stage, bot: &TestBot, report: &mut Report) -> Res
 async fn dodge_before_hit(stage: &mut Stage, bot: &TestBot, lead: Duration) -> Result<f32> {
     stage.prepare(bot, AT_WALL).await?;
     bot.client.set_direction(TOWARDS_ENEMY, 0.0)?;
-    stage.summon(
-        NORMAL_ENEMY,
-        "husk",
-        AT_WALL + Vec3::new(0.0, 0.0, ENEMY_DISTANCE),
-    )?;
+    stage.summon(SILT_RUNNER, AT_WALL + Vec3::new(0.0, 0.0, ENEMY_DISTANCE))?;
     bot.wait_for("mark", MARK_TIMEOUT, |bot| {
         Mark::seen_by(bot).is_ok_and(|marks| !marks.is_empty())
     })

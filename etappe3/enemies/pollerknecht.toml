@@ -1,0 +1,38 @@
+# Ein schwerer, langsamer Gegner mit langen Pausen. Übt den Schlag rundherum und die schmale Bahn.
+name = "Pollerknecht"
+body = "iron_golem"
+health = 60.0
+speed = 0.9
+sight = 20.0
+leash = 28.0
+firmness = 0.9
+prowl = { breather = 12, distance = 3.4, pace = 0.8 }
+
+[[phases]]
+from_health = 1.0
+
+[[phases.attacks]]
+name = "Rundstoß"
+shape = { kind = "circle", radius = 4.0 }
+aim = "from_enemy"
+nearest = 0.0
+furthest = 3.5
+wind_up = 30
+recovery = 50
+damage = 7.0
+knockback = 0.9
+warning_sound = "minecraft:block.chain.step"
+strike_sound = "minecraft:block.anvil.land"
+
+[[phases.attacks]]
+name = "Pfahlhieb"
+shape = { kind = "lane", length = 7.0, width = 1.8 }
+aim = "from_enemy"
+nearest = 0.0
+furthest = 6.0
+wind_up = 28
+recovery = 44
+damage = 9.0
+knockback = 0.6
+warning_sound = "minecraft:entity.iron_golem.repair"
+strike_sound = "minecraft:entity.iron_golem.attack"

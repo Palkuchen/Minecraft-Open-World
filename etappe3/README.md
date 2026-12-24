@@ -1,6 +1,6 @@
 # Kampfsystem
 
-Erster spielbarer Kern von Etappe 3: drei Waffen, ein Ausweichschritt, ein normaler Gegner. Permadeath ist hier aus, die Figur verliert beim Tod nichts. Ein Testboss prüft die Technik für Gruppen und Phasen.
+Erster spielbarer Kern von Etappe 3: drei Waffen, ein Ausweichschritt, drei normale Gegner. Permadeath ist hier aus, die Figur verliert beim Tod nichts. Ein Testboss prüft die Technik für Gruppen und Phasen.
 
 **Selbst ausprobieren:** [TESTEN.md](TESTEN.md), etwa 10 Minuten mit normalem Client.
 
@@ -16,6 +16,16 @@ Erster spielbarer Kern von Etappe 3: drei Waffen, ein Ausweichschritt, ein norma
 | Schaden pro Sekunde im Takt | 12,6 | 11,7 | 10,8 |
 
 Wer näher heranmuss, macht etwas mehr Schaden und kann öfter ausweichen. Tests achten darauf, dass das so bleibt.
+
+## Gegner
+
+| | Schlickläufer | Tranwerfer | Pollerknecht |
+|---|---|---|---|
+| Spielweise | bleibt dran, springt heran | hält Abstand, wirft, ist aus der Nähe schwach | schwer und langsam, lässt sich kaum wegstoßen |
+| Leben | 40 | 28 | 60 |
+| Übt | Fächer und Sprungbahn | Kreis unter den eigenen Füßen | Schlag rundherum und schmale Bahn |
+
+Jeder zeigt Angriffe, die später beim Boss vorkommen. Wer alle drei kennt, hat beim Boss nichts völlig Neues vor sich.
 
 ## Aufbau
 
@@ -33,6 +43,7 @@ Wer näher heranmuss, macht etwas mehr Schaden und kann öfter ausweichen. Tests
     cargo test -p combat-rules
     cd etappe1/bots
     cargo run -- duel --rounds 5 --pumpkin PFAD
+    cargo run -- foes --rounds 5 --pumpkin PFAD
     cargo run -- weapons --rounds 3 --pumpkin PFAD
     cargo run -- boss --pumpkin PFAD                      # oder nur eine Gruppe: --group 4
     PUMPKIN=PFAD client/film_combat.sh CLIENT_ORDNER AUSGABE

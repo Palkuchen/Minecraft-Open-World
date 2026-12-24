@@ -20,7 +20,8 @@ const COMMAND: &str = "probe";
 const PERMISSION: &str = "combat-plugin:probe";
 const SPAWN_DISTANCE: f64 = 8.0;
 const FULL_FOOD: u8 = 20;
-const FIRST_ENEMY: &str = "schlicklaeufer";
+/// Without a name, the command summons the first one.
+const NORMAL_ENEMIES: [&str; 3] = ["schlicklaeufer", "tranwerfer", "pollerknecht"];
 const TEST_BOSS: &str = "testboss";
 
 enum Step {
@@ -47,10 +48,14 @@ pub async fn register(context: &Context, combat: &Arc<Combat>) -> Result<(), Str
         combat: Arc::clone(combat),
         step,
     };
+    let enemies = NORMAL_ENEMIES.into_iter().fold(
+        CommandNode::literal("gegner").execute(step(Step::Summon(NORMAL_ENEMIES[0]))),
+        |node, key| node.then(CommandNode::literal(key).execute(step(Step::Summon(key)))),
+    );
     let command = Command::new(&[COMMAND.into()], "Kampf ausprobieren")
         .then(CommandNode::literal("waffe").execute(step(Step::Arm)))
         .then(CommandNode::literal("waffen").execute(step(Step::ArmFully)))
-        .then(CommandNode::literal("gegner").execute(step(Step::Summon(FIRST_ENEMY))))
+        .then(enemies)
         .then(CommandNode::literal("boss").execute(step(Step::Summon(TEST_BOSS))));
     context.register_command(command, PERMISSION.into()).await;
     Ok(())
