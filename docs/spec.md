@@ -52,6 +52,7 @@ Ein Koop-Rollenspiel in Minecraft, in dem man eine Welt Ebene für Ebene erkunde
 - Mehrere Hundert bis Tausende Spieler auf mehreren Rechnern [P]
 - Eigene kleine Client-Mod für direktere Eingaben und bessere Darstellung [P]
 - Treppe oder Aufstieg ohne jeden Schnitt [P]
+- Schönerer Todesbildschirm per Resource Pack [P]
 - Öffentlicher Betrieb [P]
 
 ## 3. Nicht-Ziele
@@ -425,17 +426,17 @@ Klappt der Testclient nicht, ist das kein Grund zum Abbruch. Dann bleiben die Bo
 
 **Gebaut wird:** Datenbank, Figuren, gemeinsamer Chat, Gruppen, Permadeath und Todesprotokoll.
 
-**Automatisch:**
+**Automatisch,** bestanden am 24.12.2026 mit Bots in der Cloud ([Ergebnisse](../etappe2/README.md)):
 
-- [ ] Zwei Bots auf verschiedenen Ebenen chatten und bleiben beim Wechsel in ihrer Gruppe.
-- [ ] Ein normaler Tod löscht die Figur, und das Konto kann sofort eine neue erstellen.
-- [ ] Der Server wird 50-mal zu zufälligen Zeiten hart beendet, auch im Kampf, beim Handel und beim Portalwechsel. Keine Figur stirbt dadurch, und kein Gegenstand fehlt oder ist doppelt, gemessen am letzten sicheren Stand.
-- [ ] Künstlich erzeugter Serverlag führt zur Rücksetzung, künstlicher Lag beim Spieler nicht.
-- [ ] Nach einem Verbindungsabbruch im Kampf bleibt die Figur genau so lange stehen wie festgelegt.
+- [x] Zwei Bots auf verschiedenen Ebenen chatten und bleiben beim Wechsel in ihrer Gruppe.
+- [x] Ein normaler Tod löscht die Figur, und das Konto kann sofort eine neue erstellen.
+- [x] Der Server wird 50-mal zu zufälligen Zeiten hart beendet, auch im Kampf, beim Handel und beim Portalwechsel. Keine Figur stirbt dadurch, und kein Gegenstand fehlt oder ist doppelt, gemessen am letzten sicheren Stand. Handel gibt es noch nicht, geprüft ist das Übergeben über den Boden.
+- [x] Künstlich erzeugter Serverlag führt zur Rücksetzung, künstlicher Lag beim Spieler nicht.
+- [x] Nach einem Verbindungsabbruch im Kampf bleibt die Figur genau so lange stehen wie festgelegt.
 
-**Palkuchen prüft, etwa 15 Minuten:**
+**Palkuchen prüft, etwa 15 Minuten,** bestanden am 24.12.2026:
 
-- [ ] Einmal sterben und neu anfangen. Es ist klar, warum man gestorben ist und was verloren ging.
+- [x] Einmal sterben und neu anfangen. Es ist klar, warum man gestorben ist und was verloren ging.
 
 ### Etappe 3: Kampf, der Spaß macht
 
