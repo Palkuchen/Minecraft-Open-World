@@ -2,7 +2,7 @@
 
 Erster spielbarer Kern von Etappe 3: drei Waffen, zwei Fähigkeiten, drei normale Gegner. Permadeath ist hier aus, die Figur verliert beim Tod nichts. Ein Testboss in einem schlichten Raum prüft die Technik für Gruppen und Phasen.
 
-**Selbst ausprobieren:** [TESTEN.md](TESTEN.md), etwa 10 Minuten mit normalem Client.
+**Selbst ausprobieren:** [TESTEN.md](TESTEN.md), etwa 10 Minuten mit normalem Client. **Mit Freunden spielen:** [ZUGANG.md](ZUGANG.md).
 
 ## Waffen
 
@@ -55,7 +55,7 @@ Jeder zeigt Angriffe, die später beim Boss vorkommen. Wer alle drei kennt, hat 
 | `weapons` | Eine Datei pro Waffe |
 | `enemies` | Eine Datei pro Gegner |
 | `plugin` | Pumpkin-Plugin (WebAssembly), verbindet Regeln und Server |
-| `scripts` | `setup.sh` baut alles, `probe.sh NAME` startet eine Welt zum Ausprobieren |
+| `scripts` | `setup.sh` baut alles, `probe.sh NAME` startet eine Welt zum Ausprobieren, `friends.sh` den Server für eingeladene Freunde, `pack.sh` packt ihn für einen anderen Rechner |
 
 ## Prüfen
 
@@ -66,6 +66,7 @@ Jeder zeigt Angriffe, die später beim Boss vorkommen. Wer alle drei kennt, hat 
     cargo run -- weapons --rounds 3 --pumpkin PFAD
     cargo run -- boss --pumpkin PFAD                      # oder nur eine Gruppe: --group 4
     cargo run -- room --pumpkin PFAD
+    cargo run -- access --pumpkin PFAD                    # Zugang für Freunde
     cargo run -- remains --pumpkin PFAD --rounds 8
     PUMPKIN=PFAD client/film_combat.sh CLIENT_ORDNER AUSGABE
 
