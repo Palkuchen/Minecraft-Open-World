@@ -54,6 +54,7 @@ Ein Koop-Rollenspiel in Minecraft, in dem man eine Welt Ebene für Ebene erkunde
 - Treppe oder Aufstieg ohne jeden Schnitt [P]
 - Schönerer Todesbildschirm per Resource Pack [P]
 - Öffentlicher Betrieb [P]
+- Server im Browser steuern, etwa starten, stoppen und Spieler verwalten [V]. Die [Überwachung](../monitor/README.md) zeigt bisher nur an [P]. Steuern braucht vorher eine Anmeldung.
 
 ## 3. Nicht-Ziele
 
@@ -504,7 +505,7 @@ Das ist der **erste große Erfolg** aus Abschnitt 1.
 **Automatisch:**
 
 - [ ] Sicherung und Wiederherstellung der Datenbank wurden einmal vollständig geübt.
-- [ ] Während des Tests werden Zeit pro Tick, RAM und Todesursachen aufgezeichnet. Die Grenzwerte aus Etappe 1 halten.
+- [ ] Während des Tests werden Zeit pro Tick, RAM und Todesursachen aufgezeichnet. Die [Überwachung](../monitor/README.md) misst sie schon, behält Tickzeiten und RAM aber nur bis zu ihrem Neustart, höchstens einen Tag. Die Grenzwerte aus Etappe 1 halten.
 
 **Palkuchen prüft:**
 
