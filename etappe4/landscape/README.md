@@ -1,6 +1,6 @@
 # Musterlandschaft
 
-Ein Stück von 512 × 512 Blöcken, an dem sich entscheiden lässt, ob die Welt das richtige Gefühl trifft (F7 der Spezifikation). Es ist ein Muster, noch keine fertige Ebene.
+Ein Stück von 512 × 512 Blöcken, an dem sich entscheiden ließ, ob die Welt das richtige Gefühl trifft. Palkuchen hat die Bilder am 24.12.2026 bestätigt (F7 der Spezifikation). Es ist ein Muster, noch keine fertige Ebene.
 
     cargo run --release -p landscape -- SEED WELT_ORDNER
 
