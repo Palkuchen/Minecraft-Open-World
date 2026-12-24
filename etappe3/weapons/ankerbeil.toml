@@ -1,0 +1,17 @@
+# Die schwere Waffe: große Reichweite, wenige harte Schläge, teures Ausweichen.
+name = "Ankerbeil"
+look = "netherite_axe"
+hint = "Zwei schwere Schläge mit großer Reichweite. Der zweite wirft Gegner weit zurück."
+reach = 4.0
+recovery = 24
+chain_window = 16
+dodge_cost = 42.0
+pitch = 0.7
+
+[[steps]]
+damage = 10.0
+knockback = 0.6
+
+[[steps]]
+damage = 16.0
+knockback = 2.0

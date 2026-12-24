@@ -6,6 +6,8 @@ health = 300.0
 speed = 1.0
 sight = 32.0
 leash = 32.0
+firmness = 0.8
+prowl = { breather = 14, distance = 3.5, pace = 0.8 }
 group = { players = 2, health_per_extra_player = 0.4 }
 
 [[phases]]

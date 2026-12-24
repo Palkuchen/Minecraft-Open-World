@@ -5,16 +5,14 @@ use eyre::Result;
 use tokio::time::{Instant, sleep, sleep_until};
 
 use super::{
-    NORMAL_ENEMY,
-    stage::{ARENA_HALF_SIZE, CENTER, Stage},
+    foe::SILT_RUNNER,
+    stage::{AT_WALL, CENTER, Stage},
 };
 use crate::{
     bot::{Fighter, Mark, TestBot, press_dodge},
     report::Report,
 };
 
-/** With the back to a wall the dodge does not move the bot, so only its timing can help. */
-const AT_WALL: Vec3 = Vec3::new(CENTER.x, CENTER.y, 1.35 - ARENA_HALF_SIZE as f64);
 const ENEMY_DISTANCE: f64 = 2.5;
 const TOWARDS_ENEMY: f32 = 0.0;
 /** The swing of the normal enemy: announced for 24 ticks, decided 2 ticks after the strike. */
@@ -53,11 +51,7 @@ pub async fn check(stage: &mut Stage, bot: &TestBot, report: &mut Report) -> Res
 async fn dodge_before_hit(stage: &mut Stage, bot: &TestBot, lead: Duration) -> Result<f32> {
     stage.prepare(bot, AT_WALL).await?;
     bot.client.set_direction(TOWARDS_ENEMY, 0.0)?;
-    stage.summon(
-        NORMAL_ENEMY,
-        "husk",
-        AT_WALL + Vec3::new(0.0, 0.0, ENEMY_DISTANCE),
-    )?;
+    stage.summon(SILT_RUNNER, AT_WALL + Vec3::new(0.0, 0.0, ENEMY_DISTANCE))?;
     bot.wait_for("mark", MARK_TIMEOUT, |bot| {
         Mark::seen_by(bot).is_ok_and(|marks| !marks.is_empty())
     })

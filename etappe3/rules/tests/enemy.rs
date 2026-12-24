@@ -15,6 +15,8 @@ health = 10.0
 speed = 1.0
 sight = 20.0
 leash = 15.0
+firmness = 0.25
+prowl = { breather = 4, distance = 3.0, pace = 0.5 }
 
 [[phases]]
 from_health = 1.0
@@ -209,7 +211,9 @@ fn the_phase_changes_after_the_running_attack_and_never_back() {
     stage.health = 0.4;
     assert_eq!(stage.strike().0, "near");
     stage.victims();
-    assert!(matches!(stage.next_action(), Action::ChangePhase(1)));
+    let after_attack = std::iter::repeat_with(|| stage.next_action())
+        .find(|action| !matches!(action, Action::Prowl { .. }));
+    assert!(matches!(after_attack, Some(Action::ChangePhase(1))));
     stage.health = 0.9;
     assert_eq!(stage.strike().0, "angry");
     assert_eq!(stage.strike().0, "angry");
@@ -266,6 +270,8 @@ fn unfair_or_broken_descriptions_are_refused() {
         ("furthest = 3.0", "furthest = 0.0"),
         ("aim = \"from_enemy\"", "aim = \"at_target\""),
         ("health = 10.0", "health = 0.0"),
+        ("firmness = 0.25", "firmness = 1.5"),
+        ("pace = 0.5", "pace = 0.0"),
         ("name = \"Test\"", "name = \"Test\"\ntypo = 1"),
     ];
     for (right, wrong) in broken {
@@ -273,4 +279,53 @@ fn unfair_or_broken_descriptions_are_refused() {
         assert_ne!(text, TEST_ENEMY, "{right} is missing");
         assert!(Description::parse(&text).is_err(), "{wrong} was accepted");
     }
+}
+
+#[test]
+fn between_attacks_it_rests_and_then_circles_around_the_target() {
+    let mut stage = Stage::new(&[(0.0, 2.0)]);
+    stage.strike();
+    stage.victims();
+    let struck = stage.now - 1;
+    let Action::Prowl { goal, watched, .. } = stage.next_action() else {
+        panic!("it stands still");
+    };
+    assert_eq!(stage.now - 1 - struck, 4);
+    assert_eq!(watched, stage.players[0]);
+    assert!((goal.horizontal_distance(watched) - 3.0).abs() < 1e-9);
+    assert!(goal.horizontal_distance(HOME) > 1.0);
+}
+
+#[test]
+fn it_circles_to_the_other_side_after_the_next_attack() {
+    let mut stage = Stage::new(&[(0.0, 2.0)]);
+    let mut side = || {
+        loop {
+            if let Action::Prowl { goal, .. } = stage.next_action() {
+                stage.strike();
+                return (goal.x - HOME.x).signum();
+            }
+        }
+    };
+    assert_eq!(side() * side(), -1.0);
+}
+
+#[test]
+fn circling_does_not_delay_the_next_attack() {
+    let mut stage = Stage::new(&[(0.0, 2.0)]);
+    let (_, first) = stage.strike();
+    let (_, second) = stage.strike();
+    let (wind_up, recovery) = (20, 10);
+    assert_eq!(second - first, TOLERANCE + recovery + 1 + wind_up);
+}
+
+#[test]
+fn pushes_move_it_only_outside_of_a_warning() {
+    let mut stage = Stage::new(&[(0.0, 2.0)]);
+    assert_eq!(stage.enemy.push_share(), 0.75);
+    stage.next_action();
+    assert_eq!(stage.enemy.push_share(), 0.0);
+    stage.strike();
+    stage.victims();
+    assert_eq!(stage.enemy.push_share(), 0.75);
 }

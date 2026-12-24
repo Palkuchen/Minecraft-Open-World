@@ -1,27 +1,54 @@
 use std::{
     collections::HashMap,
-    sync::{Mutex, MutexGuard, PoisonError},
+    sync::{Arc, Mutex, MutexGuard, PoisonError},
 };
 
 use combat_rules::Tick;
 use pumpkin_plugin_api::{Player, Server};
 
-use super::{Blow, combatant::Combatant, display, weapon_item};
+use super::{Armory, Blow, combatant::Combatant, display, weapon_item};
 use crate::convert::{age_of_world, player_entity_id, player_key};
 
 const HELD_CHECK_INTERVAL: Tick = 4;
 
 /// Everybody who takes part in combat, by player.
-#[derive(Default)]
-pub struct Fighters(Mutex<HashMap<String, Combatant>>);
+pub struct Fighters {
+    combatants: Mutex<HashMap<String, Combatant>>,
+    armory: Armory,
+}
 
 impl Fighters {
+    pub fn load() -> Result<Self, String> {
+        Ok(Self {
+            combatants: Mutex::default(),
+            armory: Armory::load()?,
+        })
+    }
+
+    pub const fn armory(&self) -> &Armory {
+        &self.armory
+    }
+
+    /// Notices another weapon in the hand. Returns whether there is one at all.
+    pub async fn is_armed(&self, player: &Player, now: Tick) -> bool {
+        let held = weapon_item::held_by(player).await;
+        let Some(weapon) = held.and_then(|key| self.armory.find(&key)) else {
+            return false;
+        };
+        self.with(player, |combatant| {
+            if !Arc::ptr_eq(combatant.fighter.weapon(), weapon) {
+                combatant.fighter.draw(now, Arc::clone(weapon));
+            }
+        });
+        true
+    }
+
     pub fn with<T>(&self, player: &Player, act: impl FnOnce(&mut Combatant) -> T) -> T {
         let entity_id = player_entity_id(player);
         let mut combatants = self.lock();
         let combatant = combatants
             .entry(player_key(player))
-            .or_insert_with(|| Combatant::new(entity_id));
+            .or_insert_with(|| Combatant::new(entity_id, Arc::clone(self.armory.first())));
         // A player gets a new entity after a respawn.
         combatant.entity_id = entity_id;
         act(combatant)
@@ -49,7 +76,7 @@ impl Fighters {
         for player in server.get_all_players() {
             let now = age_of_world(&player);
             self.with(&player, |combatant| combatant.settle_swing(now));
-            if now % HELD_CHECK_INTERVAL == 0 && weapon_item::is_held_by(&player).await {
+            if now % HELD_CHECK_INTERVAL == 0 && self.is_armed(&player, now).await {
                 self.with(&player, |combatant| {
                     display::refresh(&player, combatant, now)
                 });
@@ -58,6 +85,8 @@ impl Fighters {
     }
 
     fn lock(&self) -> MutexGuard<'_, HashMap<String, Combatant>> {
-        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+        self.combatants
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
     }
 }

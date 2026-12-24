@@ -1,6 +1,8 @@
+use std::sync::Arc;
+
 use combat_rules::{
     Tick,
-    fighter::{FIRST_FIGHTER, Fighter, MoveKeys},
+    fighter::{FIRST_FIGHTER, Fighter, MoveKeys, Weapon},
 };
 
 /// A strike the rules allowed. Pumpkin then runs its usual attack with these values.
@@ -17,18 +19,21 @@ pub struct Combatant {
     pub fighter: Fighter,
     pub entity_id: i32,
     pub keys: MoveKeys,
+    pub is_sneaking: bool,
     pub blow: Option<Blow>,
     pub last_attack: Tick,
     pub open_swing: Option<Tick>,
     /// The name of the enemy whose hit is being dealt right now.
     pub hit_by: Option<String>,
+    /// How far a retreat from a boss is, from 0 to 1.
+    pub retreat: Option<f64>,
     pub shown: Option<(String, Tick)>,
 }
 
 impl Combatant {
-    pub const fn new(entity_id: i32) -> Self {
+    pub const fn new(entity_id: i32, weapon: Arc<Weapon>) -> Self {
         Self {
-            fighter: Fighter::new(FIRST_FIGHTER),
+            fighter: Fighter::new(FIRST_FIGHTER, weapon),
             entity_id,
             keys: MoveKeys {
                 forward: false,
@@ -36,10 +41,12 @@ impl Combatant {
                 left: false,
                 right: false,
             },
+            is_sneaking: false,
             blow: None,
             last_attack: 0,
             open_swing: None,
             hit_by: None,
+            retreat: None,
             shown: None,
         }
     }

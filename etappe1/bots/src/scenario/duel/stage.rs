@@ -4,6 +4,7 @@ use azalea::Vec3;
 use eyre::Result;
 use tokio::time::sleep;
 
+use super::foe::Foe;
 use crate::{
     bot::{BotGroup, TestBot},
     scenario::{
@@ -17,6 +18,9 @@ pub const ARENA_HALF_SIZE: i32 = 14;
 const SETTLE_TIME: Duration = Duration::from_secs(1);
 const ANSWER_TIMEOUT: Duration = Duration::from_secs(5);
 pub const CENTER: Vec3 = Vec3::new(0.5, FLOOR_Y as f64 + 1.0, 0.5);
+
+/** With the back to a wall the dodge does not move the bot, so only its timing can help. */
+pub const AT_WALL: Vec3 = Vec3::new(CENTER.x, CENTER.y, 1.35 - ARENA_HALF_SIZE as f64);
 
 /** A server with the combat plugin and an arena. */
 pub struct Stage {
@@ -77,10 +81,11 @@ impl Stage {
         self.server.command(&format!("tp {} {x} {y} {z}", bot.name))
     }
 
-    pub fn summon(&mut self, enemy: &str, body: &str, place: Vec3) -> Result<()> {
+    pub fn summon(&mut self, foe: Foe, place: Vec3) -> Result<()> {
         let Vec3 { x, y, z } = place;
+        let Foe { key, body, .. } = foe;
         self.server.command(&format!(
-            "summon minecraft:{body} {x} {y} {z} {{Tags:[\"enemy.{enemy}\"],IsBaby:0b}}"
+            "summon minecraft:{body} {x} {y} {z} {{Tags:[\"enemy.{key}\"],IsBaby:0b}}"
         ))
     }
 
@@ -91,6 +96,11 @@ impl Stage {
 
     pub async fn full_health_of(&mut self, selector: &str) -> Result<f64> {
         let command = format!("attribute {selector} minecraft:max_health get");
+        self.number(&command, " is ").await
+    }
+
+    pub async fn reach_of(&mut self, player: &str) -> Result<f64> {
+        let command = format!("attribute {player} minecraft:entity_interaction_range get");
         self.number(&command, " is ").await
     }
 

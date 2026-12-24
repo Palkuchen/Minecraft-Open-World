@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use super::{Aim, Attack, Description, Phase, Senses, Target};
+use super::{Aim, Attack, Description, Phase, Prowl, Senses, Target};
 use crate::{
     Tick,
     geometry::{Area, Direction, Point},
@@ -10,12 +10,22 @@ const PATH_INTERVAL: Tick = 10;
 /// A strike only hits who is still inside this much later. Whoever left in the last moment on
 /// their own screen is not hit because of the ping.
 const LEAVING_TOLERANCE: Tick = 2;
+/// Short enough that it follows a moving target, long enough to look like steps.
+const PROWL_INTERVAL: Tick = 6;
+/// How far around the target the next step leads, in radians.
+const PROWL_ANGLE: f64 = 0.9;
 const HOME_RADIUS: f64 = 1.5;
 const MAX_HEIGHT_DIFFERENCE: f64 = 2.0;
 
 #[derive(Clone, Debug)]
 pub enum Action<Id> {
     Approach(Point),
+    /// Circle around a target without attacking, eyes on it.
+    Prowl {
+        goal: Point,
+        watched: Point,
+        pace: f64,
+    },
     /// Everybody is gone. The fight starts over with full health.
     GiveUp,
     /// A boss reached the phase with this index.
@@ -51,7 +61,7 @@ struct Swing<Id> {
 enum State<Id> {
     Hunting,
     Swinging(Box<Swing<Id>>),
-    Recovering { until: Tick },
+    Recovering { since: Tick, until: Tick },
 }
 
 /// The caller passes the current tick, so a late call never shortens a warning.
@@ -63,6 +73,8 @@ pub struct Enemy<Id> {
     phase: usize,
     next_attack: usize,
     next_path: Tick,
+    /// Changes after every attack, so the circling is not one-sided.
+    circles_left: bool,
     engaged: bool,
 }
 
@@ -75,6 +87,7 @@ impl<Id: Clone + PartialEq> Enemy<Id> {
             phase: 0,
             next_attack: 0,
             next_path: 0,
+            circles_left: false,
             engaged: false,
         }
     }
@@ -83,9 +96,27 @@ impl<Id: Clone + PartialEq> Enemy<Id> {
         &self.description
     }
 
+    pub fn is_a(&self, description: &Arc<Description>) -> bool {
+        Arc::ptr_eq(&self.description, description)
+    }
+
+    /// Index of the current phase.
+    pub const fn phase(&self) -> usize {
+        self.phase
+    }
+
     /// Whether somebody is or was in reach since the last time it gave up.
     pub const fn is_engaged(&self) -> bool {
         self.engaged
+    }
+
+    /// Share of a push that moves the enemy. It never leaves its place during a warning, because
+    /// the marks stay there.
+    pub fn push_share(&self) -> f64 {
+        match self.state {
+            State::Swinging(_) => 0.0,
+            State::Hunting | State::Recovering { .. } => 1.0 - self.description.firmness,
+        }
     }
 
     pub fn update(&mut self, now: Tick, senses: &Senses<'_, Id>) -> Option<Action<Id>> {
@@ -96,15 +127,19 @@ impl<Id: Clone + PartialEq> Enemy<Id> {
                 let (action, ends) = swing.advance(now, senses.targets);
                 if ends {
                     let until = now + swing.attack.recovery;
-                    self.state = State::Recovering { until };
+                    self.state = State::Recovering { since: now, until };
+                    self.circles_left = !self.circles_left;
                 }
                 action
             }
-            State::Recovering { until } => {
-                if now >= *until {
-                    self.state = State::Hunting;
-                }
+            State::Recovering { until, .. } if now >= *until => {
+                self.state = State::Hunting;
+                self.next_path = now;
                 None
+            }
+            State::Recovering { since, .. } => {
+                let since = *since;
+                self.prowl(now, since, home, senses)
             }
         }
     }
@@ -131,6 +166,37 @@ impl<Id: Clone + PartialEq> Enemy<Id> {
             return Some(announcement);
         }
         self.approach(now, reachable[0].0.position)
+    }
+
+    fn prowl(
+        &mut self,
+        now: Tick,
+        since: Tick,
+        home: Point,
+        senses: &Senses<'_, Id>,
+    ) -> Option<Action<Id>> {
+        let Prowl {
+            breather,
+            distance,
+            pace,
+        } = self.description.prowl?;
+        if now < self.next_path.max(since + breather) {
+            return None;
+        }
+        let reachable = senses.reachable(home, self.description.sight, self.description.leash);
+        let watched = reachable.first()?.0.position;
+        self.next_path = now + PROWL_INTERVAL;
+        let angle = if self.circles_left {
+            PROWL_ANGLE
+        } else {
+            -PROWL_ANGLE
+        };
+        let bearing = Direction::between(watched, senses.position).unwrap_or(Direction::SOUTH);
+        Some(Action::Prowl {
+            goal: watched.moved(bearing.turned(angle), distance),
+            watched,
+            pace,
+        })
     }
 
     fn go_home(&mut self, now: Tick, home: Point, senses: &Senses<'_, Id>) -> Option<Action<Id>> {

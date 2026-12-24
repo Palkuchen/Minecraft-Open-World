@@ -1,5 +1,10 @@
 use combat_rules::geometry::Point;
-use pumpkin_plugin_api::{Player, common::Position, uuid, world::Entity};
+use pumpkin_plugin_api::{
+    Player,
+    common::{GameMode, Position},
+    uuid,
+    world::Entity,
+};
 
 pub const fn point((x, y, z): Position) -> Point {
     Point::new(x, y, z)
@@ -15,6 +20,13 @@ pub fn entity_id(entity: &Entity) -> i32 {
 
 pub fn player_entity_id(player: &Player) -> i32 {
     entity_id(&player.as_entity())
+}
+
+pub fn can_be_hurt(player: &Player) -> bool {
+    matches!(
+        player.get_gamemode(),
+        GameMode::Survival | GameMode::Adventure
+    ) && player.get_health() > 0.0
 }
 
 pub fn player_key(player: &Player) -> String {

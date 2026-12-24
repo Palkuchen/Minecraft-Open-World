@@ -1,0 +1,29 @@
+# Die schnelle Waffe: nah dran, viele Schläge, billiges Ausweichen.
+name = "Netzmesser"
+look = "copper_sword"
+hint = "Fünf schnelle Schläge aus nächster Nähe. Der Abstoß kostet weniger Ausdauer."
+reach = 2.5
+recovery = 7
+chain_window = 10
+dodge_cost = 28.0
+pitch = 1.2
+
+[[steps]]
+damage = 3.0
+knockback = 0.1
+
+[[steps]]
+damage = 3.0
+knockback = 0.1
+
+[[steps]]
+damage = 4.0
+knockback = 0.1
+
+[[steps]]
+damage = 4.0
+knockback = 0.1
+
+[[steps]]
+damage = 8.0
+knockback = 0.8

@@ -11,7 +11,12 @@ macro_rules! enemy_file {
     };
 }
 
-const FILES: [(&str, &str); 2] = [enemy_file!("schlicklaeufer"), enemy_file!("testboss")];
+const FILES: [(&str, &str); 4] = [
+    enemy_file!("schlicklaeufer"),
+    enemy_file!("tranwerfer"),
+    enemy_file!("pollerknecht"),
+    enemy_file!("testboss"),
+];
 
 /// All enemies this plugin knows, by the name of their file.
 pub struct Library(HashMap<&'static str, Arc<Description>>);

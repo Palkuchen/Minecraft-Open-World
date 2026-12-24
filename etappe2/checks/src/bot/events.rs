@@ -47,11 +47,6 @@ pub fn keep_diary(client: Client, mut events: UnboundedReceiver<Event>) -> Arc<M
 impl Diary {
     fn write(&mut self, event: &Event) {
         match event {
-            // Azalea also reports a death without a packet when the health reaches zero.
-            Event::Death(Some(_)) => {
-                self.deaths += 1;
-                self.last_death = Some(Instant::now());
-            }
             Event::Packet(packet) => self.follow(packet),
             Event::Chat(message) => self.chat.push(message.message().to_string()),
             Event::Disconnect(reason) => {
@@ -68,6 +63,11 @@ impl Diary {
     fn follow(&mut self, packet: &ClientboundGamePacket) {
         match packet {
             ClientboundGamePacket::Login(_) => self.in_sight.clear(),
+            // Azalea's own report of a death did not always arrive in the tests.
+            ClientboundGamePacket::PlayerCombatKill(_) => {
+                self.deaths += 1;
+                self.last_death = Some(Instant::now());
+            }
             ClientboundGamePacket::AddEntity(added) => {
                 self.in_sight.insert(added.id);
             }

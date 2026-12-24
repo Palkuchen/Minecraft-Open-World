@@ -1,8 +1,8 @@
 use combat_rules::{
     Tick,
     enemy::Attack,
-    fighter::{Defence, Dodge, Strike},
-    geometry::{Direction, Point},
+    fighter::{Defence, Dodge, Strike, Surge, SurgeOutcome},
+    geometry::{Area, Direction, Point},
 };
 use pumpkin_plugin_api::{DamageType, Player};
 
@@ -34,7 +34,8 @@ impl Fighters {
         let Strike::Lands { step, finisher, .. } = strike else {
             return false;
         };
-        feedback::strike(player, step, finisher);
+        let pitch = self.with(player, |combatant| combatant.fighter.weapon().pitch);
+        feedback::strike(player, step, finisher, pitch);
         true
     }
 
@@ -50,6 +51,29 @@ impl Fighters {
             }
             Dodge::Exhausted => feedback::exhausted(player),
             Dodge::OnCooldown => {}
+        }
+    }
+
+    /// The area and strength of a wave in the direction the player looks.
+    pub fn surge(&self, player: &Player, now: Tick) -> Option<(Area, Surge)> {
+        match self.with(player, |combatant| combatant.fighter.surge(now)) {
+            SurgeOutcome::Bursts { surge, .. } => {
+                let area = Area {
+                    shape: surge.shape,
+                    origin: point(player.get_position()),
+                    facing: Direction::from_yaw(player.get_yaw().into()),
+                };
+                feedback::surge(player, &area);
+                for look in self.armory().looks() {
+                    player.set_item_cooldown(look, surge.cooldown as i32);
+                }
+                Some((area, surge))
+            }
+            SurgeOutcome::Exhausted => {
+                feedback::exhausted(player);
+                None
+            }
+            SurgeOutcome::OnCooldown => None,
         }
     }
 

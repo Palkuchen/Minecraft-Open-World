@@ -1,0 +1,21 @@
+# Die ausgewogene Waffe. Felder: siehe S5 in ../SCHNITTSTELLEN.md
+name = "Kielklinge"
+look = "iron_sword"
+hint = "Drei Schläge im ruhigen Takt, der dritte ist der stärkste."
+reach = 3.0
+recovery = 12
+chain_window = 14
+dodge_cost = 35.0
+pitch = 1.0
+
+[[steps]]
+damage = 5.0
+knockback = 0.3
+
+[[steps]]
+damage = 6.0
+knockback = 0.3
+
+[[steps]]
+damage = 10.0
+knockback = 1.4

@@ -5,6 +5,7 @@ mod enemies;
 mod fighters;
 mod handlers;
 mod probe;
+mod room;
 
 use std::sync::Arc;
 
@@ -12,13 +13,14 @@ use pumpkin_plugin_api::{
     Context, Plugin, PluginMetadata, Result, register_plugin, scheduler::schedule_repeating_task,
 };
 
-use crate::{enemies::Enemies, fighters::Fighters};
+use crate::{enemies::Enemies, fighters::Fighters, room::Room};
 
 const EVERY_TICK: u64 = 1;
 
 pub struct Combat {
     pub fighters: Fighters,
     pub enemies: Enemies,
+    pub room: Room,
 }
 
 struct CombatPlugin;
@@ -41,8 +43,9 @@ impl Plugin for CombatPlugin {
 
     async fn on_load(&self, context: Context) -> Result<()> {
         let combat = Arc::new(Combat {
-            fighters: Fighters::default(),
+            fighters: Fighters::load()?,
             enemies: Enemies::load()?,
+            room: Room::default(),
         });
         handlers::register(&context, &combat);
         probe::register(&context, &combat).await?;
@@ -52,6 +55,7 @@ impl Plugin for CombatPlugin {
             async move {
                 combat.fighters.tick(&server).await;
                 combat.enemies.tick(&server, &combat.fighters).await;
+                combat.room.tick(&server, &combat).await;
             }
         });
         Ok(())

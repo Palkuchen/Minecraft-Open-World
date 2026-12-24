@@ -7,17 +7,18 @@ use tokio::time::{Instant, sleep};
 
 use super::{
     ScenarioOptions,
-    duel::stage::{CENTER, Stage},
+    duel::{
+        foe::TEST_BOSS,
+        stage::{CENTER, Stage},
+    },
 };
 use crate::{
-    bot::{BotGroup, Duelist, Fighter, Tactics, TestBot},
+    bot::{BotGroup, Duelist, Fighter, KEEL_BLADE, Tactics, TestBot},
     report::Report,
 };
 
 /** Groups run at the same time on neighbouring ports. */
 const PORT: u16 = 25704;
-const BOSS: &str = "testboss";
-const BODY: &str = "ravager";
 const SELECTOR: &str = "@e[tag=enemy.testboss,limit=1]";
 const GROUP_SIZES: [usize; 3] = [2, 4, 8];
 /** Health for two, four and eight players: 0.4 more of the base for every player after two. */
@@ -57,11 +58,11 @@ fn port_for(group: Option<usize>) -> Result<u16> {
 async fn check_stander(stage: &mut Stage, report: &mut Report) -> Result<()> {
     let address = stage.server.address().to_owned();
     let bot = stage.enter("Stander", &address).await?;
-    stage.summon(BOSS, BODY, CENTER + Vec3::new(2.5, 0.0, 0.0))?;
+    stage.summon(TEST_BOSS, CENTER + Vec3::new(2.5, 0.0, 0.0))?;
     bot.wait_for("boss", APPEAR_TIMEOUT, |bot| !is_over(bot))
         .await?;
     let started = Instant::now();
-    Duelist::new(&bot, Tactics::StandsStill)
+    Duelist::new(&bot, Tactics::StandsStill, KEEL_BLADE)
         .fight_until(started + FIGHT_TIMEOUT, |bot| {
             is_over(bot) || bot.counts().deaths > 0
         })
@@ -99,14 +100,14 @@ async fn check_group(
         bots.push(bot);
     }
     let phases_before = phases_seen(stage)?;
-    stage.summon(BOSS, BODY, CENTER)?;
+    stage.summon(TEST_BOSS, CENTER)?;
     sleep(START_TIME).await;
     let full = stage.full_health_of(SELECTOR).await?;
     let started = Instant::now();
     let fights = bots.iter().enumerate().map(|(index, bot)| async move {
         let leaves = index == 0;
         let deadline = if leaves { LEAVE_AFTER } else { FIGHT_TIMEOUT };
-        let mut duelist = Duelist::new(bot, Tactics::LeavesMarks);
+        let mut duelist = Duelist::new(bot, Tactics::LeavesMarks, KEEL_BLADE);
         let outcome = duelist
             .fight_until(started + deadline, |bot| {
                 is_over(bot) || bot.counts().deaths > 0
@@ -151,7 +152,7 @@ async fn check_group(
 }
 
 fn is_over(bot: &TestBot) -> bool {
-    Fighter::nearest_monster(bot).is_ok_and(|monster| monster.is_none())
+    Fighter::nearest_creature(bot).is_ok_and(|monster| monster.is_none())
 }
 
 fn phases_seen(stage: &Stage) -> Result<usize> {

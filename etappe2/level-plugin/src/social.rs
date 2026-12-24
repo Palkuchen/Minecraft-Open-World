@@ -76,7 +76,7 @@ fn render(line: &Line, audience: &Audience) -> TextComponent {
             author,
             text,
         } => colored(&format!("[Gruppe] <{author}> {text}"), NamedColor::Aqua),
-        Line::Notice(text) if *audience == Audience::Everyone => colored(text, NamedColor::DarkRed),
+        Line::Notice(text) if *audience == Audience::Everyone => colored(text, NamedColor::Gold),
         Line::Notice(text) => colored(text, NamedColor::Yellow),
     }
 }

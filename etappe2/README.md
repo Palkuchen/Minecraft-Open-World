@@ -16,9 +16,11 @@ Bei einem Wechsel auf Minestom bleiben `figures` und `keeper` unverändert. Nur 
 
 Nur für den eigenen Rechner: Der Proxy läuft ohne Anmeldung bei Mojang und lauscht deshalb nur auf 127.0.0.1.
 
-    etappe2/scripts/setup.sh    # einmalig, baut alles (Pumpkin dauert rund 25 Minuten)
+    etappe2/scripts/setup.sh    # einmalig, baut alles (rund 40 Minuten auf 4 Kernen)
     etappe2/scripts/start.sh    # danach mit Minecraft 26.4 zu 127.0.0.1:25565 verbinden
     etappe2/scripts/stop.sh     # mit --reset auch Welten und Figuren löschen
+
+Der letzte Schritt beim Bau von Pumpkin braucht allein rund 10 GB RAM, unabhängig von der Zahl der Kerne.
 
 Einen Dienst allein starten, anhalten oder abstürzen lassen: `scripts/service.sh start|stop|kill keeper|level-a|level-b|proxy`
 

@@ -1,6 +1,6 @@
 # Etappe 3: Schnittstellen S5 und S6
 
-Stand 24.12.2026, Entwurf 1. Beide Schnittstellen sind in `rules` umgesetzt und werden dort von Tests benutzt. Ändern darf sie nur, wer zusammenführt (Spec 9.3).
+Stand 24.12.2026, Entwurf 5 (zweite Fähigkeit, Rückzug aus dem Bossraum). Beide Schnittstellen sind in `rules` umgesetzt und werden dort von Tests benutzt. Ändern darf sie nur, wer zusammenführt (Spec 9.3).
 
 ## Grundsätze
 
@@ -13,13 +13,15 @@ Stand 24.12.2026, Entwurf 1. Beide Schnittstellen sind in `rules` umgesetzt und 
 
 ### Spieler: `Fighter`
 
-Eine Instanz pro Spieler, erstellt aus einem `FighterProfile` mit Waffe, Ausdauer und Ausweichwerten.
+Eine Instanz pro Spieler, erstellt aus einem `FighterProfile` mit Ausdauer und Ausweichwerten und einer `Weapon`.
 
 | Der Server meldet | Aufruf | Zurück kommt |
 |---|---|---|
+| Andere Waffe in der Hand | `draw(now, weapon)` | nichts |
 | Schlag trifft einen Gegner | `strike(now)` | `Lands` mit Kombostufe, Schaden, Rückstoß, `finisher` und `used_opening`, oder `TooEarly` |
 | Schlag ging ins Leere | `miss(now)` | nichts |
 | Ausweichtaste gedrückt | `dodge(now)` | `Dashes` mit Tempo und Höhe, `OnCooldown` oder `Exhausted` |
+| Schleichen und Rechtsklick | `surge(now)` | `Bursts` mit Fläche, Schaden und Rückstoß, `OnCooldown` oder `Exhausted` |
 | Angriff erreicht den Spieler | `defend(now)` | `Hit`, `Evaded` oder `Spared` |
 | Anzeige aktualisieren | `status(now)` | Ausdauer, Kombostand, offener Konter |
 
@@ -29,8 +31,29 @@ Eine Instanz pro Spieler, erstellt aus einem `FighterProfile` mit Waffe, Ausdaue
 
 - `TooEarly` heißt: kein Schaden, die Kombo beginnt neu, die Wartezeit wird nicht länger.
 - Schläge bis zu 2 Ticks zu früh zählen noch, weil der Ping schwankt. Schneller wird die Waffe dadurch nicht.
+- Ein Waffenwechsel beendet Kombo und Konter und verkürzt nie eine Wartezeit.
+- `surge` verbraucht einen offenen Konter, erhält die Kombo und verkürzt nie die Wartezeit der Waffe. Wen die Fläche trifft, prüft der Server mit `Area::contains`.
 - Ein Ausweichen zahlt sich höchstens einmal aus, auch wenn ihm mehrere Treffer begegnen.
 - Bei `Evaded` und `Spared` darf der Server weder Schaden noch Rückstoß anwenden.
+
+### Rückzug: `Retreat`
+
+Eine Instanz pro Spieler im Bossraum. Der Server ruft in jedem Tick `update(now, is_at_exit)` auf. Am Ausgang füllt sich der Rückzug, sonst läuft er gleich schnell zurück. Bei `is_done()` bringt der Server den Spieler hinaus.
+
+### Waffen: `Weapon`
+
+Eine Datei pro Waffe in `weapons/*.toml`. Eine neue Waffe braucht nur die Datei und einen Eintrag in `plugin/src/fighters/armory.rs`.
+
+| Feld | Bedeutung |
+|---|---|
+| `name`, `hint` | Anzeigename und ein Satz zur Spielweise |
+| `look` | Minecraft-Gegenstand, der das Aussehen liefert |
+| `reach` | Reichweite in Blöcken, ohne Waffe sind es 3 |
+| `recovery` | Ticks bis zum nächsten Schlag |
+| `chain_window` | So lange danach geht die Kombo noch weiter |
+| `dodge_cost` | Ausdauer für einen Abstoß mit dieser Waffe |
+| `pitch` | Tonhöhe des ersten Schlags |
+| `[[steps]]` | Ein Eintrag pro Schlag der Kombo mit `damage` und `knockback` |
 
 ### Gegner: `Enemy<Id>`
 
@@ -41,6 +64,7 @@ In jedem Tick ruft der Server `update(now, senses)` auf. `Senses` enthält die e
 | Aktion | Was der Server tut |
 |---|---|
 | `Approach(point)` | Dorthin laufen |
+| `Prowl { goal, watched, pace }` | Zwischen zwei Angriffen um den Spieler kreisen und ihn dabei ansehen |
 | `Announce { attack, areas, strike_at }` | Stehen bleiben, Flächen markieren, Warnton abspielen |
 | `Strike { attack, areas }` | Markierung entfernen, Schlag zeigen, bei `lunge` nach vorn springen |
 | `Hit { attack, victims }` | Für jeden Getroffenen `Fighter::defend` fragen und danach Schaden anwenden |
@@ -51,6 +75,7 @@ In jedem Tick ruft der Server `update(now, senses)` auf. `Senses` enthält die e
 
 - Auf jedes `Announce` folgt genau ein `Strike` mit denselben Flächen, frühestens zum angekündigten Tick. Stirbt der Gegner vorher, räumt der Server die Markierung weg.
 - `Hit` kommt 2 Ticks nach `Strike` und nur für Spieler, die beim Schlag und auch jetzt noch in der Fläche stehen. Wer auf dem eigenen Bildschirm gerade noch draußen war, wird nicht wegen des Pings getroffen.
+- `push_share()` sagt, welcher Anteil eines Stoßes den Gegner bewegt. Während einer Ankündigung ist er 0, damit Gegner und Markierung zusammenbleiben.
 - `Area::outline()` liefert genau den Rand, nach dem `Area::contains()` entscheidet. Was man sieht, ist auch das, was trifft.
 
 ### Gruppen: `Group`
@@ -67,6 +92,8 @@ Eine Datei pro Gegner in `enemies/*.toml`. Neue Gegner aus vorhandenen Formen br
 | `body` | Minecraft-Mob, der das Aussehen liefert |
 | `health`, `speed` | Leben und Lauftempo, 1.0 ist normal |
 | `sight`, `leash` | Sichtweite, größte Entfernung vom Startpunkt |
+| `firmness` | Anteil jedes Stoßes, dem der Gegner standhält, 0 bis 1, optional |
+| `prowl` | Verhalten zwischen zwei Angriffen, optional: `breather` ist die Verschnaufpause in Ticks, danach umkreist er sein Ziel im Abstand `distance` mit dem Anteil `pace` seines Lauftempos. Ohne die Angabe bleibt er stehen. |
 | `[group]` | Nur Bosse: `players` und `health_per_extra_player` |
 | `[[phases]]` | `from_health` ist der Lebensanteil, ab dem die Phase beginnt. Die erste beginnt bei 1.0. |
 
@@ -79,7 +106,7 @@ Angriffe stehen als `[[phases.attacks]]` unter ihrer Phase und wechseln sich in 
 | `aim` | `from_enemy`: Fläche beginnt beim Gegner. `at_target`: Kreis um den Spieler. |
 | `nearest`, `furthest` | Entfernung, in der der Angriff gewählt wird |
 | `wind_up` | Dauer der Ankündigung in Ticks, mindestens 18 |
-| `recovery` | Pause danach in Ticks, die Gelegenheit zum Zuschlagen |
+| `recovery` | Zeit danach bis zum nächsten Angriff in Ticks, die Gelegenheit zum Zuschlagen |
 | `damage`, `knockback` | Schaden und Rückstoß vom Gegner weg |
 | `lunge` | Sprung des Gegners nach vorn in Blöcken, optional |
 | `marks` | `players_per_extra_mark`: je so viele weitere Spieler eine zusätzliche Fläche, optional |

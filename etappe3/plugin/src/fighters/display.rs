@@ -12,7 +12,9 @@ const REPEAT_INTERVAL: Tick = 20;
 
 pub fn refresh(player: &Player, combatant: &mut Combatant, now: Tick) {
     let status = combatant.fighter.status(now);
-    let text = line(&status);
+    let text = combatant
+        .retreat
+        .map_or_else(|| line(&status), retreat_line);
     let is_current = combatant
         .shown
         .as_ref()
@@ -20,7 +22,9 @@ pub fn refresh(player: &Player, combatant: &mut Combatant, now: Tick) {
     if is_current {
         return;
     }
-    let color = if status.has_opening {
+    let color = if combatant.retreat.is_some() {
+        NamedColor::Green
+    } else if status.has_opening {
         NamedColor::Gold
     } else if status.can_dodge {
         NamedColor::Aqua
@@ -29,6 +33,14 @@ pub fn refresh(player: &Player, combatant: &mut Combatant, now: Tick) {
     };
     player.show_actionbar(TextComponent::text(&text).color_named(color));
     combatant.shown = Some((text, now));
+}
+
+fn retreat_line(progress: f64) -> String {
+    let filled = (progress * STAMINA_PARTS as f64).floor() as usize;
+    format!(
+        "Rückzug {}",
+        bar(FULL_PART, EMPTY_PART, filled, STAMINA_PARTS)
+    )
 }
 
 fn line(status: &Status) -> String {

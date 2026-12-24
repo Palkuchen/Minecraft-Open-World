@@ -1,0 +1,38 @@
+# Ein normaler Gegner, der Abstand hält. Übt den Kreis, der unter den Füßen erscheint.
+name = "Tranwerfer"
+body = "witch"
+health = 28.0
+speed = 1.0
+sight = 20.0
+leash = 28.0
+firmness = 0.0
+prowl = { breather = 10, distance = 7.0, pace = 0.9 }
+
+[[phases]]
+from_health = 1.0
+
+[[phases.attacks]]
+name = "Trantopf"
+shape = { kind = "circle", radius = 2.4 }
+aim = "at_target"
+nearest = 3.0
+furthest = 11.0
+wind_up = 26
+recovery = 36
+damage = 5.0
+knockback = 0.3
+warning_sound = "minecraft:entity.witch.throw"
+strike_sound = "minecraft:entity.splash_potion.break"
+
+[[phases.attacks]]
+name = "Kellenstoß"
+shape = { kind = "cone", length = 3.5, degrees = 90.0 }
+aim = "from_enemy"
+nearest = 0.0
+furthest = 3.0
+wind_up = 22
+recovery = 44
+damage = 3.0
+knockback = 1.0
+warning_sound = "minecraft:entity.witch.ambient"
+strike_sound = "minecraft:entity.player.attack.knockback"

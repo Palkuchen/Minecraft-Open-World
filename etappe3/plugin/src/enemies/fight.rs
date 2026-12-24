@@ -10,6 +10,8 @@ pub struct Fight {
     pub enemy: Enemy<i32>,
     pub warnings: Vec<Warning>,
     pub shown_health: Option<f32>,
+    /// Whether the wave of a player is being dealt right now.
+    pub is_being_hit: bool,
     group: Option<Group>,
     members: HashSet<i32>,
 }
@@ -20,6 +22,7 @@ impl Fight {
             enemy: Enemy::new(description),
             warnings: Vec::new(),
             shown_health: None,
+            is_being_hit: false,
             group: None,
             members: HashSet::new(),
         }

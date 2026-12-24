@@ -9,6 +9,8 @@ mod load;
 mod place;
 mod portal;
 mod raid;
+mod remains;
+mod room;
 mod shift_plan;
 
 use std::path::PathBuf;
@@ -61,8 +63,12 @@ pub async fn run(name: &str, options: &ScenarioOptions) -> Result<Report> {
         "combat" => combat::run(options).await,
         "boss" => boss::run(options).await,
         "duel" => duel::run(options).await,
+        "weapons" => duel::weapons::run(options).await,
+        "foes" => duel::foes::run(options).await,
         "enemy" => enemy::run(options).await,
         "enemy-stage" => enemy_stage::run(options).await,
+        "remains" => remains::run(options).await,
+        "room" => room::run(options).await,
         "portal" => portal::run(options).await,
         "place" => place::run(options).await,
         "load" => load::run(options).await,

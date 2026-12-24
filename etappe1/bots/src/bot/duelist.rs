@@ -3,21 +3,25 @@ use std::time::Duration;
 use azalea::{
     EntityRef, SprintDirection, Vec3, WalkDirection,
     core::{direction::Direction, position::BlockPos},
-    protocol::packets::game::{ServerboundPlayerAction, s_player_action::Action},
+    protocol::packets::game::{
+        ServerboundPlayerAction, ServerboundUseItem, s_interact::InteractionHand,
+        s_player_action::Action,
+    },
 };
 use eyre::Result;
 use tokio::time::{Instant, sleep};
 
-use super::{Fighter, Mark, TestBot};
+use super::{Arms, Fighter, Mark, TestBot};
 
 const DECISION_INTERVAL: Duration = Duration::from_millis(50);
-/** A little slower than the weapon, because the ping varies. */
-const RHYTHM: Duration = Duration::from_millis(650);
-const REACH: f64 = 2.8;
+/** Stays this much closer than the weapon reaches. */
+const REACH_MARGIN: f64 = 0.2;
 const SAFE_DISTANCE: f64 = 0.7;
 const SAFETY_MARGIN: f64 = 1.2;
 /** Deeper inside an area, walking is not enough. */
 const DASH_DEPTH: f64 = 2.0;
+/** Long enough for the server to notice a held key. */
+const KEY_TIME: Duration = Duration::from_millis(120);
 const DASH_PAUSE: Duration = Duration::from_millis(1500);
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -30,6 +34,7 @@ pub enum Tactics {
 pub struct Duelist<'a> {
     bot: &'a TestBot,
     tactics: Tactics,
+    arms: Arms,
     next_strike: Instant,
     next_dash: Instant,
     pub strikes: usize,
@@ -37,10 +42,11 @@ pub struct Duelist<'a> {
 }
 
 impl<'a> Duelist<'a> {
-    pub fn new(bot: &'a TestBot, tactics: Tactics) -> Self {
+    pub fn new(bot: &'a TestBot, tactics: Tactics, arms: Arms) -> Self {
         Self {
             bot,
             tactics,
+            arms,
             next_strike: Instant::now(),
             next_dash: Instant::now(),
             strikes: 0,
@@ -78,7 +84,7 @@ impl<'a> Duelist<'a> {
             self.leave(mark, position)?;
             return Ok(());
         }
-        let Some(enemy) = Fighter::nearest_monster(self.bot)? else {
+        let Some(enemy) = Fighter::nearest_creature(self.bot)? else {
             self.bot.client.walk(WalkDirection::None);
             return Ok(());
         };
@@ -99,7 +105,7 @@ impl<'a> Duelist<'a> {
     fn engage(&mut self, enemy: &EntityRef, position: Vec3, is_clear: bool) -> Result<()> {
         let target = enemy.position()?;
         enemy.look_at()?;
-        if position.distance_to(target) > REACH {
+        if position.distance_to(target) > self.arms.reach - REACH_MARGIN {
             let may_walk = self.tactics == Tactics::LeavesMarks && is_clear;
             self.bot.client.walk(if may_walk {
                 WalkDirection::Forward
@@ -112,7 +118,7 @@ impl<'a> Duelist<'a> {
         if Instant::now() >= self.next_strike {
             enemy.attack();
             self.strikes += 1;
-            self.next_strike = Instant::now() + RHYTHM;
+            self.next_strike = Instant::now() + self.arms.rhythm;
         }
         Ok(())
     }
@@ -129,6 +135,21 @@ pub fn press_dodge(bot: &TestBot) {
         direction: Direction::Down,
         seq: 0,
     });
+}
+
+/** The use key, by default together with the sneak key. */
+pub async fn press_surge(bot: &TestBot, sneaking: bool) -> Result<()> {
+    bot.client.set_crouching(sneaking)?;
+    sleep(KEY_TIME).await;
+    let look = bot.client.direction()?;
+    bot.client.write_packet(ServerboundUseItem {
+        hand: InteractionHand::MainHand,
+        seq: 0,
+        y_rot: look.y_rot(),
+        x_rot: look.x_rot(),
+    });
+    sleep(KEY_TIME).await;
+    Ok(bot.client.set_crouching(false)?)
 }
 
 fn look_along(bot: &TestBot, from: Vec3, to: Vec3) -> Result<()> {

@@ -1,15 +1,38 @@
+use std::sync::Arc;
+
 use combat_rules::{
     Tick,
-    fighter::{Defence, Dodge, FIRST_FIGHTER, Fighter, KEEL_BLADE, MoveKeys, Strike},
+    fighter::{
+        ComboStep, Defence, Dodge, FIRST_FIGHTER, Fighter, MoveKeys, Strike, SurgeOutcome, Weapon,
+    },
 };
 
 const START: Tick = 1000;
-const RHYTHM: Tick = KEEL_BLADE.recovery;
+const RHYTHM: Tick = 12;
+const CHAIN_WINDOW: Tick = 14;
 const TOLERANCE: Tick = FIRST_FIGHTER.early_tolerance;
 const DASHES: Dodge = Dodge::Dashes(FIRST_FIGHTER.dash);
 
 fn fighter() -> Fighter {
-    Fighter::new(FIRST_FIGHTER)
+    Fighter::new(FIRST_FIGHTER, weapon(&[5.0, 6.0, 10.0], 35.0))
+}
+
+fn weapon(damages: &[f32], dodge_cost: f64) -> Arc<Weapon> {
+    let step = |damage: &f32| ComboStep {
+        damage: *damage,
+        knockback: 1.0,
+    };
+    Arc::new(Weapon {
+        name: "Test".into(),
+        look: "stick".into(),
+        hint: String::new(),
+        reach: 3.0,
+        recovery: RHYTHM,
+        chain_window: CHAIN_WINDOW,
+        dodge_cost,
+        pitch: 1.0,
+        steps: damages.iter().map(step).collect(),
+    })
 }
 
 fn landed(strike: Strike) -> (usize, f32) {
@@ -81,7 +104,7 @@ fn frantic_clicking_is_weaker_than_keeping_the_rhythm() {
 
 #[test]
 fn the_combo_waits_only_for_its_window() {
-    let last_chance = START + RHYTHM + KEEL_BLADE.chain_window;
+    let last_chance = START + RHYTHM + CHAIN_WINDOW;
     let mut in_time = fighter();
     in_time.strike(START);
     assert_eq!(landed(in_time.strike(last_chance)).0, 1);
@@ -197,4 +220,103 @@ fn the_dash_follows_the_pressed_keys() {
     assert!(close(forward, 0.0, 1.0));
     assert!(close(left, 1.0, 0.0));
     assert!(close(diagonal, 0.5_f64.sqrt(), 0.5_f64.sqrt()));
+}
+
+#[test]
+fn another_weapon_starts_its_own_combo_and_closes_the_opening() {
+    let mut fighter = fighter();
+    fighter.strike(START);
+    fighter.dodge(START + 1);
+    fighter.defend(START + 1);
+    fighter.draw(START + 2, weapon(&[2.0, 3.0], 35.0));
+    let ready = START + 2 + FIRST_FIGHTER.draw_time;
+    assert_eq!(landed(fighter.strike(ready)), (0, 2.0));
+    assert_eq!(landed(fighter.strike(ready + RHYTHM)), (1, 3.0));
+}
+
+#[test]
+fn switching_weapons_never_saves_waiting_time() {
+    let mut fighter = fighter();
+    fighter.draw(START, weapon(&[2.0], 35.0));
+    let drawn = START + FIRST_FIGHTER.draw_time;
+    assert_eq!(fighter.strike(drawn - TOLERANCE - 1), Strike::TooEarly);
+    fighter.strike(drawn);
+    fighter.miss(drawn + RHYTHM);
+    let ready = drawn + 2 * RHYTHM;
+    fighter.draw(ready - FIRST_FIGHTER.draw_time - 5, weapon(&[2.0], 35.0));
+    assert_eq!(fighter.strike(ready - TOLERANCE - 1), Strike::TooEarly);
+}
+
+#[test]
+fn the_weapon_decides_what_a_dodge_costs() {
+    let left_after_dodge = |cost: f64| {
+        let mut fighter = Fighter::new(FIRST_FIGHTER, weapon(&[5.0], cost));
+        fighter.dodge(START);
+        fighter.status(START).stamina
+    };
+    assert_eq!(left_after_dodge(25.0), 0.75);
+    assert_eq!(left_after_dodge(50.0), 0.5);
+}
+
+fn burst(outcome: SurgeOutcome) -> (f32, bool) {
+    match outcome {
+        SurgeOutcome::Bursts {
+            surge,
+            used_opening,
+        } => (surge.damage, used_opening),
+        other => panic!("no surge: {other:?}"),
+    }
+}
+
+#[test]
+fn a_surge_costs_stamina_and_has_to_wait() {
+    let mut fighter = fighter();
+    let surge = FIRST_FIGHTER.surge;
+    assert_eq!(burst(fighter.surge(START)), (surge.damage, false));
+    let left = 1.0 - surge.cost / FIRST_FIGHTER.stamina.max;
+    assert!((fighter.status(START).stamina - left).abs() < 1e-9);
+    let early = START + surge.cooldown - 1;
+    assert_eq!(fighter.surge(early), SurgeOutcome::OnCooldown);
+    burst(fighter.surge(START + surge.cooldown));
+}
+
+#[test]
+fn two_dodges_leave_too_little_stamina_for_a_surge() {
+    let mut fighter = fighter();
+    assert_eq!(fighter.dodge(START), DASHES);
+    let second = START + FIRST_FIGHTER.dodge_cooldown;
+    assert_eq!(fighter.dodge(second), DASHES);
+    assert_eq!(fighter.surge(second), SurgeOutcome::Exhausted);
+    let rested = second + 100;
+    burst(fighter.surge(rested));
+}
+
+#[test]
+fn a_surge_uses_up_an_opening() {
+    let mut fighter = fighter();
+    fighter.dodge(START);
+    assert_eq!(fighter.defend(START + 1), Defence::Evaded);
+    let expected = FIRST_FIGHTER.surge.damage * FIRST_FIGHTER.opening_bonus;
+    assert_eq!(burst(fighter.surge(START + 2)), (expected, true));
+    assert!(!fighter.status(START + 2).has_opening);
+}
+
+#[test]
+fn a_surge_continues_the_combo_but_delays_the_next_strike() {
+    let mut fighter = fighter();
+    let ready = START + RHYTHM;
+    assert_eq!(landed(fighter.strike(START)).0, 0);
+    burst(fighter.surge(ready));
+    assert_eq!(fighter.clone().strike(ready), Strike::TooEarly);
+    let next = ready + FIRST_FIGHTER.surge.recovery;
+    assert_eq!(landed(fighter.strike(next)).0, 1);
+}
+
+#[test]
+fn a_surge_never_shortens_the_wait_for_a_strike() {
+    let mut fighter = fighter();
+    fighter.strike(START);
+    burst(fighter.surge(START));
+    let too_early = START + FIRST_FIGHTER.surge.recovery;
+    assert_eq!(fighter.strike(too_early), Strike::TooEarly);
 }
