@@ -8,6 +8,7 @@ mod load;
 mod place;
 mod portal;
 mod raid;
+mod room;
 mod shift_plan;
 
 use std::path::PathBuf;
@@ -62,6 +63,7 @@ pub async fn run(name: &str, options: &ScenarioOptions) -> Result<Report> {
         "foes" => duel::foes::run(options).await,
         "enemy" => enemy::run(options).await,
         "enemy-stage" => enemy_stage::run(options).await,
+        "room" => room::run(options).await,
         "portal" => portal::run(options).await,
         "place" => place::run(options).await,
         "load" => load::run(options).await,

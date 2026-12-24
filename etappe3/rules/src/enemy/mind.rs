@@ -96,6 +96,15 @@ impl<Id: Clone + PartialEq> Enemy<Id> {
         &self.description
     }
 
+    pub fn is_a(&self, description: &Arc<Description>) -> bool {
+        Arc::ptr_eq(&self.description, description)
+    }
+
+    /// Index of the current phase.
+    pub const fn phase(&self) -> usize {
+        self.phase
+    }
+
     /// Whether somebody is or was in reach since the last time it gave up.
     pub const fn is_engaged(&self) -> bool {
         self.engaged

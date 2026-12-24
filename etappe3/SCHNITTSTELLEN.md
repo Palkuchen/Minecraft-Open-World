@@ -1,6 +1,6 @@
 # Etappe 3: Schnittstellen S5 und S6
 
-Stand 24.12.2026, Entwurf 4 (zweite Fähigkeit). Beide Schnittstellen sind in `rules` umgesetzt und werden dort von Tests benutzt. Ändern darf sie nur, wer zusammenführt (Spec 9.3).
+Stand 24.12.2026, Entwurf 5 (zweite Fähigkeit, Rückzug aus dem Bossraum). Beide Schnittstellen sind in `rules` umgesetzt und werden dort von Tests benutzt. Ändern darf sie nur, wer zusammenführt (Spec 9.3).
 
 ## Grundsätze
 
@@ -35,6 +35,10 @@ Eine Instanz pro Spieler, erstellt aus einem `FighterProfile` mit Ausdauer und A
 - `surge` verbraucht einen offenen Konter, erhält die Kombo und verkürzt nie die Wartezeit der Waffe. Wen die Fläche trifft, prüft der Server mit `Area::contains`.
 - Ein Ausweichen zahlt sich höchstens einmal aus, auch wenn ihm mehrere Treffer begegnen.
 - Bei `Evaded` und `Spared` darf der Server weder Schaden noch Rückstoß anwenden.
+
+### Rückzug: `Retreat`
+
+Eine Instanz pro Spieler im Bossraum. Der Server ruft in jedem Tick `update(now, is_at_exit)` auf. Am Ausgang füllt sich der Rückzug, sonst läuft er gleich schnell zurück. Bei `is_done()` bringt der Server den Spieler hinaus.
 
 ### Waffen: `Weapon`
 

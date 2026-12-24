@@ -1,6 +1,6 @@
 # Kampfsystem
 
-Erster spielbarer Kern von Etappe 3: drei Waffen, zwei Fähigkeiten, drei normale Gegner. Permadeath ist hier aus, die Figur verliert beim Tod nichts. Ein Testboss prüft die Technik für Gruppen und Phasen.
+Erster spielbarer Kern von Etappe 3: drei Waffen, zwei Fähigkeiten, drei normale Gegner. Permadeath ist hier aus, die Figur verliert beim Tod nichts. Ein Testboss in einem schlichten Raum prüft die Technik für Gruppen und Phasen.
 
 **Selbst ausprobieren:** [TESTEN.md](TESTEN.md), etwa 10 Minuten mit normalem Client.
 
@@ -38,6 +38,14 @@ Beide zehren von derselben Ausdauer. Wer die Brandung zum falschen Zeitpunkt nut
 
 Jeder zeigt Angriffe, die später beim Boss vorkommen. Wer alle drei kennt, hat beim Boss nichts völlig Neues vor sich.
 
+## Testboss
+
+`/probe boss` bringt alle Spieler im Umkreis von 12 Blöcken, höchstens acht, in einen Raum hoch über der Welt. Drei Sekunden später erscheint der Boss.
+
+- **Lebensanzeige** oben am Bildschirm. Ihre Farbe zeigt die Phase: gelb, lila, rot.
+- **Rückzug:** vier Sekunden auf dem grünen Feld in der Ecke stehen. Wer ausweichen muss, verliert nur die Zeit, die er weg war. Die anderen kämpfen weiter.
+- **Ende:** Nach dem Sieg geht es von selbst zurück. Ist niemand mehr im Raum, verschwindet der Boss, und der nächste Versuch beginnt von vorn.
+
 ## Aufbau
 
 | Ordner | Inhalt |
@@ -57,6 +65,7 @@ Jeder zeigt Angriffe, die später beim Boss vorkommen. Wer alle drei kennt, hat 
     cargo run -- foes --rounds 5 --pumpkin PFAD
     cargo run -- weapons --rounds 3 --pumpkin PFAD
     cargo run -- boss --pumpkin PFAD                      # oder nur eine Gruppe: --group 4
+    cargo run -- room --pumpkin PFAD
     PUMPKIN=PFAD client/film_combat.sh CLIENT_ORDNER AUSGABE
 
 ## Gemessen am 24.12.2026
@@ -75,6 +84,7 @@ Jeder zeigt Angriffe, die später beim Boss vorkommen. Wer alle drei kennt, hat 
 | Tranwerfer | Ausweichender Bot gewinnt 10 von 10 ohne Schaden, 4 bis 7 Sekunden pro Kampf, kürzeste Vorwarnung 1379 ms |
 | Pollerknecht | Ausweichender Bot gewinnt 10 von 10 ohne Schaden, 11 bis 12 Sekunden pro Kampf, kürzeste Vorwarnung 1485 ms |
 | Testboss mit 2, 4 und 8 Bots, einer geht mittendrin | Besiegt, beide Phasenwechsel, keine Tode |
+| Bossraum mit zwei Bots | Einer zieht sich in 4 Sekunden zurück, der andere kämpft weiter. Der leere Raum hat keinen Boss mehr. Nach einem Sieg kommen beide zurück. |
 | Testboss gegen einen stehenden Bot | Bot verliert nach rund 11 Sekunden |
 
 Server und Bots liefen zusammen auf einem Rechner in der Cloud. Der ausweichende Bot verlässt nur die Markierungen zu Fuß. Er zeigt, dass der Kampf fair ist, aber nicht, ob er Spaß macht. Den Ausweichschritt prüfen eigene Messungen.
@@ -89,6 +99,7 @@ Server und Bots liefen zusammen auf einem Rechner in der Cloud. Der ausweichende
 - Ein Waffenwechsel beendet Kombo und Konter. Sonst wäre ständiges Durchwechseln die stärkste Taktik.
 - Zwischen den Angriffen verschnauft der Gegner kurz und umkreist dann den Spieler. Beim Ausholen lässt er sich nicht wegschieben, sonst passt die Markierung nicht mehr zu ihm. Beides steht je Gegner in seiner Datei (`prowl`, `firmness`).
 - Bosse bekommen Leben je nach Gruppengröße beim Start. Fällt jemand aus, sinkt es anteilig.
+- Der Ausgang des Bossraums liegt in einer Ecke, damit kein Rückstoß jemanden versehentlich hinausbringt.
 - Namen, Zahlen und Aussehen sind Startwerte. Sie stehen in `weapons/`, `enemies/` und `rules/src/fighter/catalog.rs`.
 
 ## Bekannte Grenzen
