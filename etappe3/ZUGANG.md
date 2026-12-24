@@ -17,7 +17,9 @@ Das fertige Paket (`pack.sh` baut es) braucht Linux mit glibc ab 2.38 und die ü
 | `./friends.sh status` | Zeigt, ob und wo der Server läuft. |
 | `./friends.sh stop` | Speichert und beendet. |
 
-`PORT=25570 ./friends.sh start` nimmt einen anderen Port.
+`PORT=25570 ./friends.sh start` nimmt einen anderen Port. Mehr als 2 GB Arbeitsspeicher bekommt der Server nicht, `MEMORY_LIMIT_MB=3000` ändert das. Wird der Speicher des Rechners trotzdem knapp, beendet Linux zuerst diesen Server und nicht die anderen Programme.
+
+Nach einem Neustart des Rechners startet der Server nicht von selbst.
 
 Schlägt eine Einladung fehl, obwohl der Name stimmt, hat Mojang vielleicht gerade zu viele Anfragen bekommen. Kurz warten und wiederholen.
 
@@ -37,6 +39,17 @@ Dann in Minecraft auf `127.0.0.1` beitreten und `/probe waffen` eingeben. Das ze
 3. Läuft eine Firewall, dort oder in der Oberfläche des Anbieters nur den TCP-Port 25565 öffnen.
 4. Die Freunde treten über die Adresse des vServers bei.
 5. Danach `./friends.sh stop` und den Port wieder schließen, falls er in Schritt 3 geöffnet wurde.
+
+### Ältere glibc
+
+Mit einer glibc vor 2.38 startet das Programm nicht. Dann eine neuere glibc in einen eigenen Ordner entpacken, `pumpkin` in `pumpkin.bin` umbenennen und an seine Stelle ein Startskript legen, das `pumpkin.bin` per `exec` mit dieser glibc startet. Am System ändert sich nichts.
+
+Ein neues Paket darf dieses Startskript nicht überschreiben. Solange sich die Pumpkin-Version nicht ändert:
+
+    ./friends.sh stop
+    tar xzf freunde-linux.tar.gz --exclude='*/pumpkin' -C ORDNER_DARÜBER
+
+Welt und Gästeliste bleiben dabei erhalten.
 
 **Alternative: eigener PC mit Tunnel.** Ein Tunneldienst wie [playit.gg](https://playit.gg/) leitet eine öffentliche Adresse auf `127.0.0.1:25565`. Am Router ändert sich nichts. Den Server dafür ohne `LISTEN` starten. Der PC muss an bleiben, und die Verbindung läuft über einen fremden Dienst.
 
