@@ -1,0 +1,37 @@
+# Ein normaler Gegner für den Anfang. Felder: siehe S6 in ../SCHNITTSTELLEN.md
+name = "Schlickläufer"
+body = "husk"
+health = 40.0
+speed = 1.0
+sight = 20.0
+leash = 28.0
+
+[[phases]]
+from_health = 1.0
+
+[[phases.attacks]]
+name = "Schaufelhieb"
+shape = { kind = "cone", length = 4.5, degrees = 100.0 }
+aim = "from_enemy"
+nearest = 0.0
+furthest = 3.5
+wind_up = 24
+recovery = 34
+damage = 5.0
+knockback = 0.5
+warning_sound = "minecraft:entity.drowned.ambient"
+strike_sound = "minecraft:entity.player.attack.sweep"
+
+[[phases.attacks]]
+name = "Schlicksprung"
+shape = { kind = "lane", length = 8.0, width = 2.0 }
+aim = "from_enemy"
+nearest = 4.0
+furthest = 7.5
+wind_up = 28
+recovery = 44
+damage = 6.0
+knockback = 0.7
+lunge = 6.0
+warning_sound = "minecraft:block.mud.break"
+strike_sound = "minecraft:entity.slime.jump"

@@ -1,0 +1,19 @@
+[package]
+name = "enemy-plugin"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+enemy-rules = { path = "../rules" }
+pumpkin-plugin-api = { git = "https://github.com/Pumpkin-MC/Pumpkin", tag = "0.3.0+26.4-26.70" }
+tracing = "0.1"
+
+[profile.release]
+opt-level = "s"
+strip = true
+
+[workspace]
