@@ -14,6 +14,8 @@ readonly GUEST_FILE="$WORLD_DIR/data/whitelist.json"
 readonly START_TIMEOUT_SECONDS=60
 readonly STOP_TIMEOUT_SECONDS=30
 readonly GUEST_TIMEOUT_SECONDS=15
+readonly MEMORY_LIMIT_MB="${MEMORY_LIMIT_MB:-2048}"
+readonly KILLED_FIRST=1000
 
 fail() {
     echo "$1" >&2
@@ -27,6 +29,13 @@ is_running() {
 
 require_running() {
     is_running || fail "The server is not running, start it first"
+}
+
+# Other programs on the same computer must not suffer: the server cannot take more memory than
+# the limit, and if the computer runs out anyway, Linux stops the server before anything else.
+limit_memory() {
+    ulimit -d "$((MEMORY_LIMIT_MB * 1024))"
+    echo "$KILLED_FIRST" > /proc/self/oom_score_adj
 }
 
 # Opened for reading too, because writing alone would wait forever if the server is gone.
@@ -77,7 +86,7 @@ start() {
     sed "s|@ADDRESS@|$LISTEN:$PORT|" "$REPO_DIR/etappe3/config/friends.toml" > "$WORLD_DIR/pumpkin.toml"
     [[ -p "$CONSOLE" ]] || mkfifo "$CONSOLE"
     # Opened for reading and writing, so the server never sees an end of input.
-    (cd "$WORLD_DIR" && exec setsid nohup "$PUMPKIN" > server.log 2>&1 <> "$CONSOLE") &
+    (cd "$WORLD_DIR" && limit_memory && exec setsid nohup "$PUMPKIN" > server.log 2>&1 <> "$CONSOLE") &
     echo $! > "$PID_FILE"
     if ! wait_until "$START_TIMEOUT_SECONDS" has_settled || ! is_running; then
         stop
