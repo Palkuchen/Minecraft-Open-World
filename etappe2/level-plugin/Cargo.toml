@@ -10,7 +10,7 @@ crate-type = ["cdylib"]
 [dependencies]
 async-lock = "3"
 figures = { path = "../figures" }
-pumpkin-plugin-api = { git = "https://github.com/Pumpkin-MC/Pumpkin", tag = "0.3.0+26.4-26.70" }
+pumpkin-plugin-api = { git = "https://github.com/Pumpkin-MC/Pumpkin", rev = "55df667f58d52d2f43b1ba3a95325e3e1e7880e4" }
 serde_json = { version = "1.0", features = ["float_roundtrip"] }
 tracing = "0.1"
 
