@@ -5,6 +5,8 @@ members = [
     "etappe1/portal/handover",
     "etappe1/world-import/dump-format",
     "etappe1/world-import/map-tool",
+    "etappe2/figures",
+    "etappe2/keeper",
     "etappe3/rules",
     "etappe4/landscape",
 ]
@@ -13,6 +15,8 @@ exclude = [
     "etappe1/enemy/plugin",
     "etappe1/portal/gate-plugin",
     "etappe1/world-import/dump-plugin",
+    "etappe2/checks",
+    "etappe2/level-plugin",
     "etappe3/plugin",
 ]
 
