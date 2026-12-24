@@ -65,7 +65,7 @@ Ein Koop-Rollenspiel in Minecraft, in dem man eine Welt Ebene für Ebene erkunde
 | Client-Mod in der ersten Fassung [P] | Der Einstieg soll mit normalem Client gehen. |
 | Spieler gegen Spieler [V] | Der Kern ist PvE. Mit Permadeath wäre PvP eine Einladung zum Schikanieren. |
 | Ausgebaute Wirtschaft, Auktionshaus, Handwerksberufe [P für „im Hintergrund“] | Lenkt vom Kern ab. |
-| Freies Bauen und Abbauen in der Welt [A] | Schützt schöne Orte, spart Speicherzugriffe und macht die Neugenerierung einfach. |
+| Freies Bauen und Abbauen in der Welt [P] | Schützt schöne Orte, spart Speicherzugriffe und macht die Neugenerierung einfach. |
 | Eine Ebene auf mehrere Server aufteilen [V] | Eine Ebene pro Server genügt für die ersten Ziele. |
 | Boss-Schwierigkeit mit vielen Toden bis zum Sieg [P] | Passt nicht zu Permadeath. |
 
@@ -241,7 +241,7 @@ Stirbt eine Figur, kehren ihre seltenen Materialien und Einzelstücke nach und n
 |---|---|
 | Für alle geöffnete Ebenen [P] | Figur, Level und Ausrüstung [P] |
 | Konto, Freunde, Einstellungen [V] | Werte, Waffenübung, Fähigkeiten [V] |
-| | Inventar, Geld und Lager der Figur [A] |
+| | Inventar, Geld und Lager der Figur [P] |
 
 **Hilfen, damit man nicht stirbt [V]:**
 
@@ -362,12 +362,10 @@ Das ist eine Vorgabe und keine Messung. In einem fremden Test brauchte Pumpkin m
 | Nr. | Frage | Vorschlag | Nötig bis |
 |---|---|---|---|
 | F4 | Wie werden Ressourcen begrenzt? | Grundbedarf pro Figur, Seltenes gemeinsam knapp, Rückkehr in die Welt nach dem Tod (siehe 4.6) | Etappe 4 |
-| F5 | Verliert man wirklich auch Geld und Lager? | Ja | Etappe 2 |
-| F6 | Soll man in der Welt nichts bauen oder abbauen dürfen? | Ja, höchstens später ein eigenes Haus | Etappe 2 |
 | F7 | Treffen langer Abend, Fährlicht und die beiden Bosse das Gefühl, das du suchst? Passt der Titel? | Als Arbeitsstand behalten und nach den ersten Bildern neu bewerten | Etappe 4 |
 | F8 | Wie oft und wie wird die Landschaft neu erzeugt? | Erst entscheiden, wenn Ebene 1 bespielt ist | Nach Etappe 5 |
 
-**Schon beantwortet [P]:** Pumpkin ist als Basis in Ordnung (E3), Minestom als Plan B (E4), und am Portal ist ein kurzer Ladebildschirm erlaubt (E6).
+**Schon beantwortet [P]:** Pumpkin ist als Basis in Ordnung (E3), Minestom als Plan B (E4), und am Portal ist ein kurzer Ladebildschirm erlaubt (E6). Beim Tod sind auch Geld und Lager weg (F5), und in der Welt kann man nichts bauen oder abbauen (F6).
 
 ### Nur durch Tests zu klären
 

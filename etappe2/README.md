@@ -28,9 +28,9 @@ Befehle an eine Ebene, zum Beispiel ein Gegner zum Sterben:
 
 | Schalter für `start.sh` | Wirkung | Standard |
 |---|---|---|
-| `WORLD_LOCKED` | Niemand kann bauen oder abbauen (F6, unbestätigt) | `true` |
-| `KEEP_MONEY_ON_DEATH` | Geld geht an die nächste Figur (F5, unbestätigt) | `false` |
-| `KEEP_STORAGE_ON_DEATH` | Lager geht an die nächste Figur (F5, unbestätigt) | `false` |
+| `WORLD_LOCKED` | Niemand kann bauen oder abbauen (F6) | `true` |
+| `KEEP_MONEY_ON_DEATH` | Geld geht an die nächste Figur (F5) | `false` |
+| `KEEP_STORAGE_ON_DEATH` | Lager geht an die nächste Figur (F5) | `false` |
 | `TOKENS_IN_KIT` | Einmalige Testgegenstände in der Startausrüstung | `0` |
 
 ## Im Spiel
