@@ -1,0 +1,290 @@
+use std::{
+    collections::HashMap,
+    sync::{
+        Mutex, MutexGuard, PoisonError,
+        atomic::{AtomicBool, Ordering},
+    },
+};
+
+use combat_rules::{
+    Tick,
+    enemy::{Action, Attack, Senses, Target},
+    geometry::{Area, Point},
+};
+use pumpkin_plugin_api::{
+    LivingEntity, Player, Server,
+    common::GameMode,
+    world::{Entity, World},
+};
+
+use super::{
+    body::{self, adopt_new},
+    effects,
+    fight::Fight,
+    library::Library,
+    warning::{Warning, remove_leftovers},
+};
+use crate::{
+    convert::{player_entity_id, point, position},
+    fighters::Fighters,
+};
+
+const ADOPTION_INTERVAL: Tick = 10;
+const LUNGE_LIFT: f64 = 0.25;
+/// A push of one block per tick carries a mob about this far.
+const BLOCKS_PER_PUSH: f64 = 4.0;
+
+type Fights = HashMap<i32, Fight>;
+
+/// Drives all enemies of the first world.
+pub struct Enemies {
+    library: Library,
+    fights: Mutex<Fights>,
+    busy: AtomicBool,
+}
+
+/// Everything an enemy needs to act in this tick.
+struct Moment<'a> {
+    world: &'a World,
+    fighters: &'a Fighters,
+    players: &'a [Player],
+    now: Tick,
+}
+
+impl Enemies {
+    pub fn load() -> Result<Self, String> {
+        Ok(Self {
+            library: Library::load()?,
+            fights: Mutex::default(),
+            busy: AtomicBool::default(),
+        })
+    }
+
+    pub const fn library(&self) -> &Library {
+        &self.library
+    }
+
+    /// Pumpkin does not wait for the previous tick of a task, so overlapping calls are dropped.
+    pub async fn tick(&self, server: &Server, fighters: &Fighters) {
+        if self.busy.swap(true, Ordering::Acquire) {
+            return;
+        }
+        if let Some(world) = server.get_all_worlds().into_iter().next() {
+            self.tick_world(server, &world, fighters).await;
+        }
+        self.busy.store(false, Ordering::Release);
+    }
+
+    async fn tick_world(&self, server: &Server, world: &World, fighters: &Fighters) {
+        let now = world.get_world_age();
+        if now % ADOPTION_INTERVAL == 0 {
+            self.refresh(world).await;
+        }
+        let ids: Vec<i32> = self.fights().keys().copied().collect();
+        if ids.is_empty() {
+            return;
+        }
+        let (players, targets) = find_targets(server, world);
+        let moment = Moment {
+            world,
+            fighters,
+            players: &players,
+            now,
+        };
+        for id in ids {
+            match world.get_entity_by_id(id).filter(|body| !body.is_dead()) {
+                Some(body) => self.act(&moment, id, &body, &targets).await,
+                None => self.forget(world, id),
+            }
+        }
+    }
+
+    async fn refresh(&self, world: &World) {
+        let adopted = adopt_new(world, &self.library, |id| self.fights().contains_key(&id)).await;
+        self.fights().extend(
+            adopted
+                .into_iter()
+                .map(|(id, description)| (id, Fight::new(description))),
+        );
+        remove_leftovers(world, |id| {
+            self.fights().values().any(|fight| {
+                fight
+                    .warnings
+                    .iter()
+                    .any(|warning| warning.contains_part(id))
+            })
+        });
+    }
+
+    async fn act(&self, moment: &Moment<'_>, id: i32, body: &Entity, targets: &[Target<i32>]) {
+        let Some(living) = body.as_living() else {
+            return;
+        };
+        let place = point(body.get_position());
+        let Some(action) = self.decide(moment, id, body, &living, place, targets) else {
+            return;
+        };
+        match action {
+            Action::Approach(goal) => {
+                if let Some(mob) = body.as_mob() {
+                    mob.navigate_to_pos(position(goal), self.speed_of(id));
+                }
+            }
+            Action::GiveUp => {
+                if let Some(fight) = self.fights().get_mut(&id) {
+                    fight.reset(&living);
+                }
+            }
+            Action::ChangePhase(phase) => tracing::info!("enemy {id} enters phase {phase}"),
+            Action::Announce { attack, areas, .. } => {
+                prepare_strike(body, &areas);
+                effects::announce(moment.world, &attack, &areas);
+                self.draw_warnings(moment.world, id, &areas, attack.wind_up)
+                    .await;
+            }
+            Action::Strike { attack, areas } => {
+                self.erase_warnings(moment.world, id);
+                effects::strike(moment.world, &attack, &areas);
+                finish_strike(body, &attack, &areas);
+            }
+            Action::Hit { attack, victims } => {
+                let Some(enemy) = self.name_of(id) else {
+                    return;
+                };
+                let hit = moment
+                    .players
+                    .iter()
+                    .filter(|player| victims.contains(&player_entity_id(player)));
+                for player in hit {
+                    moment
+                        .fighters
+                        .receive(player, &enemy, &attack, place, moment.now)
+                        .await;
+                }
+            }
+        }
+    }
+
+    fn decide(
+        &self,
+        moment: &Moment<'_>,
+        id: i32,
+        body: &Entity,
+        living: &LivingEntity,
+        place: Point,
+        targets: &[Target<i32>],
+    ) -> Option<Action<i32>> {
+        let mut fights = self.fights();
+        let fight = fights.get_mut(&id)?;
+        for warning in &mut fight.warnings {
+            warning.tick(moment.world);
+        }
+        let leash = fight.enemy.description().leash;
+        let nearby: Vec<_> = targets
+            .iter()
+            .filter(|target| place.horizontal_distance(target.position) <= leash)
+            .copied()
+            .collect();
+        fight.count_dropouts(living, &nearby);
+        let share = living.get_health() / living.get_max_health();
+        if fight.shown_health != Some(share) {
+            body::show_health(body, &fight.enemy.description().name, share);
+            fight.shown_health = Some(share);
+        }
+        let action = fight.enemy.update(
+            moment.now,
+            &Senses {
+                position: place,
+                health: f64::from(share),
+                targets,
+            },
+        );
+        if fight.enemy.is_engaged() {
+            fight.begin(living, &nearby);
+        }
+        action
+    }
+
+    async fn draw_warnings(&self, world: &World, id: i32, areas: &[Area], duration: Tick) {
+        for area in areas {
+            let warning = Warning::draw(world, area, duration).await;
+            match self.fights().get_mut(&id) {
+                Some(fight) => fight.warnings.push(warning),
+                None => warning.erase(world),
+            }
+        }
+    }
+
+    fn erase_warnings(&self, world: &World, id: i32) {
+        let warnings = self
+            .fights()
+            .get_mut(&id)
+            .map(|fight| std::mem::take(&mut fight.warnings))
+            .unwrap_or_default();
+        for warning in warnings {
+            warning.erase(world);
+        }
+    }
+
+    fn forget(&self, world: &World, id: i32) {
+        self.erase_warnings(world, id);
+        self.fights().remove(&id);
+    }
+
+    fn speed_of(&self, id: i32) -> f64 {
+        self.fights()
+            .get(&id)
+            .map_or(1.0, |fight| fight.enemy.description().speed)
+    }
+
+    fn name_of(&self, id: i32) -> Option<String> {
+        let fights = self.fights();
+        fights
+            .get(&id)
+            .map(|fight| fight.enemy.description().name.clone())
+    }
+
+    fn fights(&self) -> MutexGuard<'_, Fights> {
+        self.fights.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+fn prepare_strike(body: &Entity, areas: &[Area]) {
+    if let (Some(mob), Some(area)) = (body.as_mob(), areas.first()) {
+        mob.stop_navigation();
+        mob.look_at(position(area.origin.moved(area.facing, 1.0)));
+    }
+    body.set_glowing(true);
+}
+
+fn finish_strike(body: &Entity, attack: &Attack, areas: &[Area]) {
+    body.set_glowing(false);
+    if let Some(area) = areas.first().filter(|_| attack.lunge > 0.0) {
+        let push = attack.lunge / BLOCKS_PER_PUSH;
+        body.set_velocity((area.facing.x * push, LUNGE_LIFT, area.facing.z * push));
+    }
+}
+
+fn find_targets(server: &Server, world: &World) -> (Vec<Player>, Vec<Target<i32>>) {
+    let world_name = world.get_name();
+    let players: Vec<Player> = server
+        .get_all_players()
+        .into_iter()
+        .filter(|player| player.get_world().get_name() == world_name && can_be_hurt(player))
+        .collect();
+    let targets = players
+        .iter()
+        .map(|player| Target {
+            id: player_entity_id(player),
+            position: point(player.get_position()),
+        })
+        .collect();
+    (players, targets)
+}
+
+fn can_be_hurt(player: &Player) -> bool {
+    matches!(
+        player.get_gamemode(),
+        GameMode::Survival | GameMode::Adventure
+    ) && player.get_health() > 0.0
+}
