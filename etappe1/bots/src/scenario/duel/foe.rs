@@ -22,3 +22,8 @@ pub const BOLLARD_HAND: Foe = Foe {
     key: "pollerknecht",
     body: "iron_golem",
 };
+pub const TEST_BOSS: Foe = Foe {
+    name: "Testboss",
+    key: "testboss",
+    body: "ravager",
+};
