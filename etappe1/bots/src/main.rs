@@ -11,8 +11,8 @@ use tokio::task::LocalSet;
 
 use crate::{report::Report, scenario::ScenarioOptions};
 
-const USAGE: &str = "usage: etappe1-bots <combat|portal|load|place|enemy|enemy-stage> [--pumpkin PATH] [--plugin PATH] [--run-dir PATH] \
-[--address HOST:PORT] [--name NAME] [--bots N] [--mobs N] [--seconds N] [--rounds N]";
+const USAGE: &str = "usage: etappe1-bots <combat|portal|load|place|enemy|enemy-stage|duel|boss> [--pumpkin PATH] [--plugin PATH] [--combat-plugin PATH] [--run-dir PATH] \
+[--address HOST:PORT] [--name NAME] [--bots N] [--group N] [--mobs N] [--seconds N] [--rounds N]";
 
 #[tokio::main]
 async fn main() -> ExitCode {
@@ -49,10 +49,12 @@ fn parse_options(mut args: impl Iterator<Item = String>) -> Result<ScenarioOptio
         match flag.as_str() {
             "--pumpkin" => options.pumpkin = PathBuf::from(value),
             "--plugin" => options.plugin = PathBuf::from(value),
+            "--combat-plugin" => options.combat_plugin = PathBuf::from(value),
             "--run-dir" => options.run_dir = PathBuf::from(value),
             "--address" => options.address = value,
             "--name" => options.name = value,
             "--bots" => options.bots = value.parse()?,
+            "--group" => options.group = Some(value.parse()?),
             "--mobs" => options.mobs = value.parse()?,
             "--seconds" => options.seconds = value.parse()?,
             "--rounds" => options.rounds = value.parse()?,

@@ -2,6 +2,7 @@ use std::{collections::BTreeMap, sync::Arc, time::Duration};
 
 use azalea::{
     BlockPos, Client, StartClientOpts, Vec3,
+    auto_reconnect::AutoReconnectDelay,
     ecs::world::World as EcsWorld,
     pathfinder::{
         PathfinderClientExt, PathfinderOpts,
@@ -49,6 +50,8 @@ impl BotGroup {
         };
         self.ecs = Some(options.ecs_lock.clone());
         let client = Client::start_client(options).await;
+        // A bot that leaves must not come back by itself.
+        client.ecs.write().remove_resource::<AutoReconnectDelay>();
         let bot = TestBot {
             name: name.to_owned(),
             counts: count_events(client.clone(), receiver),
