@@ -454,6 +454,10 @@ Klappt der Testclient nicht, ist das kein Grund zum Abbruch. Dann bleiben die Bo
 - [ ] Der Testboss ist mit mindestens zwei echten Spielern schaffbar und fühlt sich fair an.
 - [ ] Die Mitspieler wollen freiwillig noch eine Runde.
 
+**Stand 24.12.2026:** Palkuchen hat Waffen, Gegner, Fähigkeiten und Testboss allein durchgespielt, alles hat geklappt [P]. Der Abend mit Freunden steht aus.
+
+**Späterer Feinschliff:** Die Schwierigkeit von Gegnern und Boss wird irgendwann noch einmal angepasst [P]. Bis dahin bleiben die Werte in `etappe3/enemies/` und `etappe3/weapons/`, wie sie sind. Guter Zeitpunkt dafür ist nach dem Abend mit Freunden, weil dann auch Eindrücke aus der Gruppe vorliegen [V].
+
 Diese Etappe braucht am meisten eigenes Spielen, weil Kampfgefühl nicht automatisch messbar ist. Zwischendurch reichen kurze Proben, wenn sich etwas Grundlegendes ändert.
 
 ### Etappe 4: Eine Ebene, in die man sich verlieben kann

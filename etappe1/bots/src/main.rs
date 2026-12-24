@@ -11,7 +11,7 @@ use tokio::task::LocalSet;
 
 use crate::{report::Report, scenario::ScenarioOptions};
 
-const USAGE: &str = "usage: etappe1-bots <combat|portal|load|raid|place|enemy|enemy-stage|duel|foes|weapons|boss|room> [--pumpkin PATH] [--plugin PATH] [--combat-plugin PATH] [--run-dir PATH] \
+const USAGE: &str = "usage: etappe1-bots <combat|portal|load|raid|place|enemy|enemy-stage|duel|foes|weapons|boss|room|remains> [--pumpkin PATH] [--plugin PATH] [--combat-plugin PATH] [--run-dir PATH] \
 [--address HOST:PORT] [--name NAME] [--bots N] [--group N] [--mobs N] [--seconds N] [--rounds N] [--swap-seconds N]";
 
 #[tokio::main]

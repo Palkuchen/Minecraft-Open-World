@@ -75,12 +75,9 @@ impl Warning {
         }
     }
 
-    pub fn erase(self, world: &World) {
-        for id in self.parts {
-            if let Some(entity) = world.get_entity_by_id(id) {
-                entity.remove();
-            }
-        }
+    /// The entities that have to be removed when the attack is over.
+    pub fn into_parts(self) -> Vec<i32> {
+        self.parts
     }
 
     pub fn contains_part(&self, id: i32) -> bool {
@@ -89,12 +86,14 @@ impl Warning {
 }
 
 /// A crash in the middle of an attack leaves its warning in the saved world.
-pub fn remove_leftovers(world: &World, is_known: impl Fn(i32) -> bool) {
-    for entity in world.get_entities() {
-        if entity.has_scoreboard_tag(WARNING_TAG) && !is_known(entity_id(&entity)) {
-            entity.remove();
-        }
-    }
+pub fn find_leftovers(world: &World, is_known: impl Fn(i32) -> bool) -> Vec<i32> {
+    world
+        .get_entities()
+        .iter()
+        .filter(|entity| entity.has_scoreboard_tag(WARNING_TAG))
+        .map(entity_id)
+        .filter(|id| !is_known(*id))
+        .collect()
 }
 
 struct Bar {
