@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["etappe1/portal/handover", "etappe1/world-import/dump-format", "etappe1/world-import/map-tool"]
+members = ["etappe1/portal/handover", "etappe1/world-import/dump-format", "etappe1/world-import/map-tool", "etappe4/landscape"]
 exclude = ["etappe1/portal/gate-plugin", "etappe1/bots", "etappe1/world-import/dump-plugin"]
 
 [workspace.package]
