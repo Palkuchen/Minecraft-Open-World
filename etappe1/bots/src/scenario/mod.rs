@@ -7,6 +7,8 @@ mod enemy_stage;
 mod load;
 mod place;
 mod portal;
+mod raid;
+mod shift_plan;
 
 use std::path::PathBuf;
 
@@ -27,6 +29,7 @@ pub struct ScenarioOptions {
     pub mobs: usize,
     pub seconds: u64,
     pub rounds: usize,
+    pub swap_seconds: u64,
 }
 
 impl Default for ScenarioOptions {
@@ -45,6 +48,7 @@ impl Default for ScenarioOptions {
             mobs: 100,
             seconds: 120,
             rounds: 10,
+            swap_seconds: 300,
         }
     }
 }
@@ -59,6 +63,7 @@ pub async fn run(name: &str, options: &ScenarioOptions) -> Result<Report> {
         "portal" => portal::run(options).await,
         "place" => place::run(options).await,
         "load" => load::run(options).await,
+        "raid" => raid::run(options).await,
         _ => bail!("unknown scenario {name}"),
     }
 }

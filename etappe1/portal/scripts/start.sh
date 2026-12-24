@@ -18,9 +18,12 @@ SECRET_FILE="$RUNTIME_DIR/proxy/forwarding.secret"
 [[ -f "$SECRET_FILE" ]] || (umask 077 && head -c 24 /dev/urandom | base64 | tr -d '\n/+=' > "$SECRET_FILE")
 
 launch() {
-    local name="$1" directory="$2"
+    local name="$1" directory="$2" console
     shift 2
-    (cd "$directory" && exec setsid nohup "$@" > "$RUNTIME_DIR/logs/$name.log" 2>&1 < /dev/null) &
+    console="$(console_of "$name")"
+    [[ -p "$console" ]] || mkfifo -m 600 "$console"
+    # Opened for reading and writing, so the program never sees an end of input.
+    (cd "$directory" && exec setsid nohup "$@" > "$RUNTIME_DIR/logs/$name.log" 2>&1 <> "$console") &
     echo $! > "$RUNTIME_DIR/$name.pid"
 }
 

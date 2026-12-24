@@ -1,7 +1,10 @@
 use std::sync::Arc;
 
 use azalea::{
-    Client, Event, entity::HasClientLoaded, protocol::packets::game::ClientboundGamePacket,
+    Client, Event,
+    ecs::{entity::Entity, query::With},
+    entity::{HasClientLoaded, metadata::AbstractMonster},
+    protocol::packets::game::ClientboundGamePacket,
 };
 use parking_lot::Mutex;
 use tokio::{sync::mpsc::UnboundedReceiver, task::spawn_local, time::Instant};
@@ -30,6 +33,9 @@ pub fn count_events(
             if is_login(&event) {
                 forget_loaded_level(&client);
             }
+            if is_departure(&event) {
+                forget_monsters(&client);
+            }
             let arrived = matches!(&event, Event::Packet(packet) if tracker.observe(packet));
             let mut counts = shared.lock();
             if arrived {
@@ -46,8 +52,8 @@ fn record(counts: &mut EventCounts, event: &Event) {
     match event {
         // Azalea also sends a death without a packet when the health reaches zero.
         Event::Death(Some(_)) => counts.deaths += 1,
-        Event::Packet(packet) => {
-            if matches!(&**packet, ClientboundGamePacket::StartConfiguration(_)) {
+        Event::Packet(_) => {
+            if is_departure(event) {
                 counts.reconfigurations += 1;
                 counts.last_reconfiguration = Some(Instant::now());
             }
@@ -64,6 +70,22 @@ fn record(counts: &mut EventCounts, event: &Event) {
 
 fn is_login(event: &Event) -> bool {
     matches!(event, Event::Packet(packet) if matches!(&**packet, ClientboundGamePacket::Login(_)))
+}
+
+fn is_departure(event: &Event) -> bool {
+    matches!(event, Event::Packet(packet) if matches!(&**packet, ClientboundGamePacket::StartConfiguration(_)))
+}
+
+/** Azalea 0.17.0 keeps the monsters of the old level, so a bot would keep chasing them. */
+fn forget_monsters(client: &Client) {
+    let mut ecs = client.ecs.write();
+    let monsters: Vec<Entity> = ecs
+        .query_filtered::<Entity, With<AbstractMonster>>()
+        .iter(&ecs)
+        .collect();
+    for monster in monsters {
+        ecs.despawn(monster);
+    }
 }
 
 /** Azalea 0.17.0 reports a loaded level only once per connection, but Pumpkin waits for it after every login. */

@@ -19,7 +19,40 @@ Vorher einmal `../portal/scripts/setup.sh` ausführen. Jeder Lauf schreibt `run/
 | `etappe1-bots duel --rounds 5` | Waffe, Ausweichschritt und Gegner aus [Etappe 3](../../etappe3/README.md), mit und ohne 100 ms Ping. Ein Bot weicht aus, einer steht nur. Braucht das gebaute Plugin aus `../../etappe3/plugin`. |
 | `etappe1-bots boss` | Testboss gegen 2, 4 und 8 Bots, von denen einer mitten im Kampf geht. `--group 4` prüft nur eine Gruppe. |
 | `etappe1-bots enemy-stage --name NAME` | Stellt den Testgegner vor den echten Client, für Aufnahmen. |
+| `etappe1-bots raid --bots 20 --seconds 7200 --name NAME` | Lasttest auf zwei Rechnern: Bots kämpfen auf beiden Ebenen und tauschen alle 5 Minuten durch das Portal. Braucht `host/measure.py`, siehe unten. |
 | `etappe1-bots place --name NAME` | Stellt eine neue Figur vor das Portal, damit der echte Client dort weitermacht. |
+
+## Lasttest auf zwei Rechnern
+
+Die Server laufen auf dem Zielrechner, die Bots auf einem anderen. Die Ports bleiben auf 127.0.0.1, deshalb verbindet ein SSH-Tunnel beide.
+
+    # Zielrechner
+    ../portal/scripts/start.sh
+    python3 host/measure.py ../../.runtime messung.csv 7205 100
+
+    # Rechner mit den Bots
+    ssh -N -L 127.0.0.1:35565:127.0.0.1:25565 ZIELRECHNER
+    etappe1-bots raid --bots 20 --seconds 7200 --name Raid --address 127.0.0.1:35565
+
+`--swap-seconds` ändert den Takt der Portalwechsel, ein sehr großer Wert schaltet sie ab.
+
+`measure.py` hält 100 Wüstenzombies pro Ebene am Leben, schützt die Bots durch Effekte und schreibt alle 5 Sekunden Tickzeit, CPU und RAM jedes Teils in die CSV-Datei. Jeder Lauf braucht einen neuen Namen oder frische Welten.
+
+### Ergebnis auf dem vServer, 24.12.2026
+
+4 KVM-Kerne, 8 GB RAM. Je 2 Stunden mit 20 Bots, 100 Monstern pro Ebene und rund 480 Portalwechseln, Bots auf einem anderen Rechner.
+
+| | Grenze der Spec | Pumpkin 0.3.0 | Pumpkin `55df667f` |
+|---|---|---|---|
+| Zeit pro Tick, Mittel (A / B) | 25 ms | 6,4 / 6,2 ms | 6,5 / 6,3 ms |
+| Fenster aus 100 Ticks mit P99 über 50 ms (A / B, von 1432) | siehe unten | 3 / 3 | 3 / 3 |
+| RAM aller Teile, höchster Wert | 6 GB | 1,55 GB | 0,95 GB |
+| RAM in der letzten Stunde | nicht steigend | rund 350 MB mehr | rund 17 MB mehr |
+
+- Die Spec erlaubt 1 % der Ticks über 50 ms. Das schlechteste Fenster hatte ein P99 von 63 ms, kein Fenster ein P95 über 50 ms.
+- Pumpkin 0.3.0 behält nach jedem Verlassen eines Servers rund 1 MB ([Issue 4048](https://github.com/Pumpkin-MC/Pumpkin/issues/4048)). `55df667f` ist drei Commits neuer und enthält die [Korrektur](https://github.com/Pumpkin-MC/Pumpkin/pull/4921).
+- In beiden Läufen meldete der Testbot verpasste Portale. Ursache waren Bots, die Monstern durch das Portal oder weit weg gefolgt waren. Das ist in `raid` behoben.
+- Pumpkin ließ sich auf dem vServer nicht bauen, weil der Arbeitsspeicher nicht reicht. Verwendet wurden die offiziellen Programme.
 
 ## Echter Client mit Bildern
 
@@ -36,4 +69,4 @@ Braucht Java 25, Xvfb, xdotool, ffmpeg, ImageMagick und Mesa. Eine Grafikkarte i
 - **Wiedereinstieg:** Azalea 0.17.0 vergisst nach dem Tod die geladene Welt, obwohl der Server sie nicht noch einmal schickt. Der Bot fällt danach durch den Boden. Der echte Client hat das Problem nicht. Bots, die nach dem Tod weiterspielen sollen, müssen neu beitreten. Im Lasttest sind sie deshalb durch Effekte unsterblich.
 - **Wechsel:** Azalea 0.17.0 meldet nur beim ersten Beitritt, dass die Welt geladen ist. `src/bot/events.rs` gleicht das aus.
 - **Bots einer `BotGroup`** teilen sich die Welt und müssen auf demselben Server bleiben.
-- **Der Lasttest** läuft immer gegen einen eigenen Server auf demselben Rechner. Für den vServer fehlt noch die Trennung von Bots und Server.
+- **Der Lasttest `load`** läuft immer gegen einen eigenen Server auf demselben Rechner. Für getrennte Rechner gibt es `raid`.
