@@ -8,12 +8,11 @@ use azalea::{
 use eyre::Result;
 use tokio::time::{Instant, sleep};
 
-use super::{Fighter, Mark, TestBot};
+use super::{Arms, Fighter, Mark, TestBot};
 
 const DECISION_INTERVAL: Duration = Duration::from_millis(50);
-/** A little slower than the weapon, because the ping varies. */
-const RHYTHM: Duration = Duration::from_millis(650);
-const REACH: f64 = 2.8;
+/** Stays this much closer than the weapon reaches. */
+const REACH_MARGIN: f64 = 0.2;
 const SAFE_DISTANCE: f64 = 0.7;
 const SAFETY_MARGIN: f64 = 1.2;
 /** Deeper inside an area, walking is not enough. */
@@ -30,6 +29,7 @@ pub enum Tactics {
 pub struct Duelist<'a> {
     bot: &'a TestBot,
     tactics: Tactics,
+    arms: Arms,
     next_strike: Instant,
     next_dash: Instant,
     pub strikes: usize,
@@ -37,10 +37,11 @@ pub struct Duelist<'a> {
 }
 
 impl<'a> Duelist<'a> {
-    pub fn new(bot: &'a TestBot, tactics: Tactics) -> Self {
+    pub fn new(bot: &'a TestBot, tactics: Tactics, arms: Arms) -> Self {
         Self {
             bot,
             tactics,
+            arms,
             next_strike: Instant::now(),
             next_dash: Instant::now(),
             strikes: 0,
@@ -99,7 +100,7 @@ impl<'a> Duelist<'a> {
     fn engage(&mut self, enemy: &EntityRef, position: Vec3, is_clear: bool) -> Result<()> {
         let target = enemy.position()?;
         enemy.look_at()?;
-        if position.distance_to(target) > REACH {
+        if position.distance_to(target) > self.arms.reach - REACH_MARGIN {
             let may_walk = self.tactics == Tactics::LeavesMarks && is_clear;
             self.bot.client.walk(if may_walk {
                 WalkDirection::Forward
@@ -112,7 +113,7 @@ impl<'a> Duelist<'a> {
         if Instant::now() >= self.next_strike {
             enemy.attack();
             self.strikes += 1;
-            self.next_strike = Instant::now() + RHYTHM;
+            self.next_strike = Instant::now() + self.arms.rhythm;
         }
         Ok(())
     }

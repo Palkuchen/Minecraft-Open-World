@@ -19,6 +19,7 @@ failed=()
 "$BOTS" enemy --pumpkin "$PUMPKIN" --rounds "$ROUNDS" --run-dir run/enemy \
     --plugin "$ENEMY_PLUGIN/target/wasm32-wasip3/release/enemy_plugin.wasm" || failed+=(enemy)
 "$BOTS" duel --pumpkin "$PUMPKIN" --rounds "$ROUNDS" --run-dir run/duel || failed+=(duel)
+"$BOTS" weapons --pumpkin "$PUMPKIN" --rounds "$ROUNDS" --run-dir run/weapons || failed+=(weapons)
 "$BOTS" boss --pumpkin "$PUMPKIN" --run-dir run/boss || failed+=(boss)
 
 "$PORTAL_SCRIPTS/start.sh"

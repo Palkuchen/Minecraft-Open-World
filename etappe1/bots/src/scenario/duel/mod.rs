@@ -4,6 +4,7 @@ mod liveliness;
 mod moves;
 pub mod stage;
 mod warnings;
+pub mod weapons;
 
 use std::time::Duration;
 
@@ -11,7 +12,7 @@ use eyre::Result;
 
 use self::stage::Stage;
 use super::ScenarioOptions;
-use crate::{report::Report, server::SlowLine};
+use crate::{bot::KEEL_BLADE, report::Report, server::SlowLine};
 
 pub const NORMAL_ENEMY: &str = "schlicklaeufer";
 const PORT: u16 = 25703;
@@ -25,10 +26,18 @@ pub async fn run(options: &ScenarioOptions) -> Result<Report> {
     let slow = SlowLine::start(&direct, PING).await?;
 
     let swift = stage.enter("Swift", &direct).await?;
-    moves::check_combo(&mut stage, &swift, &mut report).await?;
+    moves::check_combo(&mut stage, &swift, KEEL_BLADE, &mut report).await?;
     moves::check_dodge(&mut stage, &swift, &mut report).await?;
     evade::check(&mut stage, &swift, &mut report).await?;
-    contest::check_dodger(&mut stage, &swift, "no ping", options.rounds, &mut report).await?;
+    contest::check_dodger(
+        &mut stage,
+        &swift,
+        KEEL_BLADE,
+        "no ping",
+        options.rounds,
+        &mut report,
+    )
+    .await?;
     contest::check_stander(&mut stage, &swift, &mut report).await?;
     liveliness::check(&mut stage, &swift, &mut report).await?;
     swift.client.disconnect();
@@ -37,6 +46,7 @@ pub async fn run(options: &ScenarioOptions) -> Result<Report> {
     contest::check_dodger(
         &mut stage,
         &laggy,
+        KEEL_BLADE,
         "100 ms ping",
         options.rounds,
         &mut report,

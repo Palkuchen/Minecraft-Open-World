@@ -58,6 +58,7 @@ pub async fn run(name: &str, options: &ScenarioOptions) -> Result<Report> {
         "combat" => combat::run(options).await,
         "boss" => boss::run(options).await,
         "duel" => duel::run(options).await,
+        "weapons" => duel::weapons::run(options).await,
         "enemy" => enemy::run(options).await,
         "enemy-stage" => enemy_stage::run(options).await,
         "portal" => portal::run(options).await,

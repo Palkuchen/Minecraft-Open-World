@@ -1,6 +1,8 @@
+use std::sync::Arc;
+
 use combat_rules::{
     Tick,
-    fighter::{FIRST_FIGHTER, Fighter, MoveKeys},
+    fighter::{FIRST_FIGHTER, Fighter, MoveKeys, Weapon},
 };
 
 /// A strike the rules allowed. Pumpkin then runs its usual attack with these values.
@@ -26,9 +28,9 @@ pub struct Combatant {
 }
 
 impl Combatant {
-    pub const fn new(entity_id: i32) -> Self {
+    pub const fn new(entity_id: i32, weapon: Arc<Weapon>) -> Self {
         Self {
-            fighter: Fighter::new(FIRST_FIGHTER),
+            fighter: Fighter::new(FIRST_FIGHTER, weapon),
             entity_id,
             keys: MoveKeys {
                 forward: false,

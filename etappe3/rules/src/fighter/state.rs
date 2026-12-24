@@ -1,13 +1,15 @@
-use super::{Dash, Stamina, StaminaProfile, Weapon};
+use std::sync::Arc;
+
+use super::{ComboStep, Dash, Stamina, StaminaProfile, Weapon};
 use crate::Tick;
 
 #[derive(Clone, Copy, Debug)]
 pub struct FighterProfile {
-    pub weapon: Weapon,
     pub stamina: StaminaProfile,
     pub dash: Dash,
-    pub dodge_cost: f64,
     pub dodge_cooldown: Tick,
+    /// Time until a newly drawn weapon can strike.
+    pub draw_time: Tick,
     /// During this time after a dodge no hit counts.
     pub evade_time: Tick,
     pub evade_refund: f64,
@@ -58,8 +60,9 @@ pub struct Status {
     pub has_opening: bool,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct Fighter {
+    weapon: Arc<Weapon>,
     profile: FighterProfile,
     stamina: Stamina,
     next_step: usize,
@@ -73,8 +76,9 @@ pub struct Fighter {
 }
 
 impl Fighter {
-    pub const fn new(profile: FighterProfile) -> Self {
+    pub const fn new(profile: FighterProfile, weapon: Arc<Weapon>) -> Self {
         Self {
+            weapon,
             profile,
             stamina: Stamina::full(profile.stamina),
             next_step: 0,
@@ -88,27 +92,39 @@ impl Fighter {
         }
     }
 
+    pub const fn weapon(&self) -> &Arc<Weapon> {
+        &self.weapon
+    }
+
+    /// Drawing another weapon ends the combo and the opening, and never saves waiting time.
+    pub fn draw(&mut self, now: Tick, weapon: Arc<Weapon>) {
+        self.weapon = weapon;
+        self.next_step = 0;
+        self.opening_until = now;
+        self.ready_at = self.ready_at.max(now + self.profile.draw_time);
+    }
+
     /// The figure hits an enemy with its weapon.
     pub fn strike(&mut self, now: Tick) -> Strike {
         if self.is_early(now) {
             self.next_step = 0;
             return Strike::TooEarly;
         }
-        let weapon = self.profile.weapon;
         let step = self.current_step(now);
+        let ComboStep { damage, knockback } = self.weapon.steps[step];
         let used_opening = now < self.opening_until;
         let bonus = if used_opening {
             self.profile.opening_bonus
         } else {
             1.0
         };
-        self.next_step = (step + 1) % weapon.steps.len();
+        self.next_step = (step + 1) % self.weapon.steps.len();
         self.opening_until = now;
         self.recover(now);
         Strike::Lands {
             step,
-            damage: weapon.steps[step].damage * bonus,
-            knockback: weapon.steps[step].knockback,
+            damage: damage * bonus,
+            knockback,
             finisher: self.next_step == 0,
             used_opening,
         }
@@ -126,7 +142,7 @@ impl Fighter {
         if now < self.dodge_ready_at {
             return Dodge::OnCooldown;
         }
-        if !self.stamina.spend(now, self.profile.dodge_cost) {
+        if !self.stamina.spend(now, self.weapon.dodge_cost) {
             return Dodge::Exhausted;
         }
         self.dodge_ready_at = now + self.profile.dodge_cooldown;
@@ -155,9 +171,9 @@ impl Fighter {
         Status {
             stamina: self.stamina.fraction(now),
             can_dodge: now >= self.dodge_ready_at
-                && self.stamina.amount(now) >= self.profile.dodge_cost,
+                && self.stamina.amount(now) >= self.weapon.dodge_cost,
             combo: self.current_step(now),
-            combo_length: self.profile.weapon.steps.len(),
+            combo_length: self.weapon.steps.len(),
             has_opening: now < self.opening_until,
         }
     }
@@ -176,7 +192,7 @@ impl Fighter {
 
     /// Counts from the regular time, so tolerated early strikes never add up to a faster weapon.
     fn recover(&mut self, now: Tick) {
-        self.ready_at = now.max(self.ready_at) + self.profile.weapon.recovery;
-        self.chain_until = self.ready_at + self.profile.weapon.chain_window;
+        self.ready_at = now.max(self.ready_at) + self.weapon.recovery;
+        self.chain_until = self.ready_at + self.weapon.chain_window;
     }
 }

@@ -34,7 +34,8 @@ impl Fighters {
         let Strike::Lands { step, finisher, .. } = strike else {
             return false;
         };
-        feedback::strike(player, step, finisher);
+        let pitch = self.with(player, |combatant| combatant.fighter.weapon().pitch);
+        feedback::strike(player, step, finisher, pitch);
         true
     }
 

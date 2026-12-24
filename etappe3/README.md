@@ -1,8 +1,21 @@
 # Kampfsystem
 
-Erster spielbarer Kern von Etappe 3: eine Waffe, ein Ausweichschritt, ein normaler Gegner. Permadeath ist hier aus, die Figur verliert beim Tod nichts. Ein Testboss prüft die Technik für Gruppen und Phasen.
+Erster spielbarer Kern von Etappe 3: drei Waffen, ein Ausweichschritt, ein normaler Gegner. Permadeath ist hier aus, die Figur verliert beim Tod nichts. Ein Testboss prüft die Technik für Gruppen und Phasen.
 
 **Selbst ausprobieren:** [TESTEN.md](TESTEN.md), etwa 10 Minuten mit normalem Client.
+
+## Waffen
+
+| | Netzmesser | Kielklinge | Ankerbeil |
+|---|---|---|---|
+| Spielweise | schnell und nah | ausgewogen | schwer und weit |
+| Kombo | 3, 3, 4, 4, 8 | 5, 6, 10 | 10, 16 |
+| Zeit pro Schlag | 0,35 s | 0,6 s | 1,2 s |
+| Reichweite | 2,5 Blöcke | 3 Blöcke | 4 Blöcke |
+| Abstoß kostet | 28 von 100 | 35 | 42 |
+| Schaden pro Sekunde im Takt | 12,6 | 11,7 | 10,8 |
+
+Wer näher heranmuss, macht etwas mehr Schaden und kann öfter ausweichen. Tests achten darauf, dass das so bleibt.
 
 ## Aufbau
 
@@ -10,6 +23,7 @@ Erster spielbarer Kern von Etappe 3: eine Waffe, ein Ausweichschritt, ein normal
 |---|---|
 | [SCHNITTSTELLEN.md](SCHNITTSTELLEN.md) | S5 und S6 aus der Spec: was Regeln, Server und Gegnerdateien voneinander erwarten |
 | `rules` | Kampfregeln als reine Rust-Bibliothek mit Tests. Kennt weder Minecraft noch Pumpkin. |
+| `weapons` | Eine Datei pro Waffe |
 | `enemies` | Eine Datei pro Gegner |
 | `plugin` | Pumpkin-Plugin (WebAssembly), verbindet Regeln und Server |
 | `scripts` | `setup.sh` baut alles, `probe.sh NAME` startet eine Welt zum Ausprobieren |
@@ -19,6 +33,7 @@ Erster spielbarer Kern von Etappe 3: eine Waffe, ein Ausweichschritt, ein normal
     cargo test -p combat-rules
     cd etappe1/bots
     cargo run -- duel --rounds 5 --pumpkin PFAD
+    cargo run -- weapons --rounds 3 --pumpkin PFAD
     cargo run -- boss --pumpkin PFAD                      # oder nur eine Gruppe: --group 4
     PUMPKIN=PFAD client/film_combat.sh CLIENT_ORDNER AUSGABE
 
@@ -32,6 +47,7 @@ Erster spielbarer Kern von Etappe 3: eine Waffe, ein Ausweichschritt, ein normal
 | Ausweichender Bot gegen den Gegner | 5 von 5 Siegen ohne Schaden, ebenso mit 100 ms Ping. 5 bis 12 Sekunden pro Kampf. |
 | Stehender Bot gegen den Gegner | Verliert oder überlebt nur knapp |
 | Vorwarnung bei 100 ms Ping | Kürzeste 1242 ms, verlangt sind 800 ms. Kein Treffer ohne Markierung. |
+| Alle drei Waffen | Kombo und Reichweite wie beschrieben, der ausweichende Bot gewinnt mit jeder. Kämpfe dauern 6 bis 8 Sekunden. Ein Waffenwechsel spart keine Wartezeit. |
 | Gegner zwischen zwei Angriffen | Steht höchstens 1 Sekunde still, umkreist danach den Spieler und bleibt dabei im Blickfeld (höchstens 79 Grad gedreht) |
 | Testboss mit 2, 4 und 8 Bots, einer geht mittendrin | Besiegt, beide Phasenwechsel, keine Tode |
 | Testboss gegen einen stehenden Bot | Bot verliert nach rund 11 Sekunden |
@@ -43,9 +59,10 @@ Server und Bots liefen zusammen auf einem Rechner in der Cloud. Der ausweichende
 - Ausweichen liegt auf **F** (Nebenhand tauschen), weil der normale Client keine eigenen Tasten kennt. Nur mit der Waffe in der Hand.
 - Zu frühes Klicken bricht die Kombo ab, statt nur weniger Schaden zu machen.
 - Nach einem Treffer gibt es eine halbe Sekunde Schonzeit, damit zwei Gegner niemanden sofort umwerfen.
+- Ein Waffenwechsel beendet Kombo und Konter. Sonst wäre ständiges Durchwechseln die stärkste Taktik.
 - Zwischen den Angriffen verschnauft der Gegner kurz und umkreist dann den Spieler. Beim Ausholen lässt er sich nicht wegschieben, sonst passt die Markierung nicht mehr zu ihm. Beides steht je Gegner in seiner Datei (`prowl`, `firmness`).
 - Bosse bekommen Leben je nach Gruppengröße beim Start. Fällt jemand aus, sinkt es anteilig.
-- Namen, Zahlen und Aussehen sind Startwerte. Sie stehen in `rules/src/fighter/catalog.rs` und `enemies/`.
+- Namen, Zahlen und Aussehen sind Startwerte. Sie stehen in `weapons/`, `enemies/` und `rules/src/fighter/catalog.rs`.
 
 ## Bekannte Grenzen
 

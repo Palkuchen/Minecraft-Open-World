@@ -11,7 +11,7 @@ use pumpkin_plugin_api::{
 };
 
 use super::Handler;
-use crate::{convert::age_of_world, fighters::weapon_item};
+use crate::convert::age_of_world;
 
 impl EventHandler<PlayerInteractEntityEvent> for Handler {
     async fn handle(&self, _server: Server, event: EventRef<'_, PlayerInteractEntityEvent>) {
@@ -19,13 +19,13 @@ impl EventHandler<PlayerInteractEntityEvent> for Handler {
         if !matches!(attack.action, EntityInteractionAction::Attack) {
             return;
         }
-        if !weapon_item::is_held_by(&attack.player).await {
+        let now = age_of_world(&attack.player);
+        if !self.0.fighters.is_armed(&attack.player, now).await {
             self.0
                 .fighters
                 .with(&attack.player, |combatant| combatant.blow = None);
             return;
         }
-        let now = age_of_world(&attack.player);
         if !self
             .0
             .fighters
