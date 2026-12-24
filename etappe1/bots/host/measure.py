@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Keeps the monsters on both levels alive and measures ticks, CPU and memory. Runs on the server host.
 
-usage: measure.py RUNTIME_DIR OUTPUT_CSV SECONDS [MONSTERS_PER_LEVEL]
+usage: measure.py RUNTIME_DIR OUTPUT_CSV SECONDS ARENA_JSON [MONSTERS_PER_LEVEL]
 """
 
 import csv
-import math
+import json
 import os
 import re
 import subprocess
@@ -15,8 +15,6 @@ from pathlib import Path
 
 LEVELS = ("level-a", "level-b")
 SERVICES = ("proxy", "handover")
-ARENA_CENTER = (40, 64, 0)
-ARENA_HALF_SIZE = 25
 SAMPLE_SECONDS = 5
 REFILL_SECONDS = 1
 PROTECT_SECONDS = 2
@@ -42,17 +40,14 @@ PROTECT_COMMANDS = (
     "effect give @a minecraft:regeneration infinite 4 true",
     "effect give @a minecraft:saturation infinite 0 true",
 )
+# A husk that drowns turns into a zombie, which would no longer be counted.
+CLEANUP_COMMANDS = (
+    "kill @e[type=minecraft:zombie]",
+    "kill @e[type=minecraft:drowned]",
+)
 REARM_COMMANDS = (
     "item replace entity @a hotbar.0 with minecraft:iron_sword",
 )
-
-
-def arena_point(index, total):
-    columns = math.ceil(math.sqrt(total))
-    span = (ARENA_HALF_SIZE - 2) * 2
-    cell = lambda i: (i + 0.5) / columns * span - span / 2
-    x, y, z = ARENA_CENTER
-    return f"{x + cell(index % columns):.1f} {y} {z + cell(index // columns):.1f}"
 
 
 class Process:
@@ -70,8 +65,9 @@ class Process:
 
 
 class Level(Process):
-    def __init__(self, runtime, name):
+    def __init__(self, runtime, name, spawns):
         super().__init__(runtime, name)
+        self.spawns = spawns
         self.log = open(runtime / "logs" / f"{name}.log", encoding="utf-8", errors="replace")
         self.log.seek(0, os.SEEK_END)
         self.console = open(runtime / f"{name}.console", "w", encoding="utf-8")
@@ -99,8 +95,12 @@ class Level(Process):
 
     def refill(self, target):
         alive = self.monsters()
+        # Without players the chunks are not loaded, so monsters are neither counted nor needed.
+        if alive == 0 and self.players() == 0:
+            return target
         for index in range(alive, target):
-            self.command(f"summon minecraft:husk {arena_point(index, target)}")
+            x, y, z = self.spawns[index % len(self.spawns)]
+            self.command(f"summon minecraft:husk {x} {y} {z}")
         return alive
 
     def tick_sample(self):
@@ -153,8 +153,9 @@ def run_everywhere(levels, commands):
 def main():
     runtime, output = Path(sys.argv[1]), Path(sys.argv[2])
     seconds = float(sys.argv[3])
-    target = int(sys.argv[4]) if len(sys.argv) > 4 else 100
-    levels = [Level(runtime, name) for name in LEVELS]
+    spawns = json.loads(Path(sys.argv[4]).read_text())["monsters"]
+    target = int(sys.argv[5]) if len(sys.argv) > 5 else 100
+    levels = [Level(runtime, name, spawns) for name in LEVELS]
     processes = levels + [Process(runtime, name) for name in SERVICES]
     run_everywhere(levels, SETUP_COMMANDS)
     started = time.monotonic()
@@ -172,7 +173,7 @@ def main():
                 run_everywhere(levels, PROTECT_COMMANDS)
             if now >= next_rearm:
                 next_rearm += REARM_SECONDS
-                run_everywhere(levels, REARM_COMMANDS)
+                run_everywhere(levels, REARM_COMMANDS + CLEANUP_COMMANDS)
             if now >= next_sample:
                 next_sample += SAMPLE_SECONDS
                 writer.writerow(sample(started, levels, processes, alive))

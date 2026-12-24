@@ -4,7 +4,7 @@ default_difficulty = "Easy"
 allow_nether = false
 allow_end = false
 spawn_protection = 0
-initial_enabled_packs = ["file/flat"]
+initial_enabled_packs = ["file/@PACK@"]
 
 [telemetry]
 enabled = false
@@ -54,5 +54,8 @@ loopback_only = true
 LEVEL_NAME = "@NAME@"
 LEVEL_TARGET = "@TARGET@"
 HANDOVER_ADDRESS = "127.0.0.1:@HANDOVER_PORT@"
+GATE_X = "@GATE_X@"
 GATE_Z = "@GATE_Z@"
+GROUND_Y = "@GROUND_Y@"
 ARRIVAL_Z = "@ARRIVAL_Z@"
+START_Z = "@START_Z@"
