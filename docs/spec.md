@@ -100,6 +100,8 @@ Zum Genre selbst gab es kaum belastbare Untersuchungen. Die Auswahl der sieben W
 
 #### Die Welt: ein sehr langer Abend [V]
 
+**Bestätigt [P]:** Aussehen und Stimmung, wie sie die Bilder der Musterlandschaft zeigen (F7). Geschichte, Namen und Bosse bleiben Vorschläge.
+
 Die Sonne ist vor langer Zeit am Horizont hängen geblieben. Hinter den Reisenden wird es langsam Nacht, vor ihnen liegt immer noch Abendlicht. Also zieht man **nach Westen, der Sonne nach**.
 
 - Die Welt ist eine Kette weiter Länder, getrennt durch Meere aus Nebel. „Ebene“ ist der Arbeitsbegriff in dieser Spec, im Spiel heißt es **Land**.
@@ -362,10 +364,10 @@ Das ist eine Vorgabe und keine Messung. In einem fremden Test brauchte Pumpkin m
 | Nr. | Frage | Vorschlag | Nötig bis |
 |---|---|---|---|
 | F4 | Wie werden Ressourcen begrenzt? | Grundbedarf pro Figur, Seltenes gemeinsam knapp, Rückkehr in die Welt nach dem Tod (siehe 4.6) | Etappe 4 |
-| F7 | Treffen langer Abend, Fährlicht und die beiden Bosse das Gefühl, das du suchst? Passt der Titel? | Als Arbeitsstand behalten und nach den ersten Bildern neu bewerten | Etappe 4 |
 | F8 | Wie oft und wie wird die Landschaft neu erzeugt? | Erst entscheiden, wenn Ebene 1 bespielt ist | Nach Etappe 5 |
+| F9 | Passen auch die Namen, die beiden Bosse, die Geschichte vom langen Abend und der Titel? (Rest aus F7) | Als Arbeitsstand behalten | Etappe 4 |
 
-**Schon beantwortet [P]:** Pumpkin ist als Basis in Ordnung (E3), Minestom als Plan B (E4), und am Portal ist ein kurzer Ladebildschirm erlaubt (E6). Beim Tod sind auch Geld und Lager weg (F5), und in der Welt kann man nichts bauen oder abbauen (F6).
+**Schon beantwortet [P]:** Pumpkin ist als Basis in Ordnung (E3), Minestom als Plan B (E4), und am Portal ist ein kurzer Ladebildschirm erlaubt (E6). Die Bilder der [Musterlandschaft](../etappe4/landscape/README.md) treffen das gewünschte Weltgefühl (F7, 24.12.2026: „Bilder passen so“). Das gilt für Landschaft, Abendlicht und die Richtung der Stadtskizze, wie sie auf den Bildern zu sehen sind. Beim Tod sind auch Geld und Lager weg (F5), und in der Welt kann man nichts bauen oder abbauen (F6).
 
 ### Nur durch Tests zu klären
 
