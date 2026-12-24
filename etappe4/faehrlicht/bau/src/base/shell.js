@@ -5,6 +5,7 @@ import { chance, hills } from "../../../entwurf/src/noise.js";
 import { HILL, LEVELS, SEA_LEVEL, STAIRS, stairSpan } from "../../../entwurf/src/plan.js";
 import { levelAt } from "../../../entwurf/src/relief.js";
 import { buildTerrain, groundAt } from "../../../entwurf/src/terrain.js";
+import { paveForecourts } from "./forecourts.js";
 import { blockFor } from "./palette.js";
 
 const SOIL = new Set([M.grass, M.meadow]);
@@ -17,6 +18,7 @@ const HILL_STAIR = { halfWidth: 3 };
 export function buildShell(world) {
     const grid = new Grid(world.bounds);
     buildTerrain(grid);
+    paveForecourts(grid);
     grid.cells.forEach((material, index) => {
         if (material !== M.air) {
             const [x, y, z] = world.place(index);

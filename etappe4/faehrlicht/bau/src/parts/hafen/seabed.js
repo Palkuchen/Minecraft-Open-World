@@ -1,5 +1,6 @@
 import { LEVELS } from "../../../../entwurf/src/plan.js";
 import { hills } from "../../../../entwurf/src/noise.js";
+import { ownerAt } from "../../zones.js";
 import { SEABED, chance, wet } from "./timber.js";
 
 const REACH = LEVELS[0].inner - 1;
@@ -24,7 +25,7 @@ export function growSeabed(canvas) {
     }
 }
 
-const isFree = (canvas, x, z) => canvas.get(x, FLOOR, z).name === "water" && canvas.get(x, FLOOR + 1, z).name === "water";
+const isFree = (canvas, x, z) => ownerAt(x, FLOOR, z) === "hafen" && canvas.get(x, FLOOR, z).name === "water" && canvas.get(x, FLOOR + 1, z).name === "water";
 
 function growGrass(canvas, x, z) {
     if (chance(x, z, GRAIN + 1) < MEADOW.tall) {

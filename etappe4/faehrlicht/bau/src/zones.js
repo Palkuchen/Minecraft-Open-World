@@ -54,6 +54,8 @@ function flight(stair) {
 }
 
 const deck = LEVELS[0].ground;
+const SEABED = 48;
+const market = AREAS.find((area) => area.id === "marktdeck");
 const vault = polar(70, 27);
 
 /** The first zone that holds a cell owns it. Everything else belongs to the shell. */
@@ -71,6 +73,8 @@ const ZONES = [
     box("markt-werft", { ...around(CRANE, 5, 5), east: CRANE.x + 14 }, deck - 1, deck + 22),
     ...MOLES.map((mole) => disc("hafen", rounded(polar(MOLE_RADIUS, mole.to)), 6, 48, deck + 20)),
     box("hafen", around(rounded(vault), 9, 9), 56, deck - 1),
+    disc("markt-werft", market, market.radius + 1, SEABED, deck - 4),
+    box("markt-werft", around(SHIPYARD, SHIPYARD.halfLength + 4, 9), SEABED, deck - 5),
     box("hafen", around(FERRY, FERRY.halfLength + 4, FERRY.halfWidth + 5), 48, deck + 32),
     { part: "hafen", west: -64, east: 40, north: -64, south: 64, holds: (x, y, z) => toPolar(x, z).radius < LEVELS[0].inner + 2 && y >= 48 && (y > deck || toPolar(x, z).radius < LEVELS[0].inner) },
 ];
