@@ -2,7 +2,9 @@ use std::sync::Arc;
 
 use combat_rules::{
     Tick,
-    fighter::{ComboStep, Defence, Dodge, FIRST_FIGHTER, Fighter, MoveKeys, Strike, Weapon},
+    fighter::{
+        ComboStep, Defence, Dodge, FIRST_FIGHTER, Fighter, MoveKeys, Strike, SurgeOutcome, Weapon,
+    },
 };
 
 const START: Tick = 1000;
@@ -254,4 +256,67 @@ fn the_weapon_decides_what_a_dodge_costs() {
     };
     assert_eq!(left_after_dodge(25.0), 0.75);
     assert_eq!(left_after_dodge(50.0), 0.5);
+}
+
+fn burst(outcome: SurgeOutcome) -> (f32, bool) {
+    match outcome {
+        SurgeOutcome::Bursts {
+            surge,
+            used_opening,
+        } => (surge.damage, used_opening),
+        other => panic!("no surge: {other:?}"),
+    }
+}
+
+#[test]
+fn a_surge_costs_stamina_and_has_to_wait() {
+    let mut fighter = fighter();
+    let surge = FIRST_FIGHTER.surge;
+    assert_eq!(burst(fighter.surge(START)), (surge.damage, false));
+    let left = 1.0 - surge.cost / FIRST_FIGHTER.stamina.max;
+    assert!((fighter.status(START).stamina - left).abs() < 1e-9);
+    let early = START + surge.cooldown - 1;
+    assert_eq!(fighter.surge(early), SurgeOutcome::OnCooldown);
+    burst(fighter.surge(START + surge.cooldown));
+}
+
+#[test]
+fn two_dodges_leave_too_little_stamina_for_a_surge() {
+    let mut fighter = fighter();
+    assert_eq!(fighter.dodge(START), DASHES);
+    let second = START + FIRST_FIGHTER.dodge_cooldown;
+    assert_eq!(fighter.dodge(second), DASHES);
+    assert_eq!(fighter.surge(second), SurgeOutcome::Exhausted);
+    let rested = second + 100;
+    burst(fighter.surge(rested));
+}
+
+#[test]
+fn a_surge_uses_up_an_opening() {
+    let mut fighter = fighter();
+    fighter.dodge(START);
+    assert_eq!(fighter.defend(START + 1), Defence::Evaded);
+    let expected = FIRST_FIGHTER.surge.damage * FIRST_FIGHTER.opening_bonus;
+    assert_eq!(burst(fighter.surge(START + 2)), (expected, true));
+    assert!(!fighter.status(START + 2).has_opening);
+}
+
+#[test]
+fn a_surge_continues_the_combo_but_delays_the_next_strike() {
+    let mut fighter = fighter();
+    let ready = START + RHYTHM;
+    assert_eq!(landed(fighter.strike(START)).0, 0);
+    burst(fighter.surge(ready));
+    assert_eq!(fighter.clone().strike(ready), Strike::TooEarly);
+    let next = ready + FIRST_FIGHTER.surge.recovery;
+    assert_eq!(landed(fighter.strike(next)).0, 1);
+}
+
+#[test]
+fn a_surge_never_shortens_the_wait_for_a_strike() {
+    let mut fighter = fighter();
+    fighter.strike(START);
+    burst(fighter.surge(START));
+    let too_early = START + FIRST_FIGHTER.surge.recovery;
+    assert_eq!(fighter.strike(too_early), Strike::TooEarly);
 }

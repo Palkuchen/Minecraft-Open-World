@@ -71,6 +71,22 @@ impl Enemies {
             .map_or(1.0, |fight| fight.enemy.push_share())
     }
 
+    pub fn is_being_hit(&self, id: i32) -> bool {
+        self.fights()
+            .get(&id)
+            .is_some_and(|fight| fight.is_being_hit)
+    }
+
+    pub(super) fn mark_hit(&self, id: i32, is_being_hit: bool) {
+        if let Some(fight) = self.fights().get_mut(&id) {
+            fight.is_being_hit = is_being_hit;
+        }
+    }
+
+    pub(super) fn known_ids(&self) -> Vec<i32> {
+        self.fights().keys().copied().collect()
+    }
+
     /// Pumpkin does not wait for the previous tick of a task, so overlapping calls are dropped.
     pub async fn tick(&self, server: &Server, fighters: &Fighters) {
         if self.busy.swap(true, Ordering::Acquire) {
@@ -87,7 +103,7 @@ impl Enemies {
         if now % ADOPTION_INTERVAL == 0 {
             self.refresh(world).await;
         }
-        let ids: Vec<i32> = self.fights().keys().copied().collect();
+        let ids = self.known_ids();
         if ids.is_empty() {
             return;
         }

@@ -1,6 +1,6 @@
 # Kampfsystem
 
-Erster spielbarer Kern von Etappe 3: drei Waffen, ein Ausweichschritt, drei normale Gegner. Permadeath ist hier aus, die Figur verliert beim Tod nichts. Ein Testboss prüft die Technik für Gruppen und Phasen.
+Erster spielbarer Kern von Etappe 3: drei Waffen, zwei Fähigkeiten, drei normale Gegner. Permadeath ist hier aus, die Figur verliert beim Tod nichts. Ein Testboss prüft die Technik für Gruppen und Phasen.
 
 **Selbst ausprobieren:** [TESTEN.md](TESTEN.md), etwa 10 Minuten mit normalem Client.
 
@@ -16,6 +16,17 @@ Erster spielbarer Kern von Etappe 3: drei Waffen, ein Ausweichschritt, drei norm
 | Schaden pro Sekunde im Takt | 12,6 | 11,7 | 10,8 |
 
 Wer näher heranmuss, macht etwas mehr Schaden und kann öfter ausweichen. Tests achten darauf, dass das so bleibt.
+
+## Fähigkeiten
+
+| | Abstoß | Brandung |
+|---|---|---|
+| Platz | Bewegung | Angriff |
+| Taste | F | Schleichen + Rechtsklick |
+| Wirkung | kurzer Satz, im richtigen Moment ohne Schaden und mit Konter | Welle nach vorn: 8 Schaden für alle im Fächer von 5 Blöcken, stößt sie zurück |
+| Kosten | 28 bis 42 Ausdauer, je nach Waffe | 40 Ausdauer, danach 6 Sekunden Pause |
+
+Beide zehren von derselben Ausdauer. Wer die Brandung zum falschen Zeitpunkt nutzt, kann danach nur noch einmal ausweichen. Sie unterbricht die Kombo nicht, und ein offener Konter verstärkt sie.
 
 ## Gegner
 
@@ -55,6 +66,7 @@ Jeder zeigt Angriffe, die später beim Boss vorkommen. Wer alle drei kennt, hat 
 | Drei Schläge im Takt | 5, 6 und 10 Schaden. Wildes Klicken macht in derselben Zeit weniger (20 statt 26). |
 | Ausweichschritt | 3,35 Blöcke. Der dritte in Folge scheitert an der Ausdauer. |
 | Ausweichen im Moment des Treffers | Kein Schaden, der nächste Schlag macht 50 % mehr. Zu früh gedrückt schützt es nicht. |
+| Brandung | 8 Schaden und rund 4,5 Blöcke Rückstoß. Nichts ohne Schleichen, nichts nach hinten, kein zweites Mal vor Ablauf der Pause. |
 | Ausweichender Bot gegen den Gegner | 5 von 5 Siegen ohne Schaden, ebenso mit 100 ms Ping. 5 bis 12 Sekunden pro Kampf. |
 | Stehender Bot gegen den Gegner | Verliert oder überlebt nur knapp |
 | Vorwarnung bei 100 ms Ping | Kürzeste 1242 ms, verlangt sind 800 ms. Kein Treffer ohne Markierung. |
@@ -70,6 +82,8 @@ Server und Bots liefen zusammen auf einem Rechner in der Cloud. Der ausweichende
 ## Entscheidungen, leicht zu ändern
 
 - Ausweichen liegt auf **F** (Nebenhand tauschen), weil der normale Client keine eigenen Tasten kennt. Nur mit der Waffe in der Hand.
+- Die Pause der Brandung zeigt der Client als Schleier über der Waffe, wie bei Enderperlen.
+- Jeder der zwei Plätze hat bisher genau eine Fähigkeit. Das Wechseln außerhalb des Kampfs kommt, sobald es mehr gibt.
 - Zu frühes Klicken bricht die Kombo ab, statt nur weniger Schaden zu machen.
 - Nach einem Treffer gibt es eine halbe Sekunde Schonzeit, damit zwei Gegner niemanden sofort umwerfen.
 - Ein Waffenwechsel beendet Kombo und Konter. Sonst wäre ständiges Durchwechseln die stärkste Taktik.
@@ -79,6 +93,7 @@ Server und Bots liefen zusammen auf einem Rechner in der Cloud. Der ausweichende
 
 ## Bekannte Grenzen
 
+- **Brandung ohne Täter:** Der Server weiß nicht, wer mit ihr getroffen hat. Besiegt sie einen Gegner, gibt es dafür keine Erfahrung.
 - **Kein Angreifer beim Schaden:** Die Plugin-API kennt ihn nicht. Rückstoß und Todesmeldung setzt das Plugin deshalb selbst. Schild und Rüstung sind nicht geprüft.
 - **Todesbildschirm:** Pumpkin 0.3.0 kennt die Regel `immediate_respawn`, wertet sie aber nicht aus. Nach dem Tod muss man auf „Wiederbeleben“ klicken.
 - **Bewegung wird nicht geprüft:** Ein veränderter Client könnte schneller laufen oder durch Wände gehen.

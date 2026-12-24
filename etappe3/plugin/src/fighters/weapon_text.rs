@@ -28,6 +28,7 @@ pub fn description(weapon: &Weapon) -> Vec<TextComponent> {
         value("Abstoß kostet", &format!("{} Ausdauer", weapon.dodge_cost)),
         line(&[]),
         line(&[("F", KEY), (" Abstoß in Laufrichtung", TEXT)]),
+        line(&[("Ducken + Rechtsklick", KEY), (" Brandung", TEXT)]),
         line(&[("Knapp ausgewichen: ", LABEL), ("Konter", KEY)]),
     ]
 }

@@ -1,6 +1,6 @@
 # Etappe 3: Schnittstellen S5 und S6
 
-Stand 24.12.2026, Entwurf 3 (Bewegung zwischen den Angriffen, mehrere Waffen). Beide Schnittstellen sind in `rules` umgesetzt und werden dort von Tests benutzt. Ändern darf sie nur, wer zusammenführt (Spec 9.3).
+Stand 24.12.2026, Entwurf 4 (zweite Fähigkeit). Beide Schnittstellen sind in `rules` umgesetzt und werden dort von Tests benutzt. Ändern darf sie nur, wer zusammenführt (Spec 9.3).
 
 ## Grundsätze
 
@@ -21,6 +21,7 @@ Eine Instanz pro Spieler, erstellt aus einem `FighterProfile` mit Ausdauer und A
 | Schlag trifft einen Gegner | `strike(now)` | `Lands` mit Kombostufe, Schaden, Rückstoß, `finisher` und `used_opening`, oder `TooEarly` |
 | Schlag ging ins Leere | `miss(now)` | nichts |
 | Ausweichtaste gedrückt | `dodge(now)` | `Dashes` mit Tempo und Höhe, `OnCooldown` oder `Exhausted` |
+| Schleichen und Rechtsklick | `surge(now)` | `Bursts` mit Fläche, Schaden und Rückstoß, `OnCooldown` oder `Exhausted` |
 | Angriff erreicht den Spieler | `defend(now)` | `Hit`, `Evaded` oder `Spared` |
 | Anzeige aktualisieren | `status(now)` | Ausdauer, Kombostand, offener Konter |
 
@@ -31,6 +32,7 @@ Eine Instanz pro Spieler, erstellt aus einem `FighterProfile` mit Ausdauer und A
 - `TooEarly` heißt: kein Schaden, die Kombo beginnt neu, die Wartezeit wird nicht länger.
 - Schläge bis zu 2 Ticks zu früh zählen noch, weil der Ping schwankt. Schneller wird die Waffe dadurch nicht.
 - Ein Waffenwechsel beendet Kombo und Konter und verkürzt nie eine Wartezeit.
+- `surge` verbraucht einen offenen Konter, erhält die Kombo und verkürzt nie die Wartezeit der Waffe. Wen die Fläche trifft, prüft der Server mit `Area::contains`.
 - Ein Ausweichen zahlt sich höchstens einmal aus, auch wenn ihm mehrere Treffer begegnen.
 - Bei `Evaded` und `Spared` darf der Server weder Schaden noch Rückstoß anwenden.
 

@@ -13,6 +13,7 @@ const FORWARD: u8 = 1;
 const BACKWARD: u8 = 1 << 1;
 const LEFT: u8 = 1 << 2;
 const RIGHT: u8 = 1 << 3;
+const SNEAK: u8 = 1 << 5;
 const BINARY: u32 = 2;
 
 /// The swap key dodges while the weapon is in the hand.
@@ -38,6 +39,7 @@ impl EventHandler<PlayerInputEvent> for Handler {
         };
         let is_pressed = |key: u8| bits & key != 0;
         self.0.fighters.with(&input.player, |combatant| {
+            combatant.is_sneaking = is_pressed(SNEAK);
             combatant.keys = MoveKeys {
                 forward: is_pressed(FORWARD),
                 backward: is_pressed(BACKWARD),

@@ -5,6 +5,7 @@ pub mod foes;
 mod liveliness;
 mod moves;
 pub mod stage;
+mod surge;
 mod warnings;
 pub mod weapons;
 
@@ -36,6 +37,7 @@ pub async fn run(options: &ScenarioOptions) -> Result<Report> {
     moves::check_combo(&mut stage, &swift, KEEL_BLADE, &mut report).await?;
     moves::check_dodge(&mut stage, &swift, &mut report).await?;
     evade::check(&mut stage, &swift, &mut report).await?;
+    surge::check(&mut stage, &swift, &mut report).await?;
     contest::check_dodger(&mut stage, &swift, contest, "no ping", &mut report).await?;
     liveliness::check(&mut stage, &swift, SILT_RUNNER, &mut report).await?;
     // Last, because a bot that died no longer sees everything around it.

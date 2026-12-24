@@ -25,6 +25,7 @@ Danach in Minecraft auf `127.0.0.1` beitreten. Der Server ist nur vom eigenen Re
 | Linksklick | Schlag. Drei im Takt ergeben eine Kombo, der dritte ist der stärkste. Der Takt ist die normale Schwertanzeige am Fadenkreuz. |
 | F (Nebenhand-Taste) | **Abstoß**: kurzer Satz in Laufrichtung, ohne Laufen nach hinten. Kostet Ausdauer. Währenddessen trifft dich kurz nichts. |
 | F genau im Moment eines Treffers | **Konter**: Der nächste Schlag macht 50 % mehr Schaden, und ein Teil der Ausdauer kommt zurück. |
+| Schleichen + Rechtsklick | **Brandung**: Welle nach vorn, trifft alle vor dir und stößt sie weg. Kostet viel Ausdauer, danach 6 Sekunden Pause. |
 
 Über der Schnellleiste stehen Ausdauer und Kombo. Sie wird goldfarben, solange ein Konter offen ist.
 
@@ -47,6 +48,13 @@ Nach einem Tod auf „Wiederbeleben“ klicken. Die Waffe bleibt.
 3. Abstoß: zu kurz, zu lang oder passt? Taste F in Ordnung?
 4. Kombo: zu schnell, zu langsam oder passt?
 5. Gab es einen Treffer, der sich unfair angefühlt hat? Welcher?
+
+## Brandung ausprobieren
+
+Zwei Gegner aufstellen und beide mit einer Welle erwischen.
+
+1. Lohnt sie sich, oder spart man die Ausdauer lieber fürs Ausweichen?
+2. Geht die Tastenkombination im Kampf gut von der Hand?
 
 ## Drei Gegner vergleichen
 

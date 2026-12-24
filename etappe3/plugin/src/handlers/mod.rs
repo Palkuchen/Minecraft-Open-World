@@ -2,6 +2,7 @@ mod death;
 mod input;
 mod leave;
 mod melee;
+mod surge;
 
 use std::sync::Arc;
 
@@ -10,7 +11,7 @@ use pumpkin_plugin_api::{
     events::{
         EntityDamageByEntityEvent, EntityKnockbackByEntityEvent, EntityKnockbackEvent,
         PlayerAnimationEvent, PlayerDeathEvent, PlayerInputEvent, PlayerInteractEntityEvent,
-        PlayerLeaveEvent, PlayerSwapHandsEvent,
+        PlayerInteractEvent, PlayerLeaveEvent, PlayerSwapHandsEvent,
     },
 };
 
@@ -40,5 +41,6 @@ pub fn register(context: &Context, combat: &Arc<Combat>) {
         PlayerAnimationEvent,
         PlayerLeaveEvent,
         PlayerDeathEvent,
+        PlayerInteractEvent,
     );
 }

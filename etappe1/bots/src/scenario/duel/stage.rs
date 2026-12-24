@@ -19,6 +19,9 @@ const SETTLE_TIME: Duration = Duration::from_secs(1);
 const ANSWER_TIMEOUT: Duration = Duration::from_secs(5);
 pub const CENTER: Vec3 = Vec3::new(0.5, FLOOR_Y as f64 + 1.0, 0.5);
 
+/** With the back to a wall the dodge does not move the bot, so only its timing can help. */
+pub const AT_WALL: Vec3 = Vec3::new(CENTER.x, CENTER.y, 1.35 - ARENA_HALF_SIZE as f64);
+
 /** A server with the combat plugin and an arena. */
 pub struct Stage {
     pub server: TestServer,
