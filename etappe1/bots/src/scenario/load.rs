@@ -9,7 +9,7 @@ use crate::{
     bot::{BotGroup, Fighter, TestBot},
     metrics::ProcessSampler,
     report::Report,
-    server::{TestServer, TickTimes},
+    server::{TestServer, TickTimes, parse_mean_tick},
 };
 
 const PORT: u16 = 25701;
@@ -224,11 +224,6 @@ fn summarize(
             options.seconds
         ),
     );
-}
-
-fn parse_mean_tick(line: &str) -> Option<f64> {
-    let (_, rest) = line.split_once("MSPT: ")?;
-    rest.split_once("ms")?.0.parse().ok()
 }
 
 fn parse_count(line: &str) -> Option<i32> {

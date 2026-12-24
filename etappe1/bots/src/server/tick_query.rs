@@ -16,6 +16,12 @@ impl TickTimes {
     }
 }
 
+/** Reads the average that `tps` prints, in milliseconds. */
+pub fn parse_mean_tick(line: &str) -> Option<f64> {
+    let (_, rest) = line.split_once("MSPT: ")?;
+    rest.split_once("ms")?.0.parse().ok()
+}
+
 fn value_after(line: &str, label: &str) -> Option<f64> {
     let (_, rest) = line.split_once(label)?;
     let number: String = rest

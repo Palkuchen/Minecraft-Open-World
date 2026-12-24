@@ -4,16 +4,19 @@
 set -euo pipefail
 
 cd "$(dirname "$0")"
-readonly PORTAL_SCRIPTS=../portal/scripts
+readonly PORTAL_SCRIPTS=../portal/scripts ENEMY_PLUGIN=../enemy/plugin
 readonly PUMPKIN=${PUMPKIN:?set PUMPKIN to the path of the Pumpkin binary}
 readonly ROUNDS=${ROUNDS:-10} LOAD_SECONDS=${LOAD_SECONDS:-60}
 
 cargo build --quiet
+(cd "$ENEMY_PLUGIN" && cargo build --quiet --release)
 readonly BOTS=target/debug/etappe1-bots
 failed=()
 
 "$BOTS" combat --pumpkin "$PUMPKIN" --run-dir run/combat || failed+=(combat)
 "$BOTS" load --pumpkin "$PUMPKIN" --seconds "$LOAD_SECONDS" --run-dir run/load || failed+=(load)
+"$BOTS" enemy --pumpkin "$PUMPKIN" --rounds "$ROUNDS" --run-dir run/enemy \
+    --plugin "$ENEMY_PLUGIN/target/wasm32-wasip3/release/enemy_plugin.wasm" || failed+=(enemy)
 
 "$PORTAL_SCRIPTS/start.sh"
 trap '"$PORTAL_SCRIPTS/stop.sh"' EXIT

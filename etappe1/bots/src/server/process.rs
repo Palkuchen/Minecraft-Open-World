@@ -10,6 +10,7 @@ use eyre::{Result, WrapErr, bail, eyre};
 use tokio::time::{Instant, sleep};
 
 const LOG_FILE: &str = "server.log";
+const PLUGIN_DIR: &str = "plugins";
 const CONFIG_FILE: &str = "pumpkin.toml";
 const POLL_INTERVAL: Duration = Duration::from_millis(50);
 const START_TIMEOUT: Duration = Duration::from_secs(120);
@@ -25,10 +26,19 @@ pub struct TestServer {
 impl TestServer {
     /** Starts Pumpkin with a fresh world in `dir` and waits until it accepts connections. */
     pub async fn start(binary: &Path, dir: &Path, port: u16) -> Result<Self> {
+        Self::start_with_plugins(binary, dir, port, &[]).await
+    }
+
+    pub async fn start_with_plugins(
+        binary: &Path,
+        dir: &Path,
+        port: u16,
+        plugins: &[&Path],
+    ) -> Result<Self> {
         if dir.exists() {
             fs::remove_dir_all(dir)?;
         }
-        fs::create_dir_all(dir)?;
+        install_plugins(&dir.join(PLUGIN_DIR), plugins)?;
         let address = format!("127.0.0.1:{port}");
         fs::write(dir.join(CONFIG_FILE), config(&address))?;
 
@@ -127,6 +137,18 @@ impl Drop for TestServer {
     }
 }
 
+fn install_plugins(dir: &Path, plugins: &[&Path]) -> Result<()> {
+    fs::create_dir_all(dir)?;
+    for plugin in plugins {
+        let name = plugin
+            .file_name()
+            .ok_or_else(|| eyre!("{} is not a file", plugin.display()))?;
+        fs::copy(plugin, dir.join(name))
+            .wrap_err_with(|| format!("no plugin at {}", plugin.display()))?;
+    }
+    Ok(())
+}
+
 fn config(address: &str) -> String {
     format!(
         r#"seed = "1"
@@ -140,6 +162,9 @@ enabled = false
 
 [update_checker]
 enabled = false
+
+[plugins]
+ask_permission_confirmation = false
 
 [logging]
 color = false
