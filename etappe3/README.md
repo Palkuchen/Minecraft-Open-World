@@ -60,6 +60,8 @@ Jeder zeigt Angriffe, die später beim Boss vorkommen. Wer alle drei kennt, hat 
 | Vorwarnung bei 100 ms Ping | Kürzeste 1242 ms, verlangt sind 800 ms. Kein Treffer ohne Markierung. |
 | Alle drei Waffen | Kombo und Reichweite wie beschrieben, der ausweichende Bot gewinnt mit jeder. Kämpfe dauern 6 bis 8 Sekunden. Ein Waffenwechsel spart keine Wartezeit. |
 | Gegner zwischen zwei Angriffen | Steht höchstens 1 Sekunde still, umkreist danach den Spieler und bleibt dabei im Blickfeld (höchstens 79 Grad gedreht) |
+| Tranwerfer | Ausweichender Bot gewinnt 10 von 10 ohne Schaden, 4 bis 7 Sekunden pro Kampf, kürzeste Vorwarnung 1379 ms |
+| Pollerknecht | Ausweichender Bot gewinnt 10 von 10 ohne Schaden, 11 bis 12 Sekunden pro Kampf, kürzeste Vorwarnung 1485 ms |
 | Testboss mit 2, 4 und 8 Bots, einer geht mittendrin | Besiegt, beide Phasenwechsel, keine Tode |
 | Testboss gegen einen stehenden Bot | Bot verliert nach rund 11 Sekunden |
 
