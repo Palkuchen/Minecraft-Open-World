@@ -1,0 +1,36 @@
+# Test environment only: offline mode, so the port must stay on loopback.
+default_gamemode = "Creative"
+allow_nether = false
+allow_end = false
+
+[telemetry]
+enabled = false
+
+[update_checker]
+enabled = false
+
+[logging]
+color = false
+
+[commands]
+use_tty = false
+
+[networking.lan_broadcast]
+enabled = false
+
+[networking.bedrock]
+enabled = false
+
+[networking.java]
+address = "127.0.0.1:25703"
+online_mode = false
+encryption = false
+
+[plugins]
+ask_permission_confirmation = false
+
+[plugins.overrides.dump-plugin]
+allowed_permissions = ["fs.write.data"]
+
+[plugins.overrides.dump-plugin.environment]
+DUMP_CHUNKS = "10"
