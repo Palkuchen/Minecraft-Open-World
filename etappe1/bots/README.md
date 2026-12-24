@@ -43,7 +43,7 @@ Die Server laufen auf dem Zielrechner, die Bots auf einem anderen. Die Ports ble
 | Zeit pro Tick, Mittel (A / B) | 25 ms | 6,4 / 6,2 ms | 6,5 / 6,3 ms |
 | Fenster aus 100 Ticks mit P99 über 50 ms (A / B, von 1432) | siehe unten | 3 / 3 | 3 / 3 |
 | RAM aller Teile, höchster Wert | 6 GB | 1,55 GB | 0,95 GB |
-| RAM in der letzten Stunde | nicht steigend | rund 330 MB mehr | rund 13 MB mehr |
+| RAM in der letzten Stunde | nicht steigend | rund 350 MB mehr | rund 17 MB mehr |
 
 - Die Spec erlaubt 1 % der Ticks über 50 ms. Das schlechteste Fenster hatte ein P99 von 63 ms, kein Fenster ein P95 über 50 ms.
 - Pumpkin 0.3.0 behält nach jedem Verlassen eines Servers rund 1 MB ([Issue 4048](https://github.com/Pumpkin-MC/Pumpkin/issues/4048)). `55df667f` ist drei Commits neuer und enthält die [Korrektur](https://github.com/Pumpkin-MC/Pumpkin/pull/4921).
