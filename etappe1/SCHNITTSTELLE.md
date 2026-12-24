@@ -8,7 +8,7 @@ Der Startbefehl ist getestet. Vorher einmal `setup.sh` ausführen. Änderungen s
 | Teil | Version |
 |---|---|
 | Minecraft (Java) | 26.4 |
-| Pumpkin | Tag `0.3.0+26.4-26.70`, Commit `6f6321a824462476d958f854b29c11bf005e6993` |
+| Pumpkin | Commit `55df667f58d52d2f43b1ba3a95325e3e1e7880e4`, drei Commits nach `0.3.0+26.4-26.70` |
 | Velocity | 4.4.1 |
 
 ## Ports, alle nur auf 127.0.0.1
@@ -62,3 +62,4 @@ Während der Übergabe nimmt der alte Server keine Aktionen der Figur mehr an.
 - 23.12.2026: Startbefehl getestet, Startausrüstung ergänzt.
 - 23.12.2026: Der Weltspawn liegt jetzt am Ankunftspunkt, damit Figuren bei der Ankunft nicht in den Boden sinken. Koordinaten und Ports sind unverändert.
 - 23.12.2026: Hinweis für Azalea-Bots: Azalea 0.17.0 meldet die geladene Welt nur einmal pro Verbindung. Nach einem Wechsel ignoriert Pumpkin den Bot deshalb zunächst. Abhilfe steht in `etappe1/portal/gate-check/src/client.rs`.
+- 24.12.2026: Pumpkin auf einen Stand mit behobenem Speicherleck umgestellt ([Korrektur](https://github.com/Pumpkin-MC/Pumpkin/pull/4921)). Wer schon eine Testumgebung hat, führt `setup.sh` noch einmal aus. Ports, Koordinaten und Plugin-Schnittstelle sind unverändert.

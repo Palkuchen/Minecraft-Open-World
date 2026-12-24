@@ -5,11 +5,12 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 mkdir -p "$TOOLS_DIR"
 
 if [[ ! -d "$PUMPKIN_DIR" ]]; then
-    git clone --depth 1 --branch "$PUMPKIN_TAG" https://github.com/Pumpkin-MC/Pumpkin "$PUMPKIN_DIR"
+    git init --quiet "$PUMPKIN_DIR"
+    git -C "$PUMPKIN_DIR" remote add origin https://github.com/Pumpkin-MC/Pumpkin
 fi
-if [[ "$(git -C "$PUMPKIN_DIR" rev-parse HEAD)" != "$PUMPKIN_COMMIT" ]]; then
-    echo "Pumpkin in $PUMPKIN_DIR is not at $PUMPKIN_COMMIT" >&2
-    exit 1
+if [[ "$(git -C "$PUMPKIN_DIR" rev-parse HEAD 2>/dev/null)" != "$PUMPKIN_COMMIT" ]]; then
+    git -C "$PUMPKIN_DIR" fetch --quiet --depth 1 origin "$PUMPKIN_COMMIT"
+    git -C "$PUMPKIN_DIR" checkout --quiet "$PUMPKIN_COMMIT"
 fi
 
 if [[ ! -f "$TOOLS_DIR/$VELOCITY_JAR" ]]; then
