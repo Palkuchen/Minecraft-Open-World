@@ -1,6 +1,6 @@
 # Etappe 2: Figurendaten (S4) und Übergabe (S3)
 
-Stand 24.12.2026, Entwurf 1. Verbindlich für alles, was Figuren liest oder ändert.
+Stand 24.12.2026, Entwurf 2. Verbindlich für alles, was Figuren liest oder ändert.
 Der Code dazu liegt in `figures` (Modell und Regeln) und `keeper` (Datenbank und Dienst). Beide kennen Pumpkin nicht.
 
 ## Der Grundgedanke
@@ -86,3 +86,7 @@ Der einzelne Hänger steht nicht in der Spec. Er ist nötig, weil der Server nac
 ## Was dafür in der Welt gelten muss
 
 Alles, was Gegenstände an einen vierten Ort bringen könnte, ist gesperrt, bis es selbst gespeichert wird: Truhen und andere Behälter, Rahmen, Rüstungsständer, das Handwerksfeld im Inventar, Mobs, die Dinge aufheben. Verschossene Pfeile sind verbraucht. In der Welt kann man nichts bauen oder abbauen (F6, unbestätigt, umstellbar mit `WORLD_LOCKED`).
+
+Liegende Gegenstände nehmen keinen Schaden. Pumpkin trifft mit jedem Rundumhieb eines Schwerts auch Gegenstände am Boden, und nach wenigen Treffern verschwinden sie spurlos. Nach 5 Minuten am Boden verschwinden sie weiterhin, wie in Minecraft üblich.
+
+Bis eine Figur vollständig geladen ist, kann ihr nichts passieren.

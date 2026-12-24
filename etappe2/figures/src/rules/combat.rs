@@ -52,6 +52,13 @@ impl CombatLog {
         self.hits.push_back(hit);
     }
 
+    /// The game reports the attacker separately, right after the hit itself.
+    pub fn name_attacker(&mut self, name: String) {
+        if let Some(hit) = self.hits.back_mut() {
+            hit.attacker = Some(name);
+        }
+    }
+
     #[must_use]
     pub fn is_fighting(&self, tick: u64, rules: CombatRules) -> bool {
         self.last_action
