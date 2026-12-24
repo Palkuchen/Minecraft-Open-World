@@ -35,7 +35,7 @@ Startet Server und unveränderten Minecraft-Client und macht an jedem Ort aus `s
 ## Geprüft
 
 - Gleicher Seed, gleiche Landschaft. Aus keinem Gewässer läuft Wasser aus (Tests mit drei Seeds).
-- Ein Viertel des Stücks mit `etappe1/world-import` nach dem Laden verglichen: 25,2 Mio. Blöcke, 0 Abweichungen, auch nach Neustart. Nach 30 Sekunden Laufzeit waren 8 Blöcke anders, vor allem Gras, das zu Erde wurde.
+- Ein Viertel des Stücks mit `etappe1/world-import` nach dem Laden verglichen: 25,2 Mio. Blöcke, 0 Abweichungen, auch nach Neustart. Nach 30 Sekunden Laufzeit waren 5 Blöcke anders, vor allem Gras, das zu Erde wurde.
 - **Falle:** Ohne das Datapack erzeugt Pumpkin rundherum normale Landschaft und setzt deren Gestein in den Rand des Stücks. Im selben Viertel waren das 15.827 Blöcke. Das Datapack muss deshalb schon beim ersten Start aktiv sein.
 
 - Vom Steg aus sind Leuchtturm, Mühlen, Bergsee, Grotte, Laternenbaum, Bootsrast und das Ufer am Horizonttor zu Fuß erreichbar. Gerechnet an der erzeugten Welt mit zwei Seeds, nicht mit Bots gelaufen.

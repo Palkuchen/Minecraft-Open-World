@@ -11,7 +11,7 @@ pub fn build(terrain: &Terrain, volume: &mut Volume) {
         for index in (FIRST..samples.len() - 2).step_by(SPACING) {
             let (here, next) = (samples[index], samples[index + 2]);
             let length = (next.0 - here.0).hypot(next.1 - here.1);
-            let side = if index / SPACING % 2 == 0 {
+            let side = if (index / SPACING).is_multiple_of(2) {
                 SIDE
             } else {
                 -SIDE

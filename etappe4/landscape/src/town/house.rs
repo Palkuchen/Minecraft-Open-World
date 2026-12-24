@@ -84,7 +84,7 @@ impl House {
     }
 
     fn hull(&self, style: &Style) -> Hull {
-        let across_slope = self.style % 3 != 0;
+        let across_slope = !self.style.is_multiple_of(3);
         let (deep, wide) = ((self.east - self.west) / 2, (self.south - self.north) / 2);
         let (axis, long, short) = if across_slope {
             (Axis::Z, wide, deep)
