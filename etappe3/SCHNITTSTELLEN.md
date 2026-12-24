@@ -1,6 +1,6 @@
 # Etappe 3: Schnittstellen S5 und S6
 
-Stand 24.12.2026, Entwurf 2 (Bewegung zwischen den Angriffen). Beide Schnittstellen sind in `rules` umgesetzt und werden dort von Tests benutzt. Ändern darf sie nur, wer zusammenführt (Spec 9.3).
+Stand 24.12.2026, Entwurf 3 (Bewegung zwischen den Angriffen, mehrere Waffen). Beide Schnittstellen sind in `rules` umgesetzt und werden dort von Tests benutzt. Ändern darf sie nur, wer zusammenführt (Spec 9.3).
 
 ## Grundsätze
 
@@ -13,10 +13,11 @@ Stand 24.12.2026, Entwurf 2 (Bewegung zwischen den Angriffen). Beide Schnittstel
 
 ### Spieler: `Fighter`
 
-Eine Instanz pro Spieler, erstellt aus einem `FighterProfile` mit Waffe, Ausdauer und Ausweichwerten.
+Eine Instanz pro Spieler, erstellt aus einem `FighterProfile` mit Ausdauer und Ausweichwerten und einer `Weapon`.
 
 | Der Server meldet | Aufruf | Zurück kommt |
 |---|---|---|
+| Andere Waffe in der Hand | `draw(now, weapon)` | nichts |
 | Schlag trifft einen Gegner | `strike(now)` | `Lands` mit Kombostufe, Schaden, Rückstoß, `finisher` und `used_opening`, oder `TooEarly` |
 | Schlag ging ins Leere | `miss(now)` | nichts |
 | Ausweichtaste gedrückt | `dodge(now)` | `Dashes` mit Tempo und Höhe, `OnCooldown` oder `Exhausted` |
@@ -29,8 +30,24 @@ Eine Instanz pro Spieler, erstellt aus einem `FighterProfile` mit Waffe, Ausdaue
 
 - `TooEarly` heißt: kein Schaden, die Kombo beginnt neu, die Wartezeit wird nicht länger.
 - Schläge bis zu 2 Ticks zu früh zählen noch, weil der Ping schwankt. Schneller wird die Waffe dadurch nicht.
+- Ein Waffenwechsel beendet Kombo und Konter und verkürzt nie eine Wartezeit.
 - Ein Ausweichen zahlt sich höchstens einmal aus, auch wenn ihm mehrere Treffer begegnen.
 - Bei `Evaded` und `Spared` darf der Server weder Schaden noch Rückstoß anwenden.
+
+### Waffen: `Weapon`
+
+Eine Datei pro Waffe in `weapons/*.toml`. Eine neue Waffe braucht nur die Datei und einen Eintrag in `plugin/src/fighters/armory.rs`.
+
+| Feld | Bedeutung |
+|---|---|
+| `name`, `hint` | Anzeigename und ein Satz zur Spielweise |
+| `look` | Minecraft-Gegenstand, der das Aussehen liefert |
+| `reach` | Reichweite in Blöcken, ohne Waffe sind es 3 |
+| `recovery` | Ticks bis zum nächsten Schlag |
+| `chain_window` | So lange danach geht die Kombo noch weiter |
+| `dodge_cost` | Ausdauer für einen Abstoß mit dieser Waffe |
+| `pitch` | Tonhöhe des ersten Schlags |
+| `[[steps]]` | Ein Eintrag pro Schlag der Kombo mit `damage` und `knockback` |
 
 ### Gegner: `Enemy<Id>`
 

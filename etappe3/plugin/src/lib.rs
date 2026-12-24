@@ -41,7 +41,7 @@ impl Plugin for CombatPlugin {
 
     async fn on_load(&self, context: Context) -> Result<()> {
         let combat = Arc::new(Combat {
-            fighters: Fighters::default(),
+            fighters: Fighters::load()?,
             enemies: Enemies::load()?,
         });
         handlers::register(&context, &combat);

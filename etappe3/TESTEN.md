@@ -1,6 +1,6 @@
 # Kampfgefühl ausprobieren
 
-Dauert etwa 10 Minuten, allein, mit normalem Minecraft 26.4. Getestet wird nur das **Gefühl** von einer Waffe, einem Ausweichen und einem Gegner. Zahlen, Namen und Aussehen sind Startwerte. Sterben kostet hier nichts.
+Dauert etwa 10 Minuten, allein, mit normalem Minecraft 26.4. Getestet wird nur das **Gefühl** von Waffen, Ausweichen und einem Gegner. Zahlen, Namen und Aussehen sind Startwerte. Sterben kostet hier nichts.
 
 ## Vorher, einmalig
 
@@ -48,13 +48,20 @@ Nach einem Tod auf „Wiederbeleben“ klicken. Die Waffe bleibt.
 4. Kombo: zu schnell, zu langsam oder passt?
 5. Gab es einen Treffer, der sich unfair angefühlt hat? Welcher?
 
-Weitere Waffen, Fähigkeiten und Gegner kommen erst nach diesen Antworten.
+## Drei Waffen vergleichen
+
+`/probe waffen` legt alle drei in die ersten Plätze der Schnellleiste. Mit jeder ein- oder zweimal `/probe gegner` besiegen.
+
+1. Welche fühlt sich am besten an, welche am schlechtesten?
+2. Spielen sie sich wirklich verschieden?
+3. Wirkt der Gegner zwischen seinen Angriffen lebendig?
 
 `/probe boss` stellt den Testboss auf. Er ist ein technischer Platzhalter und gehört nicht zu diesem Test.
 
 ## Werte ändern
 
-- Waffe, Abstoß, Ausdauer, Konter: `rules/src/fighter/catalog.rs`
+- Waffen: `weapons/`, eine Datei pro Waffe
+- Abstoß, Ausdauer, Konter: `rules/src/fighter/catalog.rs`
 - Gegner: `enemies/schlicklaeufer.toml`
 
 Danach `setup.sh` erneut ausführen, das dauert dann nur kurz.

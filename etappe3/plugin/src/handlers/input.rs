@@ -7,7 +7,7 @@ use pumpkin_plugin_api::{
 };
 
 use super::Handler;
-use crate::{convert::age_of_world, fighters::weapon_item};
+use crate::convert::age_of_world;
 
 const FORWARD: u8 = 1;
 const BACKWARD: u8 = 1 << 1;
@@ -19,10 +19,10 @@ const BINARY: u32 = 2;
 impl EventHandler<PlayerSwapHandsEvent> for Handler {
     async fn handle(&self, _server: Server, event: EventRef<'_, PlayerSwapHandsEvent>) {
         let Ok(mut swap) = event.get() else { return };
-        if !weapon_item::is_held_by(&swap.player).await {
+        let now = age_of_world(&swap.player);
+        if !self.0.fighters.is_armed(&swap.player, now).await {
             return;
         }
-        let now = age_of_world(&swap.player);
         self.0.fighters.dodge(&swap.player, now);
         swap.cancelled = true;
         let _ = event.set(swap);

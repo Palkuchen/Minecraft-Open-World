@@ -10,7 +10,7 @@ use super::{
     duel::stage::{CENTER, Stage},
 };
 use crate::{
-    bot::{BotGroup, Duelist, Fighter, Tactics, TestBot},
+    bot::{BotGroup, Duelist, Fighter, KEEL_BLADE, Tactics, TestBot},
     report::Report,
 };
 
@@ -61,7 +61,7 @@ async fn check_stander(stage: &mut Stage, report: &mut Report) -> Result<()> {
     bot.wait_for("boss", APPEAR_TIMEOUT, |bot| !is_over(bot))
         .await?;
     let started = Instant::now();
-    Duelist::new(&bot, Tactics::StandsStill)
+    Duelist::new(&bot, Tactics::StandsStill, KEEL_BLADE)
         .fight_until(started + FIGHT_TIMEOUT, |bot| {
             is_over(bot) || bot.counts().deaths > 0
         })
@@ -106,7 +106,7 @@ async fn check_group(
     let fights = bots.iter().enumerate().map(|(index, bot)| async move {
         let leaves = index == 0;
         let deadline = if leaves { LEAVE_AFTER } else { FIGHT_TIMEOUT };
-        let mut duelist = Duelist::new(bot, Tactics::LeavesMarks);
+        let mut duelist = Duelist::new(bot, Tactics::LeavesMarks, KEEL_BLADE);
         let outcome = duelist
             .fight_until(started + deadline, |bot| {
                 is_over(bot) || bot.counts().deaths > 0

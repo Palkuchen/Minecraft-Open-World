@@ -94,6 +94,11 @@ impl Stage {
         self.number(&command, " is ").await
     }
 
+    pub async fn reach_of(&mut self, player: &str) -> Result<f64> {
+        let command = format!("attribute {player} minecraft:entity_interaction_range get");
+        self.number(&command, " is ").await
+    }
+
     async fn number(&mut self, command: &str, label: &str) -> Result<f64> {
         self.server
             .query(command, ANSWER_TIMEOUT, |line| {

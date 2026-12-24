@@ -13,9 +13,9 @@ const CLOUD_PARTICLES: i32 = 10;
 const SPARK_PARTICLES: i32 = 14;
 const CHEST_HEIGHT: f64 = 1.0;
 
-/// The pitch rises with the combo, so the rhythm can be heard.
-pub fn strike(player: &Player, step: usize, is_finisher: bool) {
-    let pitch = PITCH_PER_STEP.mul_add(step as f32, NORMAL_PITCH);
+/// The pitch rises with the combo, so the rhythm can be heard. Heavy weapons sound deeper.
+pub fn strike(player: &Player, step: usize, is_finisher: bool, weapon_pitch: f32) {
+    let pitch = PITCH_PER_STEP.mul_add(step as f32, weapon_pitch);
     play(player, Sound::BlockNoteBlockBass, pitch);
     if is_finisher {
         play(player, Sound::EntityPlayerAttackCrit, NORMAL_PITCH);

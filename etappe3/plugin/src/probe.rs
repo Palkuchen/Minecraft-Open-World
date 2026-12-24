@@ -9,7 +9,12 @@ use pumpkin_plugin_api::{
     permission::{Permission, PermissionDefault, PermissionLevel},
 };
 
-use crate::{Combat, convert::point, enemies::summon, fighters::weapon_item};
+use crate::{
+    Combat,
+    convert::point,
+    enemies::summon,
+    fighters::{Armory, weapon_item},
+};
 
 const COMMAND: &str = "probe";
 const PERMISSION: &str = "combat-plugin:probe";
@@ -19,7 +24,10 @@ const FIRST_ENEMY: &str = "schlicklaeufer";
 const TEST_BOSS: &str = "testboss";
 
 enum Step {
+    /// The first weapon into the hand.
     Arm,
+    /// One of every weapon into the first slots.
+    ArmFully,
     Summon(&'static str),
 }
 
@@ -41,6 +49,7 @@ pub async fn register(context: &Context, combat: &Arc<Combat>) -> Result<(), Str
     };
     let command = Command::new(&[COMMAND.into()], "Kampf ausprobieren")
         .then(CommandNode::literal("waffe").execute(step(Step::Arm)))
+        .then(CommandNode::literal("waffen").execute(step(Step::ArmFully)))
         .then(CommandNode::literal("gegner").execute(step(Step::Summon(FIRST_ENEMY))))
         .then(CommandNode::literal("boss").execute(step(Step::Summon(TEST_BOSS))));
     context.register_command(command, PERMISSION.into()).await;
@@ -58,7 +67,14 @@ impl CommandHandler for ProbeCommand {
             return Err(failed("Nur im Spiel möglich."));
         };
         match self.step {
-            Step::Arm => arm(&player).await,
+            Step::Arm => {
+                let slot = player.get_selected_slot();
+                self.arm(&player, &[(slot, Armory::KEYS[0])]).await;
+            }
+            Step::ArmFully => {
+                let slots: Vec<_> = (0..).zip(Armory::KEYS).collect();
+                self.arm(&player, &slots).await;
+            }
             Step::Summon(key) => {
                 let ahead = combat_rules::geometry::Direction::from_yaw(player.get_yaw().into());
                 let place = point(player.get_position()).moved(ahead, SPAWN_DISTANCE);
@@ -71,13 +87,17 @@ impl CommandHandler for ProbeCommand {
     }
 }
 
-async fn arm(player: &Player) {
-    let slot = player.get_selected_slot();
-    player
-        .set_inventory_item(slot, Some(weapon_item::create().await))
-        .await;
-    player.set_health(player.get_max_health());
-    player.set_food_level(FULL_FOOD).await;
+impl ProbeCommand {
+    async fn arm(&self, player: &Player, weapons: &[(u8, &str)]) {
+        for (slot, key) in weapons {
+            if let Some(weapon) = self.combat.fighters.armory().find(key) {
+                let item = weapon_item::create(key, weapon).await;
+                player.set_inventory_item(*slot, Some(item)).await;
+            }
+        }
+        player.set_health(player.get_max_health());
+        player.set_food_level(FULL_FOOD).await;
+    }
 }
 
 fn failed(reason: &str) -> CommandError {
