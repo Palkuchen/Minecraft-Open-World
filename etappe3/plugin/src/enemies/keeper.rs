@@ -13,7 +13,7 @@ use combat_rules::{
 };
 use pumpkin_plugin_api::{
     LivingEntity, Player, Server,
-    common::{GameMode, Hand},
+    common::Hand,
     world::{Entity, World},
 };
 
@@ -25,7 +25,7 @@ use super::{
     warning::{Warning, remove_leftovers},
 };
 use crate::{
-    convert::{player_entity_id, point, position},
+    convert::{can_be_hurt, player_entity_id, point, position},
     fighters::Fighters,
 };
 
@@ -41,6 +41,14 @@ pub struct Enemies {
     library: Library,
     fights: Mutex<Fights>,
     busy: AtomicBool,
+}
+
+/// What others may show of an enemy.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Watched {
+    /// Share of the full health.
+    pub share: f32,
+    pub phase: usize,
 }
 
 /// Everything an enemy needs to act in this tick.
@@ -69,6 +77,44 @@ impl Enemies {
         self.fights()
             .get(&id)
             .map_or(1.0, |fight| fight.enemy.push_share())
+    }
+
+    /// The name players see.
+    pub fn name_of_kind(&self, key: &str) -> String {
+        self.library
+            .find(key)
+            .map_or_else(String::new, |description| description.name.clone())
+    }
+
+    /// The state of the first enemy of this kind.
+    pub fn watch(&self, key: &str) -> Option<Watched> {
+        let description = self.library.find(key)?;
+        self.fights()
+            .values()
+            .find(|fight| fight.enemy.is_a(&description))
+            .map(|fight| Watched {
+                share: fight.shown_health.unwrap_or(1.0),
+                phase: fight.enemy.phase(),
+            })
+    }
+
+    /// Removes all enemies of this kind together with their marks.
+    pub fn dismiss(&self, world: &World, key: &str) {
+        let Some(description) = self.library.find(key) else {
+            return;
+        };
+        let ids: Vec<i32> = self
+            .fights()
+            .iter()
+            .filter(|(_, fight)| fight.enemy.is_a(&description))
+            .map(|(id, _)| *id)
+            .collect();
+        for id in ids {
+            if let Some(body) = world.get_entity_by_id(id) {
+                body.remove();
+            }
+            self.forget(world, id);
+        }
     }
 
     pub fn is_being_hit(&self, id: i32) -> bool {
@@ -314,11 +360,4 @@ fn find_targets(server: &Server, world: &World) -> (Vec<Player>, Vec<Target<i32>
         })
         .collect();
     (players, targets)
-}
-
-fn can_be_hurt(player: &Player) -> bool {
-    matches!(
-        player.get_gamemode(),
-        GameMode::Survival | GameMode::Adventure
-    ) && player.get_health() > 0.0
 }

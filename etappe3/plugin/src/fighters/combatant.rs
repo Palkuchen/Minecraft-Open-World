@@ -25,6 +25,8 @@ pub struct Combatant {
     pub open_swing: Option<Tick>,
     /// The name of the enemy whose hit is being dealt right now.
     pub hit_by: Option<String>,
+    /// How far a retreat from a boss is, from 0 to 1.
+    pub retreat: Option<f64>,
     pub shown: Option<(String, Tick)>,
 }
 
@@ -44,6 +46,7 @@ impl Combatant {
             last_attack: 0,
             open_swing: None,
             hit_by: None,
+            retreat: None,
             shown: None,
         }
     }

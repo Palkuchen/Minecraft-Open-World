@@ -7,4 +7,4 @@ mod surge;
 mod warning;
 
 pub use body::summon;
-pub use keeper::Enemies;
+pub use keeper::{Enemies, Watched};

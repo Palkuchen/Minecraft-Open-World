@@ -22,7 +22,6 @@ const SPAWN_DISTANCE: f64 = 8.0;
 const FULL_FOOD: u8 = 20;
 /// Without a name, the command summons the first one.
 const NORMAL_ENEMIES: [&str; 3] = ["schlicklaeufer", "tranwerfer", "pollerknecht"];
-const TEST_BOSS: &str = "testboss";
 
 enum Step {
     /// The first weapon into the hand.
@@ -30,6 +29,8 @@ enum Step {
     /// One of every weapon into the first slots.
     ArmFully,
     Summon(&'static str),
+    /// With everybody nearby into the room of the test boss.
+    EnterRoom,
 }
 
 struct ProbeCommand {
@@ -56,7 +57,7 @@ pub async fn register(context: &Context, combat: &Arc<Combat>) -> Result<(), Str
         .then(CommandNode::literal("waffe").execute(step(Step::Arm)))
         .then(CommandNode::literal("waffen").execute(step(Step::ArmFully)))
         .then(enemies)
-        .then(CommandNode::literal("boss").execute(step(Step::Summon(TEST_BOSS))));
+        .then(CommandNode::literal("boss").execute(step(Step::EnterRoom)));
     context.register_command(command, PERMISSION.into()).await;
     Ok(())
 }
@@ -80,6 +81,12 @@ impl CommandHandler for ProbeCommand {
                 let slots: Vec<_> = (0..).zip(Armory::KEYS).collect();
                 self.arm(&player, &slots).await;
             }
+            Step::EnterRoom => self
+                .combat
+                .room
+                .enter(&server, &self.combat, &player)
+                .await
+                .map_err(failed)?,
             Step::Summon(key) => {
                 let ahead = combat_rules::geometry::Direction::from_yaw(player.get_yaw().into());
                 let place = point(player.get_position()).moved(ahead, SPAWN_DISTANCE);

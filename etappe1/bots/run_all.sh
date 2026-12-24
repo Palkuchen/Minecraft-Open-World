@@ -22,6 +22,7 @@ failed=()
 "$BOTS" foes --pumpkin "$PUMPKIN" --rounds "$ROUNDS" --run-dir run/foes || failed+=(foes)
 "$BOTS" weapons --pumpkin "$PUMPKIN" --rounds "$ROUNDS" --run-dir run/weapons || failed+=(weapons)
 "$BOTS" boss --pumpkin "$PUMPKIN" --run-dir run/boss || failed+=(boss)
+"$BOTS" room --pumpkin "$PUMPKIN" --run-dir run/room || failed+=(room)
 
 "$PORTAL_SCRIPTS/start.sh"
 trap '"$PORTAL_SCRIPTS/stop.sh"' EXIT

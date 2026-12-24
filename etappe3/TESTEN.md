@@ -72,7 +72,14 @@ Zwei Gegner aufstellen und beide mit einer Welle erwischen.
 2. Spielen sie sich wirklich verschieden?
 3. Wirkt der Gegner zwischen seinen Angriffen lebendig?
 
-`/probe boss` stellt den Testboss auf. Er ist ein technischer Platzhalter und gehört nicht zu diesem Test.
+## Testboss, zu zweit oder mit mehr
+
+Alle bekommen mit `/probe waffen` ihre Waffen und stellen sich nah zusammen. Einer gibt `/probe boss` ein. Der Boss ist ein Platzhalter ohne eigenes Aussehen, es geht nur um den Kampf. Den Befehl darf nur, wer Operator ist. Freunde brauchen dafür `/op NAME`.
+
+1. Ist er zu mehreren schaffbar, und fühlt er sich fair an?
+2. Merkt man, wann eine neue Phase beginnt?
+3. Rückzug ausprobieren: vier Sekunden auf dem grünen Feld in der Ecke. Geht das unter Druck?
+4. Wollt ihr freiwillig noch eine Runde?
 
 ## Werte ändern
 
