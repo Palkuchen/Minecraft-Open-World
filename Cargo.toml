@@ -6,6 +6,7 @@ members = [
     "etappe1/world-import/dump-format",
     "etappe1/world-import/map-tool",
     "etappe3/rules",
+    "etappe4/landscape",
 ]
 exclude = [
     "etappe1/bots",
