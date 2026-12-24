@@ -13,7 +13,7 @@ use combat_rules::{
 };
 use pumpkin_plugin_api::{
     LivingEntity, Player, Server,
-    common::GameMode,
+    common::{GameMode, Hand},
     world::{Entity, World},
 };
 
@@ -62,6 +62,13 @@ impl Enemies {
 
     pub const fn library(&self) -> &Library {
         &self.library
+    }
+
+    /// Share of a push that moves this entity. Everything that is no enemy moves as usual.
+    pub fn push_share(&self, id: i32) -> f64 {
+        self.fights()
+            .get(&id)
+            .map_or(1.0, |fight| fight.enemy.push_share())
     }
 
     /// Pumpkin does not wait for the previous tick of a task, so overlapping calls are dropped.
@@ -130,6 +137,16 @@ impl Enemies {
                     mob.navigate_to_pos(position(goal), self.speed_of(id));
                 }
             }
+            Action::Prowl {
+                goal,
+                watched,
+                pace,
+            } => {
+                if let Some(mob) = body.as_mob() {
+                    mob.navigate_to_pos(position(goal), self.speed_of(id) * pace);
+                    mob.look_at(position(watched));
+                }
+            }
             Action::GiveUp => {
                 if let Some(fight) = self.fights().get_mut(&id) {
                     fight.reset(&living);
@@ -145,6 +162,7 @@ impl Enemies {
             Action::Strike { attack, areas } => {
                 self.erase_warnings(moment.world, id);
                 effects::strike(moment.world, &attack, &areas);
+                living.swing_hand(Hand::Right).await;
                 finish_strike(body, &attack, &areas);
             }
             Action::Hit { attack, victims } => {

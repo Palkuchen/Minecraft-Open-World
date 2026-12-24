@@ -5,6 +5,8 @@ health = 40.0
 speed = 1.0
 sight = 20.0
 leash = 28.0
+firmness = 0.35
+prowl = { breather = 12, distance = 2.7, pace = 0.8 }
 
 [[phases]]
 from_health = 1.0
