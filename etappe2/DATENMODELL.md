@@ -71,8 +71,8 @@ Stadt und Bossraum kommen als weitere Anlässe dazu, sobald es sie gibt.
 | Einzelner Hänger für „Server ist schuld“ | ab 1 s | `LagRules` |
 | Kampf endet nach dem letzten Treffer nach | 10 s | `CombatRules` |
 | Figur bleibt nach Verbindungsabbruch im Kampf stehen | 10 s | `CombatRules` |
-| Geld beim Tod weg (F5, unbestätigt) | ja | `KEEP_MONEY_ON_DEATH=true` stellt um |
-| Lager beim Tod weg (F5, unbestätigt) | ja | `KEEP_STORAGE_ON_DEATH=true` stellt um |
+| Geld beim Tod weg (F5) | ja | `KEEP_MONEY_ON_DEATH=true` stellt um |
+| Lager beim Tod weg (F5) | ja | `KEEP_STORAGE_ON_DEATH=true` stellt um |
 
 Der einzelne Hänger steht nicht in der Spec. Er ist nötig, weil der Server nach einem Hänger viele Ticks in Millisekunden nachholt und der Mittelwert dann harmlos aussieht.
 
@@ -85,7 +85,7 @@ Der einzelne Hänger steht nicht in der Spec. Er ist nötig, weil der Server nac
 
 ## Was dafür in der Welt gelten muss
 
-Alles, was Gegenstände an einen vierten Ort bringen könnte, ist gesperrt, bis es selbst gespeichert wird: Truhen und andere Behälter, Rahmen, Rüstungsständer, das Handwerksfeld im Inventar, Mobs, die Dinge aufheben. Verschossene Pfeile sind verbraucht. In der Welt kann man nichts bauen oder abbauen (F6, unbestätigt, umstellbar mit `WORLD_LOCKED`).
+Alles, was Gegenstände an einen vierten Ort bringen könnte, ist gesperrt, bis es selbst gespeichert wird: Truhen und andere Behälter, Rahmen, Rüstungsständer, das Handwerksfeld im Inventar, Mobs, die Dinge aufheben. Verschossene Pfeile sind verbraucht. In der Welt kann man nichts bauen oder abbauen (F6, umstellbar mit `WORLD_LOCKED`).
 
 Liegende Gegenstände nehmen keinen Schaden. Pumpkin trifft mit jedem Rundumhieb eines Schwerts auch Gegenstände am Boden, und nach wenigen Treffern verschwinden sie spurlos. Nach 5 Minuten am Boden verschwinden sie weiterhin, wie in Minecraft üblich.
 

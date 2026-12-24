@@ -7,6 +7,7 @@
 | `figures` | Modell, Regeln und Nachrichten. Keine Abhängigkeit von Server oder Datenbank. |
 | `keeper` | Dienst mit Datenbank: Figuren, Tode, Chat und Gruppen |
 | `level-plugin` | Dünne Schicht für Pumpkin. Liest und setzt Spieler, Gegenstände und Ereignisse. |
+| `checks` | Testbots, die auf den echten Servern spielen und die Datenbank prüfen |
 | `config`, `scripts` | Einstellungen und Startbefehle |
 
 Bei einem Wechsel auf Minestom bleiben `figures` und `keeper` unverändert. Nur `level-plugin` wird ersetzt.
@@ -27,9 +28,9 @@ Befehle an eine Ebene, zum Beispiel ein Gegner zum Sterben:
 
 | Schalter für `start.sh` | Wirkung | Standard |
 |---|---|---|
-| `WORLD_LOCKED` | Niemand kann bauen oder abbauen (F6, unbestätigt) | `true` |
-| `KEEP_MONEY_ON_DEATH` | Geld geht an die nächste Figur (F5, unbestätigt) | `false` |
-| `KEEP_STORAGE_ON_DEATH` | Lager geht an die nächste Figur (F5, unbestätigt) | `false` |
+| `WORLD_LOCKED` | Niemand kann bauen oder abbauen (F6) | `true` |
+| `KEEP_MONEY_ON_DEATH` | Geld geht an die nächste Figur (F5) | `false` |
+| `KEEP_STORAGE_ON_DEATH` | Lager geht an die nächste Figur (F5) | `false` |
 | `TOKENS_IN_KIT` | Einmalige Testgegenstände in der Startausrüstung | `0` |
 
 ## Im Spiel
@@ -44,6 +45,32 @@ Der normale Chat erreicht alle Ebenen.
 ## Prüfen
 
     cargo test -p figures -p keeper
+    cd etappe2/checks
+    cargo run -- life      # Geburt, Lager, Portal, Tod, neue Figur
+    cargo run -- linger    # Verbindungsabbruch im Kampf
+    cargo run -- lag       # Serverlag gegen Spielerlag
+    cargo run -- social    # Chat und Gruppen über beide Ebenen
+    cargo run -- chaos 50  # 50 harte Abbrüche
+
+Jeder Lauf beginnt mit leeren Welten und einer leeren Datenbank in `.runtime/etappe2`.
+Ein Fehler lässt sich mit derselben Folge von Zufallszahlen wiederholen: `cargo run -- chaos 50 2412`
+
+## Ergebnisse vom 24.12.2026
+
+Gemessen auf einem Cloud-Rechner mit 4 Kernen, auf dem auch die Bots liefen. Der vServer ist nicht geprüft.
+
+| Prüfung | Ergebnis |
+|---|---|
+| 50 harte Abbrüche mit 6 Bots | 0 Gegenstände fehlen oder sind doppelt, 0 Figuren durch einen Absturz tot |
+| Davon im Kampf, beim Übergeben, am Portal | 40, 41 und 49 Runden, in denen mindestens ein Bot das gerade tat |
+| Einmalige Gegenstände in diesem Lauf | 342, davon 82 bei einer anderen Figur als am Anfang |
+| Verbindungsabbruch im Kampf | Figur steht 10,0 s |
+| Serverlag (Tick im Mittel 167 ms) und Hänger von 1,5 s | Tod zurückgesetzt |
+| Leitung mit 750 ms Verzögerung je Richtung | Tod zählt |
+| Speichern mit 20 Figuren auf einer Ebene | im Mittel 5 ms, höchstens 10 ms in einem Lauf und 15 ms im anderen |
+| RAM mit 20 Bots und 60 Monstern | je Ebene höchstens 270 MB, Dienst 7 MB, Proxy 330 MB |
+
+Zur Gegenprobe wurden 14 Regeln einzeln abgeschaltet, zum Beispiel das Speichern des Bodens. Jedes Mal schlug mindestens ein Test an.
 
 `TOOLS_DIR` legt fest, wo Pumpkin und der Proxy liegen. Ohne Angabe ist es `.runtime/tools`.
 
