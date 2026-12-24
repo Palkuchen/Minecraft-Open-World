@@ -4,7 +4,7 @@ use pumpkin_plugin_api::{
     host::world::{BlockFlags, WorldSpawnLocation},
 };
 
-use crate::level::{FLOOR_Y, GATE_HALF_WIDTH, GATE_HEIGHT, Level};
+use crate::level::{GATE_HALF_WIDTH, GATE_HEIGHT, Level};
 
 const FRAME_BLOCK: &str = "minecraft:smooth_quartz";
 const LIGHT_BLOCK: &str = "minecraft:sea_lantern";
@@ -18,9 +18,9 @@ pub async fn build(server: &Server, level: &Level) -> Result<()> {
     world.set_game_rule(GameRule::SpawnMobs, GameRuleValue::Bool(false));
     world.set_spawn_location(spawn_at_arrival(level));
     let side = GATE_HALF_WIDTH + 1;
-    let top = FLOOR_Y + GATE_HEIGHT + 1;
+    let top = level.ground_y + GATE_HEIGHT;
     for x in -side..=side {
-        for y in FLOOR_Y + 1..=top {
+        for y in level.ground_y..=top {
             let is_side = x.abs() == side;
             if !is_side && y != top {
                 continue;
@@ -31,7 +31,7 @@ pub async fn build(server: &Server, level: &Level) -> Result<()> {
                 FRAME_BLOCK
             };
             let position = BlockPos {
-                x,
+                x: level.gate_x + x,
                 y,
                 z: level.gate_z,
             };
@@ -48,8 +48,8 @@ pub async fn build(server: &Server, level: &Level) -> Result<()> {
 fn spawn_at_arrival(level: &Level) -> WorldSpawnLocation {
     WorldSpawnLocation {
         pos: BlockPos {
-            x: 0,
-            y: FLOOR_Y + 1,
+            x: level.gate_x,
+            y: level.ground_y,
             z: level.arrival_z.floor() as i32,
         },
         yaw: 0.0,

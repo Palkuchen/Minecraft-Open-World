@@ -40,7 +40,7 @@ pub async fn send_through_gate(gate: Arc<Gate>, player: Player, figure: String) 
 
 async fn release(gate: &Gate, player: &Player, figure: &str) -> Result<(), String> {
     player.close_inventory().await;
-    let snapshot: Box<Snapshot> = capture(player, gate_place(player)).await?;
+    let snapshot: Box<Snapshot> = capture(player, gate_place(gate, player)).await?;
     gate.client.expect_done(&Request::Release {
         figure: figure.to_owned(),
         from: gate.level.name.clone(),
@@ -65,7 +65,7 @@ async fn abort(gate: &Gate, player: &Player, figure: &str) {
 
 async fn reopen(gate: &Gate, player: &Player, figure: &str) {
     let spot = gate.level.gate_spot(
-        player.get_position().0,
+        gate.level.offset_x(player.get_position().0),
         player.get_yaw(),
         player.get_pitch(),
     );
@@ -87,9 +87,9 @@ fn freeze(player: &Player, frozen: bool) {
     player.set_invulnerable(frozen);
 }
 
-fn gate_place(player: &Player) -> Place {
+fn gate_place(gate: &Gate, player: &Player) -> Place {
     Place::Gate {
-        offset_x: player.get_position().0,
+        offset_x: gate.level.offset_x(player.get_position().0),
         yaw: player.get_yaw(),
         pitch: player.get_pitch(),
     }

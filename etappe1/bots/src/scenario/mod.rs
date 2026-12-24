@@ -1,5 +1,6 @@
 mod access;
 mod arena;
+mod battlefield;
 mod boss;
 mod combat;
 mod duel;
@@ -33,6 +34,7 @@ pub struct ScenarioOptions {
     pub seconds: u64,
     pub rounds: usize,
     pub swap_seconds: u64,
+    pub arena: Option<PathBuf>,
 }
 
 impl Default for ScenarioOptions {
@@ -52,6 +54,7 @@ impl Default for ScenarioOptions {
             seconds: 120,
             rounds: 10,
             swap_seconds: 300,
+            arena: None,
         }
     }
 }

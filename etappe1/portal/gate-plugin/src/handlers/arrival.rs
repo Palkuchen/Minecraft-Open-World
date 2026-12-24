@@ -11,7 +11,7 @@ use crate::{
     Gate,
     figures::FigureState,
     kit,
-    level::{Level, Spot},
+    level::Spot,
     restore::{prepare_items, restore},
 };
 
@@ -32,7 +32,7 @@ impl EventHandler<PlayerJoinEvent> for ArrivalHandler {
                 }
             }
             None => {
-                place(&join.player, &Level::start_spot()).await;
+                place(&join.player, &self.0.level.start_spot()).await;
                 kit::equip(&join.player).await;
             }
         }
