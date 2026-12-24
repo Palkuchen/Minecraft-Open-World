@@ -1,0 +1,55 @@
+# Kampfsystem
+
+Erster spielbarer Kern von Etappe 3: eine Waffe, ein Ausweichschritt, ein normaler Gegner. Permadeath ist hier aus, die Figur verliert beim Tod nichts. Ein Testboss prüft die Technik für Gruppen und Phasen.
+
+**Selbst ausprobieren:** [TESTEN.md](TESTEN.md), etwa 10 Minuten mit normalem Client.
+
+## Aufbau
+
+| Ordner | Inhalt |
+|---|---|
+| [SCHNITTSTELLEN.md](SCHNITTSTELLEN.md) | S5 und S6 aus der Spec: was Regeln, Server und Gegnerdateien voneinander erwarten |
+| `rules` | Kampfregeln als reine Rust-Bibliothek mit Tests. Kennt weder Minecraft noch Pumpkin. |
+| `enemies` | Eine Datei pro Gegner |
+| `plugin` | Pumpkin-Plugin (WebAssembly), verbindet Regeln und Server |
+| `scripts` | `setup.sh` baut alles, `probe.sh NAME` startet eine Welt zum Ausprobieren |
+
+## Prüfen
+
+    cargo test -p combat-rules
+    cd etappe1/bots
+    cargo run -- duel --rounds 5 --pumpkin PFAD
+    cargo run -- boss --pumpkin PFAD                      # oder nur eine Gruppe: --group 4
+    PUMPKIN=PFAD client/film_combat.sh CLIENT_ORDNER AUSGABE
+
+## Gemessen am 24.12.2026
+
+| Prüfung | Ergebnis |
+|---|---|
+| Drei Schläge im Takt | 5, 6 und 10 Schaden. Wildes Klicken macht in derselben Zeit weniger (20 statt 26). |
+| Ausweichschritt | 3,35 Blöcke. Der dritte in Folge scheitert an der Ausdauer. |
+| Ausweichen im Moment des Treffers | Kein Schaden, der nächste Schlag macht 50 % mehr. Zu früh gedrückt schützt es nicht. |
+| Ausweichender Bot gegen den Gegner | 5 von 5 Siegen ohne Schaden, ebenso mit 100 ms Ping. 5 bis 12 Sekunden pro Kampf. |
+| Stehender Bot gegen den Gegner | Verliert oder überlebt nur knapp |
+| Vorwarnung bei 100 ms Ping | Kürzeste 1242 ms, verlangt sind 800 ms. Kein Treffer ohne Markierung. |
+| Testboss mit 2, 4 und 8 Bots, einer geht mittendrin | Besiegt, beide Phasenwechsel, keine Tode |
+| Testboss gegen einen stehenden Bot | Bot verliert nach rund 11 Sekunden |
+
+Server und Bots liefen zusammen auf einem Rechner in der Cloud. Der ausweichende Bot verlässt nur die Markierungen zu Fuß. Er zeigt, dass der Kampf fair ist, aber nicht, ob er Spaß macht. Den Ausweichschritt prüfen eigene Messungen.
+
+## Entscheidungen, leicht zu ändern
+
+- Ausweichen liegt auf **F** (Nebenhand tauschen), weil der normale Client keine eigenen Tasten kennt. Nur mit der Waffe in der Hand.
+- Zu frühes Klicken bricht die Kombo ab, statt nur weniger Schaden zu machen.
+- Nach einem Treffer gibt es eine halbe Sekunde Schonzeit, damit zwei Gegner niemanden sofort umwerfen.
+- Bosse bekommen Leben je nach Gruppengröße beim Start. Fällt jemand aus, sinkt es anteilig.
+- Namen, Zahlen und Aussehen sind Startwerte. Sie stehen in `rules/src/fighter/catalog.rs` und `enemies/`.
+
+## Bekannte Grenzen
+
+- **Kein Angreifer beim Schaden:** Die Plugin-API kennt ihn nicht. Rückstoß und Todesmeldung setzt das Plugin deshalb selbst. Schild und Rüstung sind nicht geprüft.
+- **Todesbildschirm:** Pumpkin 0.3.0 kennt die Regel `immediate_respawn`, wertet sie aber nicht aus. Nach dem Tod muss man auf „Wiederbeleben“ klicken.
+- **Bewegung wird nicht geprüft:** Ein veränderter Client könnte schneller laufen oder durch Wände gehen.
+- **Gegner sehen durch Wände** und werden nur in der ersten Welt des Servers gesteuert.
+- **Bossleben höchstens 1024**, das ist eine Grenze von Minecraft. Für 8 Spieler ist der Testboss mit 1020 fast dort.
+- **Bots:** Azalea 0.17.0 kennt eine Aktion aus Minecraft 26.4 noch nicht. Die Taste F wird deshalb mit der passenden Nummer nachgebaut (`etappe1/bots/src/bot/duelist.rs`).

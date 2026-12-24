@@ -18,7 +18,7 @@ for name in proxy level-a level-b handover; do
         fi
         sleep 0.1
     done
-    rm "$pid_file"
+    rm -f "$pid_file" "$(console_of "$name")"
 done
 
 if [[ "${1:-}" == "--reset" ]]; then

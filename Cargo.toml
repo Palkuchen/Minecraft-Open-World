@@ -1,11 +1,23 @@
 [workspace]
 resolver = "3"
-members = ["etappe1/portal/handover", "etappe2/figures", "etappe2/keeper"]
+members = [
+    "etappe1/enemy/rules",
+    "etappe1/portal/handover",
+    "etappe1/world-import/dump-format",
+    "etappe1/world-import/map-tool",
+    "etappe2/figures",
+    "etappe2/keeper",
+    "etappe3/rules",
+    "etappe4/landscape",
+]
 exclude = [
-    "etappe1/portal/gate-plugin",
     "etappe1/bots",
-    "etappe2/level-plugin",
+    "etappe1/enemy/plugin",
+    "etappe1/portal/gate-plugin",
+    "etappe1/world-import/dump-plugin",
     "etappe2/checks",
+    "etappe2/level-plugin",
+    "etappe3/plugin",
 ]
 
 [workspace.package]
@@ -18,3 +30,4 @@ publish = false
 serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0", features = ["float_roundtrip"] }
 thiserror = "2.0"
+toml = { version = "1.0", default-features = false, features = ["parse", "serde", "std"] }

@@ -1,0 +1,33 @@
+# Only for trying out on the own computer. Anybody could join with any name, so stay on loopback.
+default_gamemode = "Survival"
+default_difficulty = "Normal"
+allow_nether = false
+allow_end = false
+spawn_protection = 0
+initial_enabled_packs = ["file/flat"]
+
+[telemetry]
+enabled = false
+
+[update_checker]
+enabled = false
+
+[plugins]
+ask_permission_confirmation = false
+
+[commands]
+use_tty = false
+
+[networking.lan_broadcast]
+enabled = false
+
+[networking.bedrock]
+enabled = false
+
+[networking.java]
+enabled = true
+address = "127.0.0.1:@PORT@"
+online_mode = false
+encryption = false
+view_distance = 8
+simulation_distance = 6
