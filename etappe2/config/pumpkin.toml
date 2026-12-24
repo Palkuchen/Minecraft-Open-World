@@ -1,0 +1,66 @@
+# Test environment only: identities come from the proxy, so the port must stay on loopback.
+default_gamemode = "Survival"
+default_difficulty = "Normal"
+allow_nether = false
+allow_end = false
+spawn_protection = 0
+initial_enabled_packs = ["file/flat"]
+
+[telemetry]
+enabled = false
+
+[update_checker]
+enabled = false
+
+[networking.java]
+enabled = true
+address = "127.0.0.1:@PORT@"
+online_mode = false
+encryption = false
+view_distance = 8
+simulation_distance = 6
+
+[networking.bedrock]
+enabled = false
+
+[networking.proxy]
+enabled = true
+
+[networking.proxy.velocity]
+enabled = true
+secret = "@SECRET@"
+
+# The keeper stores the figures. A second copy per level would only go stale.
+[player_data]
+save_player_data = false
+
+# The world never changes while players are on it, and the keeper stores what lies on the ground.
+[world]
+autosave_ticks = 0
+
+[pvp]
+enabled = false
+
+[logging]
+color = false
+
+[commands]
+use_tty = false
+
+[plugins]
+ask_permission_confirmation = false
+
+[plugins.overrides.level-plugin]
+allowed_permissions = ["network.tcp.connect", "server.shutdown"]
+loopback_only = true
+
+[plugins.overrides.level-plugin.environment]
+LEVEL_NAME = "@NAME@"
+LEVEL_TARGET = "@TARGET@"
+KEEPER_ADDRESS = "127.0.0.1:@KEEPER_PORT@"
+GATE_Z = "@GATE_Z@"
+ARRIVAL_Z = "@ARRIVAL_Z@"
+# Provisional rule of the spec: nobody builds or breaks anything.
+WORLD_LOCKED = "@WORLD_LOCKED@"
+# Unique items for the tests that look for lost or doubled ones. Normal play uses 0.
+TOKENS_IN_KIT = "@TOKENS_IN_KIT@"

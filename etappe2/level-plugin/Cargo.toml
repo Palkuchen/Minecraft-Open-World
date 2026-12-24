@@ -1,0 +1,21 @@
+[package]
+name = "level-plugin"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+async-lock = "3"
+figures = { path = "../figures" }
+pumpkin-plugin-api = { git = "https://github.com/Pumpkin-MC/Pumpkin", tag = "0.3.0+26.4-26.70" }
+serde_json = { version = "1.0", features = ["float_roundtrip"] }
+tracing = "0.1"
+
+[profile.release]
+opt-level = "s"
+strip = true
+
+[workspace]
