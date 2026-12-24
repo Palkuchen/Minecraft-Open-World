@@ -11,8 +11,8 @@ use tokio::task::LocalSet;
 
 use crate::{report::Report, scenario::ScenarioOptions};
 
-const USAGE: &str = "usage: etappe1-bots <combat|portal|load|place> [--pumpkin PATH] [--run-dir PATH] \
-[--address HOST:PORT] [--name NAME] [--bots N] [--mobs N] [--seconds N] [--rounds N]";
+const USAGE: &str = "usage: etappe1-bots <combat|portal|load|raid|place> [--pumpkin PATH] [--run-dir PATH] \
+[--address HOST:PORT] [--name NAME] [--bots N] [--mobs N] [--seconds N] [--rounds N] [--swap-seconds N]";
 
 #[tokio::main]
 async fn main() -> ExitCode {
@@ -54,6 +54,7 @@ fn parse_options(mut args: impl Iterator<Item = String>) -> Result<ScenarioOptio
             "--bots" => options.bots = value.parse()?,
             "--mobs" => options.mobs = value.parse()?,
             "--seconds" => options.seconds = value.parse()?,
+            "--swap-seconds" => options.swap_seconds = value.parse()?,
             "--rounds" => options.rounds = value.parse()?,
             _ => bail!("unknown option {flag}\n{USAGE}"),
         }

@@ -12,6 +12,15 @@ enabled = false
 [update_checker]
 enabled = false
 
+[logging]
+color = false
+
+[commands]
+use_tty = false
+
+[networking.lan_broadcast]
+enabled = false
+
 [networking.java]
 enabled = true
 address = "127.0.0.1:@PORT@"
