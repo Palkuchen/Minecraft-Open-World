@@ -10,6 +10,8 @@ const PIER_EVERY = 10;
 const PIER_WIDTH = 2;
 const ARCH_HALF = 2.6;
 const PARAPET_GAP = 2;
+/** Wide enough that the rail never breaks where the wall runs diagonally. */
+const RAIL_WIDTH = 1.42;
 const MASONRY = [M.wallDark, M.wall, M.wall, M.wallLight, M.wallMoss];
 const ROCK = [M.rockDark, M.rock, M.cliff, M.wallMoss];
 const IVY = [M.leafGreen, M.hedge, M.leafDark];
@@ -67,7 +69,7 @@ function buildFace(grid, { x, z, upper, depth, angle }) {
         }
     }
     const landmark = AREAS.some((area) => area.id === "bugspriet" && Math.hypot(x - area.x, z - area.z) < area.radius);
-    if (upper > 0 && depth < 1 && !nearStair(x, z, upper, 0) && !landmark) {
+    if (upper > 0 && depth < RAIL_WIDTH && !nearStair(x, z, upper, 0) && !landmark) {
         buildParapet(grid, { x, z, upper, ground, rocky, angle });
     }
 }
