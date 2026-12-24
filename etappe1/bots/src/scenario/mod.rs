@@ -1,0 +1,47 @@
+mod arena;
+mod combat;
+mod load;
+mod place;
+mod portal;
+
+use std::path::PathBuf;
+
+use eyre::{Result, bail};
+
+use crate::report::Report;
+
+pub struct ScenarioOptions {
+    pub pumpkin: PathBuf,
+    pub run_dir: PathBuf,
+    pub address: String,
+    pub name: String,
+    pub bots: usize,
+    pub mobs: usize,
+    pub seconds: u64,
+    pub rounds: usize,
+}
+
+impl Default for ScenarioOptions {
+    fn default() -> Self {
+        Self {
+            pumpkin: PathBuf::from("pumpkin"),
+            run_dir: PathBuf::from("run"),
+            address: "127.0.0.1:25565".to_owned(),
+            name: "Camera".to_owned(),
+            bots: 20,
+            mobs: 100,
+            seconds: 120,
+            rounds: 10,
+        }
+    }
+}
+
+pub async fn run(name: &str, options: &ScenarioOptions) -> Result<Report> {
+    match name {
+        "combat" => combat::run(options).await,
+        "portal" => portal::run(options).await,
+        "place" => place::run(options).await,
+        "load" => load::run(options).await,
+        _ => bail!("unknown scenario {name}"),
+    }
+}
