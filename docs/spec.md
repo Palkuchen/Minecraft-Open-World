@@ -292,9 +292,9 @@ Stirbt eine Figur, kehren ihre seltenen Materialien und Einzelstücke nach und n
 
 ### 4.8 Leben in den Städten
 
-**Wunsch [P]:** Städte sollen lebendig wirken, mit NPCs, die sich wie Bewohner verhalten, sofern das sparsam geht. **Ergebnis:** Es geht. Der Rest dieses Abschnitts ist ein Vorschlag [V].
+**Wunsch [P]:** Städte sollen lebendig wirken, mit NPCs, die sich wie Bewohner verhalten, sofern das sparsam geht. **Ergebnis:** Es geht. Weg, erste Fassung und Zeitpunkt sind bestätigt (24.12.2026: „NPCs passen so“) [P], Einzelheiten der Umsetzung bleiben Vorschläge [V].
 
-**Empfohlener Weg:** Bewohner sind „Mannequins“, die Spielerfiguren ohne Spieler aus Minecraft. Ein Plugin führt sie auf vorberechneten Wegen durch einen festen Tagesablauf. Ihr Ort ergibt sich nur aus der Uhrzeit. Deshalb brauchen sie keine Wegsuche, und bewegt werden nur Bewohner, in deren Nähe jemand ist.
+**Gewählter Weg [P]:** Bewohner sind „Mannequins“, die Spielerfiguren ohne Spieler aus Minecraft. Ein Plugin führt sie auf vorberechneten Wegen durch einen festen Tagesablauf. Ihr Ort ergibt sich nur aus der Uhrzeit. Deshalb brauchen sie keine Wegsuche, und bewegt werden nur Bewohner, in deren Nähe jemand ist.
 
 **Gemessen am 24.12.2026** in der Cloud mit 20 stehenden Bots, alle NPCs auf einer flachen Fläche von 90 × 90 Blöcken, je 30 Sekunden:
 
@@ -303,14 +303,14 @@ Stirbt eine Figur, kehren ihre seltenen Materialien und Einzelstücke nach und n
 | Zum Vergleich: keine NPCs | 2,1 ms | | |
 | Normale Dorfbewohner mit eigener KI | 16,3 ms | 43,4 ms | Zu teuer, und ihr Verhalten lässt sich kaum lenken |
 | Mobs, die das Plugin mit Wegsuche schickt | 4,1 ms | 8,2 ms | Möglich, aber nur mit Mob-Aussehen |
-| **Mannequins auf festen Wegen** | **2,7 ms** | **3,9 ms** | **Empfehlung** |
+| **Mannequins auf festen Wegen** | **2,7 ms** | **3,9 ms** | **Gewählt** |
 | Nur Pakete an nahe Spieler | 2,0 ms | 2,1 ms | Am sparsamsten, aber Aussehen und Ausrüstung müsste man selbst als Rohdaten bauen. Reserve, falls es eng wird. |
 
 Mannequins kosteten mit 100 NPCs etwa 0,2 Prozessorkerne zusätzlich, der RAM änderte sich kaum. Diese Zahlen vergleichen nur die Bauarten miteinander. Auf dem vServer ist noch nichts gemessen, auch nicht zusammen mit Kämpfen und echter Stadt.
 
 **Gezeigt mit dem echten Client:** Mannequins laufen mit Gehbewegung durch die Stadtskizze, bleiben stehen und tragen Namen. Neun verschiedene Figuren bringt Minecraft mit, eigene Kleidung geht über das Resource Pack. Ein Rechtsklick kommt beim Plugin an.
 
-**Erste Fassung,** sobald Fährlicht steht:
+**Erste Fassung [P],** am Ende von Etappe 4:
 
 - 20 bis 40 Bewohner mit Namen und einem Beruf, der zu ihrem Ort passt
 - Tagesablauf aus Arbeitsplatz, Weg, Treffpunkt und Zuhause. Weil die Sonne stillsteht, geben die Glocken des Leuchtturms den Takt vor.
@@ -318,7 +318,7 @@ Mannequins kosteten mit 100 NPCs etwa 0,2 Prozessorkerne zusätzlich, der RAM ä
 - Auf Rechtsklick antworten sie mit ein bis drei Sätzen, passend zu Ort und Neuigkeiten von der Front.
 - Sie sind unverwundbar und versperren niemandem den Weg.
 
-**Später:** Aufträge, längere Gespräche und Bewohner, die sich an einzelne Spieler erinnern.
+**Später [V]:** Aufträge, längere Gespräche und Bewohner, die sich an einzelne Spieler erinnern.
 
 ## 5. Technischer Entwurf
 
@@ -408,7 +408,7 @@ Das ist eine Vorgabe und keine Messung. In einem fremden Test brauchte Pumpkin m
 | E14 | **Kein Verkauf von Spielvorteilen.** | [V] | Mojangs [Nutzungsrichtlinien](https://www.minecraft.net/en-us/usage-guidelines) erlauben unter anderem gleichen Eintritt für alle, Spenden und Kosmetik außer Umhängen. „Minecraft“ darf nicht der prägende Teil des Namens sein, und ein Hinweis auf den inoffiziellen Status ist Pflicht. |
 | E15 | **Automatisch testen, Palkuchen prüft nur Etappenziele.** Spielregeln liegen getrennt vom Server. | [P] für das Ziel, [V] für den Aufbau | Spart ständiges Testen im Spiel. Die getrennten Regeln bleiben außerdem in Rust nutzbar, falls sich Pumpkin ändert. Bei einem Wechsel zu Minestom müsste man sie anbinden oder übertragen. |
 | E16 | **Parallel arbeiten, wo Aufgaben wirklich getrennt sind.** Höchstens drei Arbeitsstränge gleichzeitig, einer führt zusammen. | [P] für das Interesse, [V] für den Aufbau | Siehe Abschnitt 9. |
-| E17 | **Stadtbewohner als Mannequins auf festen Wegen, ohne eigene KI.** | [P] für den Wunsch, [V] für den Weg | In der Messung rund ein Zwanzigstel der Zusatzlast normaler Dorfbewohner (siehe 4.8). |
+| E17 | **Stadtbewohner als Mannequins auf festen Wegen, ohne eigene KI.** | [P] | In der Messung rund ein Zwanzigstel der Zusatzlast normaler Dorfbewohner (siehe 4.8). |
 
 ## 7. Offene Fragen
 
@@ -514,7 +514,7 @@ Diese Etappe braucht am meisten eigenes Spielen, weil Kampfgefühl nicht automat
 
 ### Etappe 4: Eine Ebene, in die man sich verlieben kann
 
-**Gebaut wird:** Ebene 1, das Schleusenland, mit Landschaft, Fährlicht, Dungeon, Grundel als Boss, Fortschritt, Ressourcen und eigenem Klang. Zum Schluss kommt die erste Fassung der Stadtbewohner (siehe 4.8) [V]. Wird es zu viel, rückt sie hinter Etappe 5.
+**Gebaut wird:** Ebene 1, das Schleusenland, mit Landschaft, Fährlicht, Dungeon, Grundel als Boss, Fortschritt, Ressourcen und eigenem Klang. Zum Schluss kommt die erste Fassung der Stadtbewohner (siehe 4.8) [P]. Wird es zu viel, rückt sie hinter Etappe 5.
 
 **Automatisch:**
 
