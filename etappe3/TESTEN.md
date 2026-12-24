@@ -1,0 +1,60 @@
+# Kampfgefühl ausprobieren
+
+Dauert etwa 10 Minuten, allein, mit normalem Minecraft 26.4. Getestet wird nur das **Gefühl** von einer Waffe, einem Ausweichen und einem Gegner. Zahlen, Namen und Aussehen sind Startwerte. Sterben kostet hier nichts.
+
+## Vorher, einmalig
+
+    etappe3/scripts/setup.sh
+
+Baut den Server und das Plugin. Das erste Mal dauert je nach Rechner etwa eine halbe Stunde, also am besten nebenher laufen lassen. Nötig sind Linux, Git und ein aktuelles Rust (`rustup update stable`).
+
+Wer fertige Dateien hat (Linux, glibc ab 2.38), spart sich das Bauen und startet so:
+
+    PUMPKIN=ORDNER/pumpkin PLUGIN=ORDNER/combat_plugin.wasm etappe3/scripts/probe.sh DEIN_MINECRAFT_NAME
+
+## Starten
+
+    etappe3/scripts/probe.sh DEIN_MINECRAFT_NAME
+
+Danach in Minecraft auf `127.0.0.1` beitreten. Der Server ist nur vom eigenen Rechner aus erreichbar. Er prüft keine Anmeldung, also nicht ins Netz stellen. Strg+C beendet ihn, `--fresh` hinter dem Namen beginnt mit einer neuen Welt.
+
+## Steuerung
+
+| Eingabe | Wirkung |
+|---|---|
+| Linksklick | Schlag. Drei im Takt ergeben eine Kombo, der dritte ist der stärkste. Der Takt ist die normale Schwertanzeige am Fadenkreuz. |
+| F (Nebenhand-Taste) | **Abstoß**: kurzer Satz in Laufrichtung, ohne Laufen nach hinten. Kostet Ausdauer. Währenddessen trifft dich kurz nichts. |
+| F genau im Moment eines Treffers | **Konter**: Der nächste Schlag macht 50 % mehr Schaden, und ein Teil der Ausdauer kommt zurück. |
+
+Über der Schnellleiste stehen Ausdauer und Kombo. Sie wird goldfarben, solange ein Konter offen ist.
+
+Nach einem Tod auf „Wiederbeleben“ klicken. Die Waffe bleibt.
+
+## Ablauf
+
+| Minuten | Tun | Darauf achten |
+|---|---|---|
+| 1 | `/probe waffe`, dann in der Luft herumspringen, F in alle Richtungen drücken | Ist der Abstoß zu kurz, zu lang oder genau richtig? |
+| 3 | `/probe gegner`, nur weglaufen und Angriffe ansehen | Sieht man rechtzeitig, wo es gefährlich wird und wann der Schlag kommt? |
+| 3 | Gegner besiegen, gern mehrmals | Fühlt sich der Dreiertakt gut an? Passt die Dauer des Kampfs? |
+| 2 | Absichtlich im letzten Moment F drücken und kontern | Merkt man, dass es geklappt hat? Will man es noch einmal versuchen? |
+| 1 | `/probe gegner` zweimal, gegen beide kämpfen | Noch übersichtlich oder schon Chaos? |
+
+## Bitte kurz beantworten
+
+1. Macht der Kampf schon jetzt etwas Spaß, von 1 bis 10?
+2. Was hat am meisten gestört?
+3. Abstoß: zu kurz, zu lang oder passt? Taste F in Ordnung?
+4. Kombo: zu schnell, zu langsam oder passt?
+5. Gab es einen Treffer, der sich unfair angefühlt hat? Welcher?
+
+Weitere Waffen, Fähigkeiten und Gegner kommen erst nach diesen Antworten.
+
+`/probe boss` stellt den Testboss auf. Er ist ein technischer Platzhalter und gehört nicht zu diesem Test.
+
+## Werte ändern
+
+- Waffe, Abstoß, Ausdauer, Konter: `rules/src/fighter/catalog.rs`
+- Gegner: `enemies/schlicklaeufer.toml`
+
+Danach `setup.sh` erneut ausführen, das dauert dann nur kurz.

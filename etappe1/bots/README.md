@@ -16,6 +16,8 @@ Vorher einmal `../portal/scripts/setup.sh` ausführen. Jeder Lauf schreibt `run/
 | `etappe1-bots portal --rounds 100` | Hin und her durch das Portal. Vergleicht Leben, jeden Slot mit allen Eigenschaften und den Ankunftsort. Misst die Zeit vom Beginn des Wechsels bis zu Position und Chunk der neuen Ebene. Braucht die Umgebung aus `../portal`. |
 | `etappe1-bots load --bots 20 --mobs 100 --seconds 300` | Dauerkampf auf einer Ebene. Misst Tickzeit, CPU und RAM des Servers. Getötete Monster werden jede Sekunde ersetzt. |
 | `etappe1-bots enemy --plugin DATEI --rounds 40` | Ein Bot weicht dem [Testgegner](../enemy/README.md) aus, einer bleibt stehen. Nur der stehende darf getroffen werden. Braucht das gebaute Plugin aus `../enemy/plugin`. |
+| `etappe1-bots duel --rounds 5` | Waffe, Ausweichschritt und Gegner aus [Etappe 3](../../etappe3/README.md), mit und ohne 100 ms Ping. Ein Bot weicht aus, einer steht nur. Braucht das gebaute Plugin aus `../../etappe3/plugin`. |
+| `etappe1-bots boss` | Testboss gegen 2, 4 und 8 Bots, von denen einer mitten im Kampf geht. `--group 4` prüft nur eine Gruppe. |
 | `etappe1-bots enemy-stage --name NAME` | Stellt den Testgegner vor den echten Client, für Aufnahmen. |
 | `etappe1-bots raid --bots 20 --seconds 7200 --name NAME` | Lasttest auf zwei Rechnern: Bots kämpfen auf beiden Ebenen und tauschen alle 5 Minuten durch das Portal. Braucht `host/measure.py`, siehe unten. |
 | `etappe1-bots place --name NAME` | Stellt eine neue Figur vor das Portal, damit der echte Client dort weitermacht. |
@@ -57,6 +59,7 @@ Die Server laufen auf dem Zielrechner, die Bots auf einem anderen. Die Ports ble
     python3 client/fetch_client.py 26.4 CLIENT_ORDNER     # einmalig, lädt von Mojang
     client/film_portal.sh CLIENT_ORDNER AUSGABE           # Bilder und Video vom Portalwechsel
     client/film_enemy.sh CLIENT_ORDNER AUSGABE            # Video vom Testgegner
+    client/film_combat.sh CLIENT_ORDNER AUSGABE           # Video vom Kampfsystem
     client/run_client.sh CLIENT_ORDNER HOST:PORT AUSGABE  # nur beitreten
 
 Braucht Java 25, Xvfb, xdotool, ffmpeg, ImageMagick und Mesa. Eine Grafikkarte ist nicht nötig. Fabric wird nicht gebraucht.

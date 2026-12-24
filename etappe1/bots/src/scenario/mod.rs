@@ -1,5 +1,7 @@
 mod arena;
+mod boss;
 mod combat;
+mod duel;
 mod enemy;
 mod enemy_stage;
 mod load;
@@ -17,10 +19,13 @@ use crate::report::Report;
 pub struct ScenarioOptions {
     pub pumpkin: PathBuf,
     pub plugin: PathBuf,
+    pub combat_plugin: PathBuf,
     pub run_dir: PathBuf,
     pub address: String,
     pub name: String,
     pub bots: usize,
+    /** Only this group size in the boss scenario, all of them if it is missing. */
+    pub group: Option<usize>,
     pub mobs: usize,
     pub seconds: u64,
     pub rounds: usize,
@@ -32,10 +37,14 @@ impl Default for ScenarioOptions {
         Self {
             pumpkin: PathBuf::from("pumpkin"),
             plugin: PathBuf::from("../enemy/plugin/target/wasm32-wasip3/release/enemy_plugin.wasm"),
+            combat_plugin: PathBuf::from(
+                "../../etappe3/plugin/target/wasm32-wasip3/release/combat_plugin.wasm",
+            ),
             run_dir: PathBuf::from("run"),
             address: "127.0.0.1:25565".to_owned(),
             name: "Camera".to_owned(),
             bots: 20,
+            group: None,
             mobs: 100,
             seconds: 120,
             rounds: 10,
@@ -47,6 +56,8 @@ impl Default for ScenarioOptions {
 pub async fn run(name: &str, options: &ScenarioOptions) -> Result<Report> {
     match name {
         "combat" => combat::run(options).await,
+        "boss" => boss::run(options).await,
+        "duel" => duel::run(options).await,
         "enemy" => enemy::run(options).await,
         "enemy-stage" => enemy_stage::run(options).await,
         "portal" => portal::run(options).await,

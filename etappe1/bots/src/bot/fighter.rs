@@ -3,7 +3,10 @@ use std::time::Duration;
 use azalea::{
     EntityRef, Vec3,
     ecs::prelude::{With, Without},
-    entity::{Dead, LocalEntity, Position, metadata::AbstractMonster},
+    entity::{
+        Dead, LocalEntity, Position,
+        metadata::{AbstractCreature, AbstractMonster},
+    },
     pathfinder::{PathfinderClientExt, PathfinderOpts, goals::RadiusGoal},
 };
 use eyre::Result;
@@ -46,6 +49,14 @@ impl<'a> Fighter<'a> {
     pub fn nearest_monster(bot: &TestBot) -> Result<Option<EntityRef>> {
         Ok(bot.client.nearest_entity_by::<&Position, (
             With<AbstractMonster>,
+            Without<LocalEntity>,
+            Without<Dead>,
+        )>(|_: &Position| true)?)
+    }
+
+    pub fn nearest_creature(bot: &TestBot) -> Result<Option<EntityRef>> {
+        Ok(bot.client.nearest_entity_by::<&Position, (
+            With<AbstractCreature>,
             Without<LocalEntity>,
             Without<Dead>,
         )>(|_: &Position| true)?)

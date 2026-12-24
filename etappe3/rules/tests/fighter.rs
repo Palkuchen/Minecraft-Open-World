@@ -1,0 +1,200 @@
+use combat_rules::{
+    Tick,
+    fighter::{Defence, Dodge, FIRST_FIGHTER, Fighter, KEEL_BLADE, MoveKeys, Strike},
+};
+
+const START: Tick = 1000;
+const RHYTHM: Tick = KEEL_BLADE.recovery;
+const TOLERANCE: Tick = FIRST_FIGHTER.early_tolerance;
+const DASHES: Dodge = Dodge::Dashes(FIRST_FIGHTER.dash);
+
+fn fighter() -> Fighter {
+    Fighter::new(FIRST_FIGHTER)
+}
+
+fn landed(strike: Strike) -> (usize, f32) {
+    match strike {
+        Strike::Lands { step, damage, .. } => (step, damage),
+        Strike::TooEarly => panic!("the strike came too early"),
+    }
+}
+
+#[test]
+fn strikes_in_rhythm_run_through_the_combo_and_start_over() {
+    let mut fighter = fighter();
+    let strikes: Vec<_> = (0..4)
+        .map(|index| landed(fighter.strike(START + index * RHYTHM)))
+        .collect();
+    assert_eq!(strikes, [(0, 5.0), (1, 6.0), (2, 10.0), (0, 5.0)]);
+}
+
+#[test]
+fn only_the_last_step_is_a_finisher() {
+    let mut fighter = fighter();
+    let finishers: Vec<bool> = (0..3)
+        .map(|index| {
+            matches!(
+                fighter.strike(START + index * RHYTHM),
+                Strike::Lands { finisher: true, .. }
+            )
+        })
+        .collect();
+    assert_eq!(finishers, [false, false, true]);
+}
+
+#[test]
+fn a_strike_too_early_does_nothing_and_breaks_the_combo() {
+    let mut fighter = fighter();
+    fighter.strike(START);
+    let early = START + RHYTHM - TOLERANCE - 1;
+    assert_eq!(fighter.strike(early), Strike::TooEarly);
+    assert_eq!(landed(fighter.strike(START + RHYTHM)).0, 0);
+}
+
+#[test]
+fn tolerated_early_strikes_never_speed_the_weapon_up() {
+    let mut fighter = fighter();
+    fighter.strike(START);
+    let second = START + RHYTHM - TOLERANCE;
+    assert_eq!(landed(fighter.strike(second)).0, 1);
+    assert_eq!(
+        fighter.strike(second + RHYTHM - TOLERANCE),
+        Strike::TooEarly
+    );
+}
+
+#[test]
+fn frantic_clicking_is_weaker_than_keeping_the_rhythm() {
+    let duration = 20 * RHYTHM;
+    let damage_with_pause = |pause: Tick| -> f32 {
+        let mut fighter = fighter();
+        (0..duration)
+            .step_by(usize::try_from(pause).unwrap())
+            .map(|tick| match fighter.strike(START + tick) {
+                Strike::Lands { damage, .. } => damage,
+                Strike::TooEarly => 0.0,
+            })
+            .sum()
+    };
+    assert!(damage_with_pause(2) < 0.8 * damage_with_pause(RHYTHM));
+}
+
+#[test]
+fn the_combo_waits_only_for_its_window() {
+    let last_chance = START + RHYTHM + KEEL_BLADE.chain_window;
+    let mut in_time = fighter();
+    in_time.strike(START);
+    assert_eq!(landed(in_time.strike(last_chance)).0, 1);
+    let mut too_late = fighter();
+    too_late.strike(START);
+    assert_eq!(landed(too_late.strike(last_chance + 1)).0, 0);
+}
+
+#[test]
+fn a_miss_costs_time_but_keeps_the_combo() {
+    let mut fighter = fighter();
+    fighter.strike(START);
+    fighter.miss(START + RHYTHM);
+    assert_eq!(fighter.strike(START + RHYTHM + TOLERANCE), Strike::TooEarly);
+    let mut patient = self::fighter();
+    patient.strike(START);
+    patient.miss(START + RHYTHM);
+    assert_eq!(landed(patient.strike(START + 2 * RHYTHM)).0, 1);
+}
+
+#[test]
+fn a_dodge_protects_for_a_short_time_only() {
+    let mut fighter = fighter();
+    assert_eq!(fighter.dodge(START), DASHES);
+    let last = START + FIRST_FIGHTER.evade_time - 1;
+    assert_eq!(fighter.defend(last), Defence::Evaded);
+    assert_eq!(fighter.defend(last + 1), Defence::Hit);
+}
+
+#[test]
+fn an_evaded_hit_strengthens_one_strike() {
+    let mut fighter = fighter();
+    fighter.dodge(START);
+    fighter.defend(START + 1);
+    assert!(fighter.status(START + 2).has_opening);
+    assert_eq!(landed(fighter.strike(START + 2)).1, 7.5);
+    assert_eq!(landed(fighter.strike(START + 2 + RHYTHM)).1, 6.0);
+}
+
+#[test]
+fn the_opening_closes() {
+    let mut fighter = fighter();
+    fighter.dodge(START);
+    fighter.defend(START);
+    let closed = START + FIRST_FIGHTER.opening_time;
+    assert_eq!(landed(fighter.strike(closed)).1, 5.0);
+}
+
+#[test]
+fn one_dodge_pays_off_once_even_against_many_hits() {
+    let mut fighter = fighter();
+    fighter.dodge(START);
+    fighter.defend(START + 1);
+    let after_first = fighter.status(START + 1).stamina;
+    fighter.defend(START + 1);
+    assert_eq!(fighter.status(START + 1).stamina, after_first);
+}
+
+#[test]
+fn stamina_ends_constant_dodging_and_returns_after_a_rest() {
+    let mut fighter = fighter();
+    let mut now = START;
+    let mut dodges = 0;
+    loop {
+        match fighter.dodge(now) {
+            Dodge::Dashes(_) => dodges += 1,
+            Dodge::Exhausted => break,
+            Dodge::OnCooldown => panic!("the cooldown was over"),
+        }
+        now += FIRST_FIGHTER.dodge_cooldown;
+    }
+    assert_eq!(dodges, 2);
+    assert!(!fighter.status(now).can_dodge);
+    assert_eq!(fighter.dodge(now + 100), DASHES);
+}
+
+#[test]
+fn dodges_need_a_moment_in_between() {
+    let mut fighter = fighter();
+    fighter.dodge(START);
+    let ready = START + FIRST_FIGHTER.dodge_cooldown;
+    assert_eq!(fighter.dodge(ready - 1), Dodge::OnCooldown);
+    assert_eq!(fighter.dodge(ready), DASHES);
+}
+
+#[test]
+fn a_second_hit_right_after_the_first_is_spared() {
+    let mut fighter = fighter();
+    assert_eq!(fighter.defend(START), Defence::Hit);
+    let mercy = FIRST_FIGHTER.mercy_time;
+    assert_eq!(fighter.defend(START + mercy - 1), Defence::Spared);
+    assert_eq!(fighter.defend(START + mercy), Defence::Hit);
+}
+
+#[test]
+fn the_dash_follows_the_pressed_keys() {
+    let south = 0.0;
+    let close = |keys: MoveKeys, x: f64, z: f64| {
+        let direction = keys.direction(south);
+        (direction.x - x).abs() < 1e-9 && (direction.z - z).abs() < 1e-9
+    };
+    let none = MoveKeys::default();
+    let left = MoveKeys { left: true, ..none };
+    let forward = MoveKeys {
+        forward: true,
+        ..none
+    };
+    let diagonal = MoveKeys {
+        left: true,
+        ..forward
+    };
+    assert!(close(none, 0.0, -1.0));
+    assert!(close(forward, 0.0, 1.0));
+    assert!(close(left, 1.0, 0.0));
+    assert!(close(diagonal, 0.5_f64.sqrt(), 0.5_f64.sqrt()));
+}

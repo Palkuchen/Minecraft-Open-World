@@ -111,7 +111,7 @@ impl TestServer {
         Ok(())
     }
 
-    fn log(&self) -> Result<String> {
+    pub fn log(&self) -> Result<String> {
         Ok(String::from_utf8_lossy(&fs::read(&self.log_path)?).into_owned())
     }
 
