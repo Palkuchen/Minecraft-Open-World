@@ -6,6 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 START_TIMEOUT_SECONDS=60
 STOP_TIMEOUT_SECONDS=20
 PLUGIN="$STAGE_DIR/level-plugin/target/wasm32-wasip3/release/level_plugin.wasm"
+MONITOR_PLUGIN="$REPO_DIR/monitor/plugin/target/wasm32-wasip3/release/monitor_plugin.wasm"
 
 launch() {
     local name="$1" directory="$2" input="$3"
@@ -41,6 +42,7 @@ start_level() {
     # The keeper knows what lies on the ground. A second copy in the world would double it.
     find "$directory/world" -type d -name entities -prune -exec rm -r {} +
     cp "$PLUGIN" "$directory/plugins/level_plugin.wasm"
+    [[ ! -f "$MONITOR_PLUGIN" ]] || cp "$MONITOR_PLUGIN" "$directory/plugins/monitor_plugin.wasm"
     cp "$PORTAL_DIR/config/pack.mcmeta" "$pack/pack.mcmeta"
     sed "s|@SURFACE@|$surface|" "$PORTAL_DIR/config/overworld.json" \
         > "$pack/data/minecraft/dimension/overworld.json"

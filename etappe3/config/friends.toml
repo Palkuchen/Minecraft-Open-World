@@ -1,0 +1,45 @@
+# For playing with invited friends. Every player needs a real Minecraft account and an invitation.
+# friends.sh fills in the address and refuses anything but this machine unless it is asked to open up.
+default_gamemode = "Survival"
+default_difficulty = "Normal"
+allow_nether = false
+allow_end = false
+spawn_protection = 0
+initial_enabled_packs = ["file/flat"]
+white_list = true
+enforce_whitelist = true
+
+[telemetry]
+enabled = false
+
+[update_checker]
+enabled = false
+
+[logging]
+color = false
+
+[plugins]
+ask_permission_confirmation = false
+
+# Guests may use /probe, and nobody needs to be an operator.
+[plugins.overrides.combat-plugin.environment]
+PROBE_FOR_EVERYONE = "true"
+
+[commands]
+use_tty = false
+
+[networking.lan_broadcast]
+enabled = false
+
+[networking.bedrock]
+enabled = false
+
+[networking.java]
+enabled = true
+address = "@ADDRESS@"
+online_mode = true
+encryption = true
+max_players = 10
+view_distance = 8
+simulation_distance = 6
+motd = "Nur mit Einladung"

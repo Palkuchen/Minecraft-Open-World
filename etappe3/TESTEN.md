@@ -16,7 +16,7 @@ Wer fertige Dateien hat (Linux, glibc ab 2.38), spart sich das Bauen und startet
 
     etappe3/scripts/probe.sh DEIN_MINECRAFT_NAME
 
-Danach in Minecraft auf `127.0.0.1` beitreten. Der Server ist nur vom eigenen Rechner aus erreichbar. Er prüft keine Anmeldung, also nicht ins Netz stellen. Strg+C beendet ihn, `--fresh` hinter dem Namen beginnt mit einer neuen Welt.
+Danach in Minecraft auf `127.0.0.1` beitreten. Der Server ist nur vom eigenen Rechner aus erreichbar. Er prüft keine Anmeldung, also nicht ins Netz stellen (dafür gibt es [ZUGANG.md](ZUGANG.md)). Strg+C beendet ihn, `--fresh` hinter dem Namen beginnt mit einer neuen Welt.
 
 ## Steuerung
 
@@ -74,7 +74,7 @@ Zwei Gegner aufstellen und beide mit einer Welle erwischen.
 
 ## Testboss, zu zweit oder mit mehr
 
-Alle bekommen mit `/probe waffen` ihre Waffen und stellen sich nah zusammen. Einer gibt `/probe boss` ein. Der Boss ist ein Platzhalter ohne eigenes Aussehen, es geht nur um den Kampf. Allein kann man ihn sich auch ansehen, er ist aber für mindestens zwei gedacht. Der Testserver ist bisher nur vom eigenen Rechner aus erreichbar, für Freunde fehlt noch ein sicherer Weg dorthin. Den Befehl darf nur, wer Operator ist. Freunde brauchen dafür `/op NAME`.
+Alle bekommen mit `/probe waffen` ihre Waffen und stellen sich nah zusammen. Einer gibt `/probe boss` ein. Der Boss ist ein Platzhalter ohne eigenes Aussehen, es geht nur um den Kampf. Allein kann man ihn sich auch ansehen, er ist aber für mindestens zwei gedacht. Für Freunde gibt es einen eigenen Server mit Einladungen, siehe [ZUGANG.md](ZUGANG.md). Dort dürfen alle Gäste `/probe` benutzen.
 
 1. Ist er zu mehreren schaffbar, und fühlt er sich fair an?
 2. Merkt man, wann eine neue Phase beginnt?

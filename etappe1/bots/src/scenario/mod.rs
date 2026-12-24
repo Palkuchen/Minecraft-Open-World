@@ -1,4 +1,6 @@
+mod access;
 mod arena;
+mod battlefield;
 mod boss;
 mod combat;
 mod duel;
@@ -8,6 +10,7 @@ mod load;
 mod place;
 mod portal;
 mod raid;
+mod remains;
 mod room;
 mod shift_plan;
 
@@ -31,6 +34,7 @@ pub struct ScenarioOptions {
     pub seconds: u64,
     pub rounds: usize,
     pub swap_seconds: u64,
+    pub arena: Option<PathBuf>,
 }
 
 impl Default for ScenarioOptions {
@@ -50,12 +54,14 @@ impl Default for ScenarioOptions {
             seconds: 120,
             rounds: 10,
             swap_seconds: 300,
+            arena: None,
         }
     }
 }
 
 pub async fn run(name: &str, options: &ScenarioOptions) -> Result<Report> {
     match name {
+        "access" => access::run(options).await,
         "combat" => combat::run(options).await,
         "boss" => boss::run(options).await,
         "duel" => duel::run(options).await,
@@ -63,6 +69,7 @@ pub async fn run(name: &str, options: &ScenarioOptions) -> Result<Report> {
         "foes" => duel::foes::run(options).await,
         "enemy" => enemy::run(options).await,
         "enemy-stage" => enemy_stage::run(options).await,
+        "remains" => remains::run(options).await,
         "room" => room::run(options).await,
         "portal" => portal::run(options).await,
         "place" => place::run(options).await,

@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dämmerweit: Überwachung</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f5f5f4; --surface: #ffffff; --line: #e4e4e2;
+  --text: #191919; --muted: #666666;
+  --good: #0aac23; --bad: #dc3c3d;
+  --series-0: #257de0; --series-1: #f47230; --series-2: #00b894; --series-3: #f2a600;
+  --series-4: #ee7fac; --series-5: #008a17; --series-6: #6a4ce2; --series-7: #ec4647;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #111111; --surface: #191919; --line: #303030;
+    --text: #efefef; --muted: #9c9c9c;
+    --series-0: #338ced; --series-1: #e76624; --series-2: #00a888; --series-3: #d28e05;
+    --series-4: #e24d8b; --series-5: #0aac23; --series-6: #9887ef; --series-7: #eb6263;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.45 system-ui, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; display: grid; gap: 20px; }
+main > * { min-width: 0; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0; }
+h2 { font-size: 15px; margin: 0 0 12px; }
+p { margin: 0; }
+#own-cost { margin-top: 12px; }
+#deaths-table { margin-top: 8px; }
+ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.muted { color: var(--muted); }
+header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: end; justify-content: space-between; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; }
+.facts strong { display: block; font-size: 22px; font-weight: 600; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; color: var(--muted); }
+th, td { padding: 8px 20px 8px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+th:last-child, td:last-child { padding-right: 0; }
+.number { text-align: right; font-variant-numeric: tabular-nums; }
+.names { white-space: normal; min-width: 260px; }
+.swatch { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 8px; vertical-align: middle; }
+.mark { display: inline-block; width: 1.3em; font-weight: 700; }
+.mark.good { color: var(--good); }
+.mark.bad { color: var(--bad); }
+.charts-head { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.range button { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); padding: 6px 14px; cursor: pointer; }
+.range button:first-child { border-radius: 6px 0 0 6px; }
+.range button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+.range button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
+.range button:focus-visible { outline: 2px solid var(--series-0); outline-offset: 2px; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 20px; }
+.plot { position: relative; }
+.plot svg { display: block; width: 100%; height: 190px; }
+.plot text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.grid { stroke: var(--line); }
+.cross { stroke: var(--muted); }
+.series { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.tip { position: absolute; top: 4px; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font-size: 13px; white-space: nowrap; }
+.tip div { display: flex; justify-content: space-between; gap: 16px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div role="status">
+      <h1><span id="health-mark" class="mark"></span><span id="health">Lade …</span></h1>
+      <ul id="problems"></ul>
+    </div>
+    <p id="updated" class="muted"></p>
+  </header>
+
+  <section class="card facts" id="facts"></section>
+
+  <section class="card">
+    <h2>Server und Dienste</h2>
+    <div class="scroll"><table>
+      <thead><tr>
+        <th>Name</th><th>Zustand</th><th>Läuft seit</th>
+        <th class="number">CPU</th><th class="number">RAM</th>
+        <th class="number">Tick im Mittel</th><th class="number">95 % unter</th><th class="number">Längster</th>
+        <th>Spieler</th>
+      </tr></thead>
+      <tbody id="services"></tbody>
+    </table></div>
+    <p class="muted" id="own-cost"></p>
+  </section>
+
+  <div class="charts-head">
+    <div class="legend" id="legend"></div>
+    <div class="range" role="group" aria-label="Zeitraum">
+      <button type="button" data-range="hour" aria-pressed="true">Letzte Stunde</button><button type="button" data-range="day" aria-pressed="false">Letzter Tag</button>
+    </div>
+  </div>
+  <section class="charts" id="charts"></section>
+
+  <section class="card" id="figures">
+    <h2>Letzte Tode</h2>
+    <p class="muted" id="living"></p>
+    <div class="scroll" id="deaths-table"><table>
+      <thead><tr>
+        <th>Zeit</th><th>Figur</th><th>Ebene</th><th>Ursache</th><th>Zählt</th>
+        <th class="number">Tickabstand</th><th class="number">Ping</th>
+      </tr></thead>
+      <tbody id="deaths"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+const RANGES = { hour: 3600, day: 86400 };
+const SERIES_COLORS = 8;
+const RETRY_SECONDS = 5;
+const MISSED_SAMPLES = 3;
+const MINUTE = 60;
+const MIB_PER_GIB = 1024;
+const SHORTEST_SPAN = 5 * MINUTE;
+const PLAYERS_COLOR = "var(--text)";
+const PLOT = { width: 520, height: 190, left: 46, right: 8, top: 10, bottom: 24 };
+const SVG = "http://www.w3.org/2000/svg";
+
+const CHARTS = [
+  { title: "Zeit pro Tick", key: "tick", unit: "ms", digits: 1, floor: 10, levelsOnly: true },
+  { title: "Spieler", key: "players", unit: "", digits: 0, floor: 4 },
+  { title: "Arbeitsspeicher", key: "memory", unit: "MB", digits: 0, floor: 100 },
+  { title: "CPU", key: "cpu", unit: "% eines Kerns", digits: 1, floor: 20, factor: 100 },
+];
+
+let range = "hour";
+let points = [];
+let now = null;
+let timer = 0;
+let turn = 0;
+
+const byId = (id) => document.getElementById(id);
+const color = (index) => index < SERIES_COLORS ? `var(--series-${index})` : "var(--muted)";
+const number = (value, digits = 0) => value.toLocaleString("de-DE", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const optional = (value, digits, unit) => value == null ? "–" : `${number(value, digits)}${unit ? " " + unit : ""}`;
+const clock = (at) => new Date(at * 1000).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+const moment = (at) => new Date(at * 1000).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function shape(tag, attributes, text) {
+  const node = document.createElementNS(SVG, tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function swatch(paint) {
+  const node = element("span", null, "swatch");
+  node.style.background = paint;
+  return node;
+}
+
+function mark(node, isGood) {
+  node.textContent = isGood ? "✓" : "✕";
+  node.className = `mark ${isGood ? "good" : "bad"}`;
+  return node;
+}
+
+function showHealth(isGood, title, problems) {
+  mark(byId("health-mark"), isGood);
+  byId("health").textContent = title;
+  byId("problems").replaceChildren(...problems.map((problem) => element("li", problem)));
+}
+
+function showFacts() {
+  const machine = now.machine;
+  const used = machine.memory_total_mib - machine.memory_available_mib;
+  const facts = [
+    ["Spieler online", optional(now.players, 0)],
+    [`Prozessor, ${machine.cores} Kerne`, `${number(machine.cpu_share * 100)} %`],
+    ["Arbeitsspeicher belegt", `${number(used / MIB_PER_GIB, 1)} von ${number(machine.memory_total_mib / MIB_PER_GIB, 1)} GB`],
+    ["Speicherplatz frei", `${number(machine.disk_free_gib)} GB`],
+  ];
+  byId("facts").replaceChildren(...facts.map(([label, value]) => {
+    const fact = element("p", label, "muted");
+    const strong = element("strong", value);
+    strong.style.color = "var(--text)";
+    fact.append(strong);
+    return fact;
+  }));
+}
+
+function stateOf(service) {
+  if (!service.is_running) return [false, "aus"];
+  if (service.answers === false) return [false, "antwortet nicht"];
+  if (service.is_level && service.answers == null) {
+    return service.is_starting ? [true, "startet"] : [false, "ohne Meldung"];
+  }
+  return [true, "läuft"];
+}
+
+function playersOf(service) {
+  if (!service.is_level) return "";
+  if (!service.answers) return "–";
+  return service.players.join(", ") || "niemand";
+}
+
+function serviceRow(service, index) {
+  const name = element("td");
+  name.append(swatch(color(index)), service.label);
+  const [isGood, text] = stateOf(service);
+  const state = element("td");
+  state.append(mark(element("span"), isGood), text);
+  const ticks = service.ticks;
+  const row = element("tr");
+  row.append(
+    name,
+    state,
+    element("td", service.started_at ? moment(service.started_at) : "–"),
+    element("td", optional(scaled(service.cpu_cores, 100), 1, "%"), "number"),
+    element("td", optional(service.memory_mib, 0, "MB"), "number"),
+    element("td", optional(ticks?.mean_ms, 1, "ms"), "number"),
+    element("td", optional(ticks?.p95_ms, 1, "ms"), "number"),
+    element("td", optional(ticks?.longest_ms, 1, "ms"), "number"),
+    element("td", playersOf(service), "names"),
+  );
+  return row;
+}
+
+function deathRow(death) {
+  const level = now.services.find((service) => service.name === death.level);
+  const row = element("tr");
+  row.append(
+    element("td", moment(death.at)),
+    element("td", death.name),
+    element("td", level?.label ?? death.level),
+    element("td", death.cause, "names"),
+    element("td", death.counted ? "ja" : "nein, zurückgesetzt"),
+    element("td", optional(death.mean_tick_ms, 0, "ms"), "number"),
+    element("td", optional(death.ping_ms, 0, "ms"), "number"),
+  );
+  return row;
+}
+
+function showFigures() {
+  const book = now.figures;
+  byId("figures").hidden = !book;
+  if (!book) return;
+  const deaths = book.deaths.length ? "" : " Bisher ist niemand gestorben.";
+  byId("living").textContent = `${number(book.living)} lebende Figuren.${deaths}`;
+  byId("deaths-table").hidden = book.deaths.length === 0;
+  byId("deaths").replaceChildren(...book.deaths.map(deathRow));
+}
+
+function showLegend() {
+  byId("legend").replaceChildren(...now.services.map((service, index) => {
+    const entry = element("span");
+    entry.append(swatch(color(index)), service.label);
+    return entry;
+  }));
+}
+
+const scaled = (value, factor = 1) => value == null ? null : value * factor;
+
+function seriesOf(chart) {
+  if (chart.key === "players") {
+    return [{ label: "Spieler", paint: PLAYERS_COLOR, value: (point) => point.players }];
+  }
+  return now.services
+    .map((service, index) => ({
+      label: service.label,
+      paint: color(index),
+      isLevel: service.is_level,
+      value: (point) => scaled(point[chart.key][index], chart.factor),
+    }))
+    .filter((series) => series.isLevel || !chart.levelsOnly);
+}
+
+function niceStep(top) {
+  const rough = top / 4;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  return [1, 2, 5, 10].map((factor) => factor * power).find((step) => step >= rough);
+}
+
+function linePath(series, x, y) {
+  const gap = MISSED_SAMPLES * (range === "day" ? MINUTE : now.sample_seconds);
+  let path = "";
+  let last = null;
+  for (const point of points) {
+    const value = series.value(point);
+    if (value == null) { last = null; continue; }
+    const joins = last != null && point.at - last <= gap;
+    path += `${joins ? "L" : "M"}${x(point.at).toFixed(1)} ${y(value).toFixed(1)}`;
+    if (!joins) path += "h0";
+    last = point.at;
+  }
+  return path;
+}
+
+function drawChart(chart, plot) {
+  const width = plot.clientWidth || PLOT.width;
+  const end = now.at;
+  // Shortly after a start the few values fill the whole width.
+  const span = Math.max(SHORTEST_SPAN, end - (points[0]?.at ?? end));
+  const start = end - Math.min(RANGES[range], span);
+  const allSeries = seriesOf(chart);
+  const highest = Math.max(chart.floor, ...points.flatMap((point) => allSeries.map((series) => series.value(point) ?? 0)));
+  let step = niceStep(highest);
+  if (chart.digits === 0) step = Math.max(1, Math.round(step));
+  const top = Math.ceil(highest / step) * step;
+  const x = (at) => PLOT.left + (at - start) / (end - start) * (width - PLOT.left - PLOT.right);
+  const y = (value) => PLOT.height - PLOT.bottom - value / top * (PLOT.height - PLOT.top - PLOT.bottom);
+
+  const svg = shape("svg", { viewBox: `0 0 ${width} ${PLOT.height}`, role: "img", "aria-label": chart.title });
+  const digits = step < 1 ? Math.ceil(-Math.log10(step)) : 0;
+  for (let value = 0; value <= top + step / 2; value += step) {
+    svg.append(
+      shape("line", { class: "grid", x1: PLOT.left, x2: width - PLOT.right, y1: y(value), y2: y(value) }),
+      shape("text", { x: PLOT.left - 8, y: y(value) + 4, "text-anchor": "end" }, number(value, digits)),
+    );
+  }
+  [[start, "start"], [(start + end) / 2, "middle"], [end, "end"]].forEach(([at, anchor]) => {
+    svg.append(shape("text", { x: x(at), y: PLOT.height - 6, "text-anchor": anchor }, clock(at)));
+  });
+  for (const series of allSeries) {
+    const line = shape("path", { class: "series", d: linePath(series, x, y) });
+    line.style.stroke = series.paint;
+    svg.append(line);
+  }
+  const cross = shape("line", { class: "cross", y1: PLOT.top, y2: PLOT.height - PLOT.bottom, visibility: "hidden" });
+  svg.append(cross);
+  plot.querySelector("svg")?.remove();
+  plot.prepend(svg);
+  plot.hover = (pointer) => showTip(plot, chart, allSeries, cross, x, pointer);
+  if (plot.pointer != null) plot.hover(plot.pointer);
+}
+
+function showTip(plot, chart, allSeries, cross, x, pointer) {
+  const tip = plot.querySelector(".tip");
+  if (!points.length) return;
+  const distance = (point) => Math.abs(x(point.at) - pointer);
+  const point = points.reduce((best, other) => distance(other) < distance(best) ? other : best);
+  const position = x(point.at);
+  cross.setAttribute("x1", position);
+  cross.setAttribute("x2", position);
+  cross.setAttribute("visibility", "visible");
+  tip.replaceChildren(element("div", clock(point.at), "muted"), ...allSeries.map((series) => {
+    const row = element("div");
+    const label = element("span");
+    label.append(swatch(series.paint), series.label);
+    row.append(label, element("strong", optional(series.value(point), chart.digits, chart.unit)));
+    return row;
+  }));
+  tip.hidden = false;
+  const isRight = position > plot.clientWidth / 2;
+  tip.style.left = isRight ? "" : `${position + 12}px`;
+  tip.style.right = isRight ? `${plot.clientWidth - position + 12}px` : "";
+}
+
+function buildCharts() {
+  byId("charts").replaceChildren(...CHARTS.map((chart) => {
+    const card = element("div", null, "card");
+    const plot = element("div", null, "plot");
+    const tip = element("div", null, "tip");
+    tip.hidden = true;
+    plot.append(tip);
+    plot.addEventListener("pointermove", (event) => {
+      plot.pointer = event.clientX - plot.getBoundingClientRect().left;
+      plot.hover?.(plot.pointer);
+    });
+    plot.addEventListener("pointerleave", () => {
+      plot.pointer = null;
+      tip.hidden = true;
+      plot.querySelector(".cross")?.setAttribute("visibility", "hidden");
+    });
+    chart.plot = plot;
+    chart.heading = element("h2", chart.title);
+    card.append(chart.heading, plot);
+    return card;
+  }));
+}
+
+function showCharts() {
+  for (const chart of CHARTS) {
+    const unit = chart.unit ? ` in ${chart.unit}` : "";
+    const note = range === "day" ? ", höchster Wert je Minute" : "";
+    chart.heading.textContent = chart.title + unit + note;
+    drawChart(chart, chart.plot);
+  }
+}
+
+function show() {
+  const isFine = now.problems.length === 0;
+  showHealth(isFine, isFine ? "Alles läuft" : "Etwas stimmt nicht", now.problems);
+  byId("updated").textContent = `Stand ${new Date(now.at * 1000).toLocaleTimeString("de-DE")}`;
+  showFacts();
+  byId("services").replaceChildren(...now.services.map(serviceRow));
+  byId("own-cost").textContent = `100 % CPU entsprechen einem Kern. Die Überwachung selbst hat seit ihrem Start im Mittel ${number(now.own_cpu_cores * 100, 2)} % eines Kerns gebraucht.`;
+  showLegend();
+  showCharts();
+  showFigures();
+}
+
+function merge(fresh) {
+  const first = fresh[0]?.at ?? Infinity;
+  const oldest = now.at - RANGES[range];
+  points = points.filter((point) => point.at < first && point.at >= oldest).concat(fresh);
+}
+
+async function update() {
+  clearTimeout(timer);
+  // A slow answer for the previous range must not mix with this one.
+  const mine = ++turn;
+  try {
+    const since = points.at(-1)?.at ?? 0;
+    const response = await fetch(`/api/status?range=${range}&since=${since}`);
+    if (!response.ok) throw new Error(response.statusText);
+    const answer = await response.json();
+    if (mine !== turn) return;
+    now = answer.now;
+    merge(answer.points);
+    show();
+  } catch (error) {
+    if (mine !== turn) return;
+    console.error(error);
+    showHealth(false, "Die Überwachung antwortet nicht", ["Die Werte unten sind veraltet."]);
+  }
+  // Nobody looks at a hidden tab, so it asks for nothing.
+  if (!document.hidden) timer = setTimeout(update, (now?.sample_seconds ?? RETRY_SECONDS) * 1000);
+}
+
+document.querySelector(".range").addEventListener("click", (event) => {
+  const chosen = event.target.dataset.range;
+  if (!chosen || chosen === range) return;
+  range = chosen;
+  points = [];
+  for (const button of document.querySelectorAll("[data-range]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.range === range));
+  }
+  update();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) clearTimeout(timer);
+  else update();
+});
+window.addEventListener("resize", () => { if (now) showCharts(); });
+
+buildCharts();
+update();
+</script>
+</body>
+</html>

@@ -20,9 +20,10 @@ use pumpkin_plugin_api::{
 use super::{
     body::{self, adopt_new},
     effects,
+    farewell::Farewell,
     fight::Fight,
     library::Library,
-    warning::{Warning, remove_leftovers},
+    warning::{Warning, find_leftovers},
 };
 use crate::{
     convert::{can_be_hurt, player_entity_id, point, position},
@@ -40,6 +41,7 @@ type Fights = HashMap<i32, Fight>;
 pub struct Enemies {
     library: Library,
     fights: Mutex<Fights>,
+    farewell: Farewell,
     busy: AtomicBool,
 }
 
@@ -64,6 +66,7 @@ impl Enemies {
         Ok(Self {
             library: Library::load()?,
             fights: Mutex::default(),
+            farewell: Farewell::default(),
             busy: AtomicBool::default(),
         })
     }
@@ -110,9 +113,7 @@ impl Enemies {
             .map(|(id, _)| *id)
             .collect();
         for id in ids {
-            if let Some(body) = world.get_entity_by_id(id) {
-                body.remove();
-            }
+            self.farewell.remove(world, vec![id]);
             self.forget(world, id);
         }
     }
@@ -149,6 +150,7 @@ impl Enemies {
         if now % ADOPTION_INTERVAL == 0 {
             self.refresh(world).await;
         }
+        self.farewell.repeat(&server.get_all_players(), now).await;
         let ids = self.known_ids();
         if ids.is_empty() {
             return;
@@ -175,7 +177,7 @@ impl Enemies {
                 .into_iter()
                 .map(|(id, description)| (id, Fight::new(description))),
         );
-        remove_leftovers(world, |id| {
+        let leftovers = find_leftovers(world, |id| {
             self.fights().values().any(|fight| {
                 fight
                     .warnings
@@ -183,6 +185,7 @@ impl Enemies {
                     .any(|warning| warning.contains_part(id))
             })
         });
+        self.farewell.remove(world, leftovers);
     }
 
     async fn act(&self, moment: &Moment<'_>, id: i32, body: &Entity, targets: &[Target<i32>]) {
@@ -290,7 +293,7 @@ impl Enemies {
             let warning = Warning::draw(world, area, duration).await;
             match self.fights().get_mut(&id) {
                 Some(fight) => fight.warnings.push(warning),
-                None => warning.erase(world),
+                None => self.farewell.remove(world, warning.into_parts()),
             }
         }
     }
@@ -301,9 +304,8 @@ impl Enemies {
             .get_mut(&id)
             .map(|fight| std::mem::take(&mut fight.warnings))
             .unwrap_or_default();
-        for warning in warnings {
-            warning.erase(world);
-        }
+        let parts = warnings.into_iter().flat_map(Warning::into_parts).collect();
+        self.farewell.remove(world, parts);
     }
 
     fn forget(&self, world: &World, id: i32) {

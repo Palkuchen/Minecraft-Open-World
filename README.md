@@ -8,4 +8,5 @@ Eigenständiges Koop-Rollenspiel in Minecraft mit übereinanderliegenden Ebenen.
 - [Etappe 1: Testgegner](etappe1/enemy/README.md)
 - [Etappe 2: Figuren und Permadeath](etappe2/README.md)
 - [Etappe 3: Kampfsystem](etappe3/README.md)
+- [Überwachung im Browser](monitor/README.md)
 - [Musterlandschaft](etappe4/landscape/README.md)

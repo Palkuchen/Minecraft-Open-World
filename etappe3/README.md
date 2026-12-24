@@ -2,7 +2,7 @@
 
 Erster spielbarer Kern von Etappe 3: drei Waffen, zwei Fähigkeiten, drei normale Gegner. Permadeath ist hier aus, die Figur verliert beim Tod nichts. Ein Testboss in einem schlichten Raum prüft die Technik für Gruppen und Phasen.
 
-**Selbst ausprobieren:** [TESTEN.md](TESTEN.md), etwa 10 Minuten mit normalem Client.
+**Selbst ausprobieren:** [TESTEN.md](TESTEN.md), etwa 10 Minuten mit normalem Client. **Mit Freunden spielen:** [ZUGANG.md](ZUGANG.md).
 
 ## Waffen
 
@@ -55,7 +55,7 @@ Jeder zeigt Angriffe, die später beim Boss vorkommen. Wer alle drei kennt, hat 
 | `weapons` | Eine Datei pro Waffe |
 | `enemies` | Eine Datei pro Gegner |
 | `plugin` | Pumpkin-Plugin (WebAssembly), verbindet Regeln und Server |
-| `scripts` | `setup.sh` baut alles, `probe.sh NAME` startet eine Welt zum Ausprobieren |
+| `scripts` | `setup.sh` baut alles, `probe.sh NAME` startet eine Welt zum Ausprobieren, `friends.sh` den Server für eingeladene Freunde, `pack.sh` packt ihn für einen anderen Rechner |
 
 ## Prüfen
 
@@ -66,6 +66,8 @@ Jeder zeigt Angriffe, die später beim Boss vorkommen. Wer alle drei kennt, hat 
     cargo run -- weapons --rounds 3 --pumpkin PFAD
     cargo run -- boss --pumpkin PFAD                      # oder nur eine Gruppe: --group 4
     cargo run -- room --pumpkin PFAD
+    cargo run -- access --pumpkin PFAD                    # Zugang für Freunde
+    cargo run -- remains --pumpkin PFAD --rounds 8
     PUMPKIN=PFAD client/film_combat.sh CLIENT_ORDNER AUSGABE
 
 ## Gemessen am 24.12.2026
@@ -85,6 +87,7 @@ Jeder zeigt Angriffe, die später beim Boss vorkommen. Wer alle drei kennt, hat 
 | Pollerknecht | Ausweichender Bot gewinnt 10 von 10 ohne Schaden, 11 bis 12 Sekunden pro Kampf, kürzeste Vorwarnung 1485 ms |
 | Testboss mit 2, 4 und 8 Bots, einer geht mittendrin | Besiegt, beide Phasenwechsel, keine Tode |
 | Bossraum mit zwei Bots | Einer zieht sich in 4 Sekunden zurück, der andere kämpft weiter. Der leere Raum hat keinen Boss mehr. Nach einem Sieg kommen beide zurück. |
+| Markierungen nach dem Kampf | 8 Wellen mit je 12 Gegnern und Bossen, die mitten im Angriff sterben, 4 laufende Bots: kein Rest auf einem Bildschirm. Vor der Korrektur waren es am Ende 208 Teile je Bot. |
 | Testboss gegen einen stehenden Bot | Bot verliert nach rund 11 Sekunden |
 
 Server und Bots liefen zusammen auf einem Rechner in der Cloud. Der ausweichende Bot verlässt nur die Markierungen zu Fuß. Er zeigt, dass der Kampf fair ist, aber nicht, ob er Spaß macht. Den Ausweichschritt prüfen eigene Messungen.
@@ -106,6 +109,7 @@ Server und Bots liefen zusammen auf einem Rechner in der Cloud. Der ausweichende
 
 - **Brandung ohne Täter:** Der Server weiß nicht, wer mit ihr getroffen hat. Besiegt sie einen Gegner, gibt es dafür keine Erfahrung.
 - **Kein Angreifer beim Schaden:** Die Plugin-API kennt ihn nicht. Rückstoß und Todesmeldung setzt das Plugin deshalb selbst. Schild und Rüstung sind nicht geprüft.
+- **Entfernte Entities:** Entfernt ein Plugin eine Entity, während Pumpkin sie gerade einem Spieler neu zeigt, behält dessen Client sie für immer. `enemies/farewell.rs` schickt das Entfernen deshalb zwei Ticks später noch einmal. Neue Effekte aus Entities sollten denselben Weg nehmen.
 - **Todesbildschirm:** Pumpkin 0.3.0 kennt die Regel `immediate_respawn`, wertet sie aber nicht aus. Nach dem Tod muss man auf „Wiederbeleben“ klicken.
 - **Bewegung wird nicht geprüft:** Ein veränderter Client könnte schneller laufen oder durch Wände gehen.
 - **Gegner sehen durch Wände** und werden nur in der ersten Welt des Servers gesteuert.

@@ -54,6 +54,7 @@ Ein Koop-Rollenspiel in Minecraft, in dem man eine Welt Ebene für Ebene erkunde
 - Treppe oder Aufstieg ohne jeden Schnitt [P]
 - Schönerer Todesbildschirm per Resource Pack [P]
 - Öffentlicher Betrieb [P]
+- Server im Browser steuern, etwa starten, stoppen und Spieler verwalten [V]. Die [Überwachung](../monitor/README.md) zeigt bisher nur an [P]. Steuern braucht vorher eine Anmeldung.
 
 ## 3. Nicht-Ziele
 
@@ -62,6 +63,7 @@ Ein Koop-Rollenspiel in Minecraft, in dem man eine Welt Ebene für Ebene erkunde
 | 100 Ebenen am Anfang [P] | Schon die ersten Ebenen haben frühere Projekte überfordert. |
 | Ausbrechen aus dem Minecraft-Rahmen, etwa mit Custom Models überall [P] | Das hat Leistung und Umfang früherer Projekte gesprengt. |
 | Nachbau von Sword Art Online [V] | Siehe Entscheidung E1. |
+| Fliegende Festung als Welt [P] | Die Welt bleibt eine Kette von Ländern (siehe 4.1). |
 | Nahtlose Treppe zwischen Servern [P] | Zukunftsmusik, Portale reichen. |
 | Client-Mod in der ersten Fassung [P] | Der Einstieg soll mit normalem Client gehen. |
 | Spieler gegen Spieler [V] | Der Kern ist PvE. Mit Permadeath wäre PvP eine Einladung zum Schikanieren. |
@@ -105,20 +107,20 @@ Zum Genre selbst gab es kaum belastbare Untersuchungen. Die Auswahl der sieben W
 
 Die Sonne ist vor langer Zeit am Horizont hängen geblieben. Hinter den Reisenden wird es langsam Nacht, vor ihnen liegt immer noch Abendlicht. Also zieht man **nach Westen, der Sonne nach**.
 
-- Die Welt ist eine Kette weiter Länder, getrennt durch Meere aus Nebel. „Ebene“ ist der Arbeitsbegriff in dieser Spec, im Spiel heißt es **Land**.
-- Jedes Land hat seine eigene Abendstimmung, vom goldenen Nachmittagslicht bis zum letzten violetten Streifen.
+- Die Welt ist eine Kette von Ländern, getrennt durch Meere aus Nebel (Ränder siehe 4.2). „Ebene“ ist der Arbeitsbegriff in dieser Spec, im Spiel heißt es **Land**.
+- Jedes Land unter freiem Himmel hat seine eigene Abendstimmung, vom goldenen Nachmittagslicht bis zum letzten violetten Streifen.
 - Am Westrand jedes Landes steht ein **Horizonttor**. Es öffnet sich, wenn der Boss besiegt ist.
 - Das ferne Ziel ist der Ort, an dem die Sonne endlich untergeht, damit wieder ein Morgen kommen kann. Die Kette kann mit der Zeit beliebig wachsen, auch auf 100 Länder.
 
 #### Startstadt: Fährlicht [V]
 
-Eine Hafenstadt an einem Meer aus Nebel. Neue Figuren kommen dort mit der Fähre an.
+Eine Hafenstadt an der Küste von Ebene 1. Weit draußen auf dem Meer liegt Nebel. Neue Figuren kommen dort mit der Fähre an.
 
 - **Form:** Häuser, Gärten und Stege steigen an einem Hang vom Hafen hinauf. Viele Dächer sind umgedrehte Schiffsrümpfe.
 - **Mittelpunkt:** Ein Leuchtturm. Mit jedem geöffneten Land bekommt sein Licht eine weitere Farbe.
 - **Rolle:** Alle offenen Tore führen hierher zurück. Hier findet man Gruppen, Neuigkeiten von der Front, Essen, Handel und kleine Spiele.
 - **Erster Blick:** Die Fähre fährt aus dem Nebel direkt auf Stadt, Leuchtturm und Abendsonne zu.
-- **Größe:** Vom Hafen bis zum höchsten Punkt etwa zwei Minuten zu Fuß, damit sich auch wenige Spieler begegnen.
+- **Größe:** Etwa 350 × 350 Blöcke [P], quer durch gerannt gut eine Minute. So begegnen sich auch wenige Spieler.
 
 #### Zwei erste Bosse [V]
 
@@ -160,6 +162,24 @@ Auf jedem Weg soll man etwa alle 60 bis 90 Sekunden etwas bemerken können. Das 
 | Dungeons | Vorgefertigte Räume, prozedural aneinandergehängt | [P] |
 | Bossräume | Vollständig von Hand gestaltet | [V] |
 | Besondere Orte | Handgebaute Teile, von Regeln in die Landschaft gesetzt | [V] |
+
+**Größen [P]:** Die Länder beginnen klein, werden zur Mitte hin riesig und schrumpfen danach wieder. Das darf man später überdenken, wenn es keinen Sinn ergibt.
+
+| Teil | Größe in Blöcken, ungefähr |
+|---|---|
+| Startstadt | 350 × 350 |
+| Ebene 1 | 1.500 × 1.500 |
+| Ebene 2 | 2.000 × 2.000 |
+| Mittlere Ebenen | bis 5.000 × 5.000 |
+| Letzte Ebene | nur ein großer Bosskampfplatz |
+
+**Ebenen und ihre Ränder [P]:**
+
+- **Ebene 1** ist eine echte Insel im Meer, mit Fährlicht an der Küste.
+- **Hinter jedem Portal** liegt eine eigene kleine Welt. Manche sind weite Länder unter freiem Himmel, andere abgeschlossene Welten unter der Erde, die so groß sind, dass man es kaum merkt.
+- **Unter freiem Himmel ist der Rand Nebel.** Das Land bricht als Klippe ab, darunter liegt ein Nebelmeer. Im Spiel erklärt: Nur wo noch Abendlicht hinfällt, gibt es festen Boden.
+- **Unter der Erde ist der Rand Fels.**
+- **Ein Sturz in den Nebel ist nie tödlich.** Der Nebel trägt einen zum letzten sicheren Ufer zurück und kostet einen Teil des Lebens, aber nie das letzte Herz. Wer auf Ebene 1 zu weit hinausschwimmt, kommt genauso an der Küste wieder heraus.
 
 Die Landschaft wird nur zu festen Zeitpunkten neu erzeugt, zum Beispiel pro Saison, und nie, während dort gespielt wird. Städte bleiben bestehen. Figuren, die draußen ausgeloggt sind, wachen danach in der Stadt auf. [P für die Regel, V für das Aufwachen in der Stadt]
 
@@ -265,9 +285,40 @@ Stirbt eine Figur, kehren ihre seltenen Materialien und Einzelstücke nach und n
 | Server hat nachweisbar Lag | Tod wird zurückgesetzt. Startwert: mittlere Zeit pro Tick über 100 ms in den letzten 5 Sekunden. | [P], Grenze [V] |
 | Nur die Leitung des Spielers hat Lag | Tod zählt. Der Server kann die Ursache nicht sicher prüfen. | [V] |
 | Abbruch während des Portalwechsels | Figur ist unverwundbar, bis der Zielserver sie übernommen hat. | [V] |
+| Sturz in den Nebel am Rand der Welt oder zu weit aufs Meer geschwommen | Kein Tod. Die Figur kommt am letzten sicheren Ufer heraus, verliert einen Teil ihres Lebens und behält mindestens ein Herz (siehe 4.2). | [P] |
 | Programmfehler tötet Figur | Einzelfallprüfung anhand des Todesprotokolls. | [V] |
 
 **Vergleich:** Blizzard stellte in WoW Classic Hardcore verlorene Figuren in der Regel nicht wieder her. Nach Angriffen auf die Server [machte die Firma 2025 eine Ausnahme](https://blizzardwatch.com/2025/03/25/wow-classic-hardcore-will-restoring-characters-lost-ddos-attacks). Tode durch Abbrüche, Lagspitzen oder Fehler blieben dort endgültig. Unsere Regel ist also bewusst großzügiger, und dafür muss der Server Lag und Abstürze sauber aufzeichnen.
+
+### 4.8 Leben in den Städten
+
+**Wunsch [P]:** Städte sollen lebendig wirken, mit NPCs, die sich wie Bewohner verhalten, sofern das sparsam geht. **Ergebnis:** Es geht. Weg, erste Fassung und Zeitpunkt sind bestätigt (24.12.2026: „NPCs passen so“) [P], Einzelheiten der Umsetzung bleiben Vorschläge [V].
+
+**Gewählter Weg [P]:** Bewohner sind „Mannequins“, die Spielerfiguren ohne Spieler aus Minecraft. Ein Plugin führt sie auf vorberechneten Wegen durch einen festen Tagesablauf. Ihr Ort ergibt sich nur aus der Uhrzeit. Deshalb brauchen sie keine Wegsuche, und bewegt werden nur Bewohner, in deren Nähe jemand ist.
+
+**Gemessen am 24.12.2026** in der Cloud mit 20 stehenden Bots, alle NPCs auf einer flachen Fläche von 90 × 90 Blöcken, je 30 Sekunden:
+
+| Bauart | 100 NPCs, Zeit pro Tick | 300 NPCs, Zeit pro Tick | Einschätzung |
+|---|---|---|---|
+| Zum Vergleich: keine NPCs | 2,1 ms | | |
+| Normale Dorfbewohner mit eigener KI | 16,3 ms | 43,4 ms | Zu teuer, und ihr Verhalten lässt sich kaum lenken |
+| Mobs, die das Plugin mit Wegsuche schickt | 4,1 ms | 8,2 ms | Möglich, aber nur mit Mob-Aussehen |
+| **Mannequins auf festen Wegen** | **2,7 ms** | **3,9 ms** | **Gewählt** |
+| Nur Pakete an nahe Spieler | 2,0 ms | 2,1 ms | Am sparsamsten, aber Aussehen und Ausrüstung müsste man selbst als Rohdaten bauen. Reserve, falls es eng wird. |
+
+Mannequins kosteten mit 100 NPCs etwa 0,2 Prozessorkerne zusätzlich, der RAM änderte sich kaum. Diese Zahlen vergleichen nur die Bauarten miteinander. Auf dem vServer ist noch nichts gemessen, auch nicht zusammen mit Kämpfen und echter Stadt.
+
+**Gezeigt mit dem echten Client:** Mannequins laufen mit Gehbewegung durch die Stadtskizze, bleiben stehen und tragen Namen. Neun verschiedene Figuren bringt Minecraft mit, eigene Kleidung geht über das Resource Pack. Ein Rechtsklick kommt beim Plugin an.
+
+**Erste Fassung [P],** am Ende von Etappe 4:
+
+- 20 bis 40 Bewohner mit Namen und einem Beruf, der zu ihrem Ort passt
+- Tagesablauf aus Arbeitsplatz, Weg, Treffpunkt und Zuhause. Weil die Sonne stillsteht, geben die Glocken des Leuchtturms den Takt vor.
+- Begegnen sich zwei, bleiben sie kurz stehen, schauen sich an und grüßen.
+- Auf Rechtsklick antworten sie mit ein bis drei Sätzen, passend zu Ort und Neuigkeiten von der Front.
+- Sie sind unverwundbar und versperren niemandem den Weg.
+
+**Später [V]:** Aufträge, längere Gespräche und Bewohner, die sich an einzelne Spieler erinnern.
 
 ## 5. Technischer Entwurf
 
@@ -357,6 +408,7 @@ Das ist eine Vorgabe und keine Messung. In einem fremden Test brauchte Pumpkin m
 | E14 | **Kein Verkauf von Spielvorteilen.** | [V] | Mojangs [Nutzungsrichtlinien](https://www.minecraft.net/en-us/usage-guidelines) erlauben unter anderem gleichen Eintritt für alle, Spenden und Kosmetik außer Umhängen. „Minecraft“ darf nicht der prägende Teil des Namens sein, und ein Hinweis auf den inoffiziellen Status ist Pflicht. |
 | E15 | **Automatisch testen, Palkuchen prüft nur Etappenziele.** Spielregeln liegen getrennt vom Server. | [P] für das Ziel, [V] für den Aufbau | Spart ständiges Testen im Spiel. Die getrennten Regeln bleiben außerdem in Rust nutzbar, falls sich Pumpkin ändert. Bei einem Wechsel zu Minestom müsste man sie anbinden oder übertragen. |
 | E16 | **Parallel arbeiten, wo Aufgaben wirklich getrennt sind.** Höchstens drei Arbeitsstränge gleichzeitig, einer führt zusammen. | [P] für das Interesse, [V] für den Aufbau | Siehe Abschnitt 9. |
+| E17 | **Stadtbewohner als Mannequins auf festen Wegen, ohne eigene KI.** | [P] | In der Messung rund ein Zwanzigstel der Zusatzlast normaler Dorfbewohner (siehe 4.8). |
 
 ## 7. Offene Fragen
 
@@ -454,18 +506,22 @@ Klappt der Testclient nicht, ist das kein Grund zum Abbruch. Dann bleiben die Bo
 - [ ] Der Testboss ist mit mindestens zwei echten Spielern schaffbar und fühlt sich fair an.
 - [ ] Die Mitspieler wollen freiwillig noch eine Runde.
 
+**Stand 24.12.2026:** Palkuchen hat Waffen, Gegner, Fähigkeiten und Testboss allein durchgespielt, alles hat geklappt [P]. Der Abend mit Freunden steht aus.
+
+**Späterer Feinschliff:** Die Schwierigkeit von Gegnern und Boss wird irgendwann noch einmal angepasst [P]. Bis dahin bleiben die Werte in `etappe3/enemies/` und `etappe3/weapons/`, wie sie sind. Guter Zeitpunkt dafür ist nach dem Abend mit Freunden, weil dann auch Eindrücke aus der Gruppe vorliegen [V].
+
 Diese Etappe braucht am meisten eigenes Spielen, weil Kampfgefühl nicht automatisch messbar ist. Zwischendurch reichen kurze Proben, wenn sich etwas Grundlegendes ändert.
 
 ### Etappe 4: Eine Ebene, in die man sich verlieben kann
 
-**Gebaut wird:** Ebene 1, das Schleusenland, mit Landschaft, Fährlicht, Dungeon, Grundel als Boss, Fortschritt, Ressourcen und eigenem Klang.
+**Gebaut wird:** Ebene 1, das Schleusenland, mit Landschaft, Fährlicht, Dungeon, Grundel als Boss, Fortschritt, Ressourcen und eigenem Klang. Zum Schluss kommt die erste Fassung der Stadtbewohner (siehe 4.8) [P]. Wird es zu viel, rückt sie hinter Etappe 5.
 
 **Automatisch:**
 
 - [ ] Derselbe Startwert erzeugt immer dieselbe Landschaft, und ein anderer eine neue, in der Bots alle wichtigen Orte erreichen.
 - [ ] 100 automatisch erzeugte Dungeons bestehen den Prüflauf.
 - [ ] In einer Simulation mit 20 Figuren, die alles einsammeln, findet eine neue Figur trotzdem ihren Grundbedarf und mindestens ein seltenes Material.
-- [ ] Der Lasttest aus Etappe 1 besteht auch mit der echten Ebene.
+- [ ] Der Lasttest aus Etappe 1 besteht auch mit der echten Ebene und mit den Stadtbewohnern, sobald es sie gibt.
 - [ ] Screenshots fester Aussichtspunkte zeigen keine Löcher, schwebenden Teile oder fehlenden Texturen.
 
 **Palkuchen prüft, mit Testspielern:**
@@ -500,7 +556,7 @@ Das ist der **erste große Erfolg** aus Abschnitt 1.
 **Automatisch:**
 
 - [ ] Sicherung und Wiederherstellung der Datenbank wurden einmal vollständig geübt.
-- [ ] Während des Tests werden Zeit pro Tick, RAM und Todesursachen aufgezeichnet. Die Grenzwerte aus Etappe 1 halten.
+- [ ] Während des Tests werden Zeit pro Tick, RAM und Todesursachen aufgezeichnet. Die [Überwachung](../monitor/README.md) misst sie schon, behält Tickzeiten und RAM aber nur bis zu ihrem Neustart, höchstens einen Tag. Die Grenzwerte aus Etappe 1 halten.
 
 **Palkuchen prüft:**
 

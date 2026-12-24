@@ -11,7 +11,8 @@ use tokio::{
 
 use super::{
     ScenarioOptions,
-    portal::{MAX_SWITCH, PORTAL_A, PORTAL_B},
+    battlefield::Battlefield,
+    portal::MAX_SWITCH,
     shift_plan::{LevelSide, ShiftPlan},
 };
 use crate::{
@@ -19,8 +20,6 @@ use crate::{
     report::Report,
 };
 
-/** Must match the arena in host/measure.py. */
-const ARENA_CENTER: Vec3 = Vec3::new(40.5, 64.0, 0.5);
 const ARENA_RADIUS: f32 = 15.0;
 const JOIN_INTERVAL: Duration = Duration::from_millis(500);
 const MAX_STRAY: f64 = 60.0;
@@ -34,6 +33,7 @@ const SECONDS_PER_MINUTE: f64 = 60.0;
 struct Raider {
     bot: TestBot,
     plan: ShiftPlan,
+    field: Battlefield,
     outcome: Outcome,
 }
 
@@ -49,16 +49,18 @@ struct Outcome {
 /** Bots fight on both levels and swap through the portal. Servers and monsters are run by host/measure.py. */
 pub async fn run(options: &ScenarioOptions) -> Result<Report> {
     let mut report = Report::new("raid: fighting bots on two levels");
+    let field = Battlefield::load(options.arena.as_deref())?;
     let started = Instant::now();
     let threads: Vec<_> = (0..options.bots)
         .map(|index| {
             let name = format!("{}{index}", options.name);
             let address = options.address.clone();
+            let field = field.clone();
             let plan = ShiftPlan::new(index, options.bots, Duration::from_secs(options.swap_seconds));
             let duration = Duration::from_secs(options.seconds);
             spawn_blocking(move || {
                 let join_delay = JOIN_INTERVAL * index as u32;
-                raid_alone(&name, &address, plan, join_delay, started, duration)
+                raid_alone(&name, &address, plan, field, join_delay, started, duration)
             })
         })
         .collect();
@@ -80,6 +82,7 @@ fn raid_alone(
     name: &str,
     address: &str,
     plan: ShiftPlan,
+    field: Battlefield,
     join_delay: Duration,
     started: Instant,
     duration: Duration,
@@ -88,15 +91,16 @@ fn raid_alone(
     LocalSet::new().block_on(&runtime, async {
         sleep(join_delay).await;
         let bot = BotGroup::default().join(name, address).await?;
-        Ok(Raider::new(bot, plan).play(started, duration).await)
+        Ok(Raider::new(bot, plan, field).play(started, duration).await)
     })
 }
 
 impl Raider {
-    fn new(bot: TestBot, plan: ShiftPlan) -> Self {
+    fn new(bot: TestBot, plan: ShiftPlan, field: Battlefield) -> Self {
         Self {
             bot,
             plan,
+            field,
             outcome: Outcome::default(),
         }
     }
@@ -136,14 +140,15 @@ impl Raider {
 
     async fn fight(&mut self, deadline: Instant) -> Result<()> {
         self.bot
-            .walk_to(ARENA_CENTER, ARENA_RADIUS, WALK_TIMEOUT)
+            .walk_to(self.field.center(), ARENA_RADIUS, WALK_TIMEOUT)
             .await?;
         let mut fighter = Fighter::new(&self.bot);
         // A chase can lead through the portal by accident, or too far away to be back in time.
         let arrivals = self.bot.counts().arrivals;
+        let center = self.field.center();
         fighter
             .fight_until(deadline, |bot| {
-                bot.counts().arrivals > arrivals || has_strayed(bot)
+                bot.counts().arrivals > arrivals || has_strayed(bot, center)
             })
             .await?;
         self.outcome.hits += fighter.hits;
@@ -152,8 +157,8 @@ impl Raider {
 
     async fn switch(&mut self) -> Result<()> {
         let portal = match self.side() {
-            LevelSide::A => PORTAL_A,
-            LevelSide::B => PORTAL_B,
+            LevelSide::A => self.field.portal_a(),
+            LevelSide::B => self.field.portal_b(),
         };
         let before = self.bot.counts();
         self.bot.start_walk_onto(portal);
@@ -185,9 +190,9 @@ impl Raider {
     }
 }
 
-fn has_strayed(bot: &TestBot) -> bool {
+fn has_strayed(bot: &TestBot, center: Vec3) -> bool {
     bot.position()
-        .is_ok_and(|position| position.distance_to(ARENA_CENTER) > MAX_STRAY)
+        .is_ok_and(|position| position.distance_to(center) > MAX_STRAY)
 }
 
 fn summarize(report: &mut Report, outcomes: &[Outcome], duration: Duration) {

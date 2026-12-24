@@ -1,5 +1,5 @@
 use azalea::{
-    Vec3,
+    EntityRef, Vec3,
     ecs::prelude::With,
     entity::{Position, metadata::BlockDisplay},
 };
@@ -20,15 +20,18 @@ pub struct Mark {
 
 impl Mark {
     pub fn seen_by(bot: &TestBot) -> Result<Vec<Self>> {
-        let parts = bot
-            .client
-            .nearest_entities_by::<&Position, With<BlockDisplay>>(|_: &Position| true)?;
+        let parts = parts_seen_by(bot)?;
         // Parts can disappear between the search and the look at their position.
         let positions = parts.iter().filter_map(|part| part.position().ok());
         Ok(groups(positions.collect())
             .into_iter()
             .filter_map(Self::around)
             .collect())
+    }
+
+    /** Also counts single parts, which make no area. */
+    pub fn parts_seen_by(bot: &TestBot) -> Result<usize> {
+        Ok(parts_seen_by(bot)?.len())
     }
 
     /** Positive inside: the distance to the closest side. */
@@ -73,6 +76,13 @@ impl Mark {
             .zip(next)
             .map(|(from, to)| Side::between(*from, *to))
     }
+}
+
+fn parts_seen_by(bot: &TestBot) -> Result<Vec<EntityRef>> {
+    Ok(bot
+        .client
+        .nearest_entities_by::<&Position, With<BlockDisplay>>(|_: &Position| true)?
+        .into_vec())
 }
 
 struct Side {
