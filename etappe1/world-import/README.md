@@ -43,5 +43,6 @@ Die Testkarte ist selbst erzeugt und 160 × 160 Blöcke groß, über die volle H
 
 ## Bekannte Grenzen
 
-- **Laufender Server:** Nach 30 Sekunden wichen 18 Blöcke außerhalb des Würfels und 747 im Würfel ab. Das ist Spiellogik wie fließende Lava, Mauern und Prüfungs-Spawner. Eine normal gebaute Karte enthält kaum solche instabilen Stellen, Städte sollten trotzdem nach dem ersten Start angesehen werden.
+- **Laufender Server:** Sobald die Zeit läuft, ändert die Spiellogik instabile Stellen, zum Beispiel fließendes Wasser und Lava, Mauern und Prüfungs-Spawner. Nach 30 Sekunden waren das in zwei Karten 18 und 1.214 Blöcke außerhalb des Würfels, bei der zweiten vor allem Wasser. Fertige Karten deshalb nach dem ersten Start ansehen, besonders an Wasser und Höhlen.
+- **Karte:** `make_map.sh` baut nicht jedes Mal genau dieselbe Karte. Die Zahlen oben stammen vom ersten Durchlauf, eine zweite Karte hatte 36.416 Zustände und ebenfalls 0 Abweichungen.
 - **Neuere Pumpkin-Versionen** lesen `status` vielleicht selbst. Dann entfällt der Zwischenschritt, er schadet aber nicht.

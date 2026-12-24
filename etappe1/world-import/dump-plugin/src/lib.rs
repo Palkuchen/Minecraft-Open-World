@@ -63,7 +63,9 @@ async fn dump_after_loading(server: &Server, area: ChunkArea) -> Result<()> {
     Ok(())
 }
 
+/// Time stays frozen afterwards, so the server saves exactly what was dumped.
 fn dump_after_ticking(server: &Server, area: ChunkArea) -> Result<()> {
+    server.set_tick_frozen(true);
     write_dump(&first_world(server)?, area, TICKED_FILE)?;
     File::create(DONE_FILE).map_err(|error| error.to_string())?;
     Ok(())
