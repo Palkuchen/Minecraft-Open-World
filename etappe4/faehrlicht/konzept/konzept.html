@@ -31,7 +31,7 @@ figure { margin: 0; break-inside: avoid; }
 figure img { display: block; width: 100%; }
 figcaption { font-size: 8.6pt; color: #4b5b5c; margin-top: 1mm; }
 .map { display: grid; grid-template-columns: 112mm 1fr; gap: 6mm; }
-.map svg { width: 112mm; display: block; }
+.map svg { width: 112mm; height: auto; display: block; }
 .map ol { font-size: 9.2pt; line-height: 1.35; padding-left: 6mm; }
 .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5mm 5mm; margin: 0 0 4mm; font-size: 8.8pt; line-height: 1.3; }
 .chips div { display: grid; grid-template-columns: 11mm 1fr; gap: 2.5mm; align-items: center; break-inside: avoid; }
@@ -46,7 +46,7 @@ figcaption { font-size: 8.6pt; color: #4b5b5c; margin-top: 1mm; }
 <div>
 <h1>Fährlicht</h1>
 <p>Konzept der Startstadt. Eine Hafenstadt am Nebelmeer, in der jede neue Figur ankommt und in die alle zurückkehren.</p>
-<p><b>Zur Freigabe:</b> Form, Größe, Orte und Stil, zusammen mit dem 3D-Entwurf. Erst danach wird in Minecraft gebaut.</p>
+<p><b>Von Palkuchen am 24.12.2026 freigegeben,</b> mit drei Änderungen: mehr Struktur in Wegen und Mauern, organische Zwischenebenen und eine echte Küste. Sie sind hier eingearbeitet.</p>
 <small>Stand 24.12.2026. Alle Bilder zeigen den 3D-Entwurf aus groben Blöcken, nicht das fertige Bauwerk. Namen und Geschichte sind Arbeitsstände.</small>
 </div>
 </div>
@@ -77,10 +77,10 @@ figcaption { font-size: 8.6pt; color: #4b5b5c; margin-top: 1mm; }
 <section>
 <h2>Lageplan</h2>
 <div class="map">
-<svg id="plan" viewBox="-250 -186 335 373" role="img" aria-label="Lageplan"><image href="bilder/karte.png" x="-250" y="-186" width="335" height="373"/></svg>
+<svg id="plan" viewBox="-340 -216 425 433" role="img" aria-label="Lageplan"><image href="bilder/karte.png" x="-340" y="-216" width="425" height="433"/></svg>
 <ol id="legend"></ol>
 </div>
-<p style="margin-top:4mm">Westen ist links. Die Stadt legt sich in vier Stufen wie ein Halbrund um die Bucht. Mit Hafen, Gärten und Waldrand füllt sie rund 335 × 373 Blöcke, der gebaute Teil misst von Nord nach Süd 325 Blöcke.</p>
+<p style="margin-top:4mm">Westen ist links. Die Stadt legt sich in vier Stufen wie ein Halbrund um die Bucht. Der gebaute Teil misst von Nord nach Süd 325 Blöcke. Rundherum liegt eine rundliche Landzunge von etwa 235 × 380 Blöcken mit Wald und Steilküste. Im Nordwesten führt eine 60 Blöcke breite Landbrücke in die Landschaft.</p>
 <table>
 <tr><th>Stufe</th><th>Bodenhöhe</th><th>Tiefe</th><th>Charakter</th></tr>
 <tr><td class="name">Hafenkai</td><td>y 64, zwei über dem Wasser</td><td>24</td><td>Offen, laut, viel Holz, Boote und Waren</td></tr>
@@ -91,7 +91,7 @@ figcaption { font-size: 8.6pt; color: #4b5b5c; margin-top: 1mm; }
 </table>
 <div class="pair low">
 <figure><img src="bilder/werft.jpg" alt=""><figcaption>Werft mit halbfertigem Boot, dahinter Gasthaus und Garküche</figcaption></figure>
-<figure><img src="bilder/leuchtturm.jpg" alt=""><figcaption>Blick vom Umgang des Leuchtturms über Platz und Hafen</figcaption></figure>
+<figure><img src="bilder/kueste.jpg" alt=""><figcaption>Steilküste im Südwesten, dahinter der Leuchtturm</figcaption></figure>
 </div>
 </section>
 
@@ -126,9 +126,11 @@ figcaption { font-size: 8.6pt; color: #4b5b5c; margin-top: 1mm; }
 <tr><td><b>Gerade hinauf:</b> Pierkopf, Hafentreppe, Laternenplatz, Fuß des Leuchtturms</td><td>178 Blöcke</td><td>etwa 40 s</td></tr>
 <tr><td><b>Laternenweg:</b> in Schleifen durch alle Stufen bis auf den Umgang des Leuchtturms</td><td>etwa 570 Blöcke</td><td>gut 2 min</td></tr>
 </table>
-<p>Beide Längen sind am Entwurf gerechnet. Der Laternenweg trifft die Vorgabe der Spec von etwa zwei Minuten vom Hafen zum höchsten Punkt. Die Stadt ist also groß, aber wer nur schnell zum Tor will, ist in einer halben Minute dort.</p>
+<p>Beide Längen sind am Entwurf gerechnet. Der Laternenweg trifft die Vorgabe der Spec von etwa zwei Minuten vom Hafen zum höchsten Punkt.</p>
 <ul>
 <li>Hauptstraßen sind 6 Blöcke breit, die große Treppe 9, Nebentreppen 5. Keine Stufe ist höher als ein Block.</li>
+<li>Pflaster besteht aus mehreren Tönen in Flecken, mit Bordstein, Querreihen aus großen Platten und Moos am Rand. Von jeder Haustür führt ein Trampelpfad zur Straße.</li>
+<li>Stadtmauern haben Sockel, Pfeiler, Blendbögen und Efeu. Wo Platz ist, verlassen sie die Kreislinie, werden zu gewachsenem Fels und laufen in begrünte Böschungen aus. Gärten sind leicht hügelig.</li>
 <li>Zehn Treppen verbinden die Stufen. Im Bau gilt: Keine Straße endet im Nichts, dort steht mindestens eine Bank, ein Garten oder eine Aussicht.</li>
 <li>Leuchtturm und Meer dienen als Orientierung. Dächer und Bäume dürfen sie auf den Hauptstraßen nicht ganz verdecken.</li>
 </ul>
@@ -144,12 +146,12 @@ figcaption { font-size: 8.6pt; color: #4b5b5c; margin-top: 1mm; }
 <li><b>Flaschenpost</b> am Kopf der Nordmole</li>
 <li><b>Schaukel</b> unter dem Bugspriet</li>
 </ol>
-<div class="pair">
+<div class="pair low">
 <figure><img src="bilder/unterstadt.jpg" alt=""><figcaption>Straße der Unterstadt, rechts die niedrige Mauer zum Hafen</figcaption></figure>
 <figure><img src="bilder/lichterteich.jpg" alt=""><figcaption>Lichterteich in der Oberstadt</figcaption></figure>
 </div>
 <h3>Platz für spätere Bewohner</h3>
-<p>Ob und wie Bewohner die Stadt beleben, wird getrennt geklärt. Die Stadt ist darauf vorbereitet: 15 Arbeitsplätze, etwa Fährmann, Schmied und Lotsin, und 7 Treffpunkte wie Brunnen, Gasthausterrasse und Lichterteich. Vor jedem Platz bleiben drei Blöcke frei. Die Straßen haben keine engen Stellen, damit Figuren einfache Runden zwischen Wohnhaus, Arbeit und Treffpunkt laufen können. Im 3D-Entwurf lassen sich alle Plätze einblenden.</p>
+<p>Ob und wie Bewohner die Stadt beleben, wird getrennt geklärt. Die Stadt ist darauf vorbereitet: 15 Arbeitsplätze, etwa Fährmann, Schmied und Lotsin, und 7 Treffpunkte wie Brunnen, Gasthausterrasse und Lichterteich. Vor jedem Platz bleiben drei Blöcke frei, und keine Straße hat enge Stellen. Im 3D-Entwurf lassen sich alle Plätze einblenden.</p>
 </section>
 
 <section>
@@ -192,8 +194,9 @@ figcaption { font-size: 8.6pt; color: #4b5b5c; margin-top: 1mm; }
 <p>Nicht getestet ist, was passiert, wenn sich direkt daneben ein Block ändert, etwa eine Tür. Deshalb baut die Stadt nur mit Blöcken, die auch nach normalen Regeln halten.</p>
 <h3>Sichtweite</h3>
 <p>Vom Pierkopf bis zum Leuchtturm sind es 170 Blöcke, also 11 Chunks. Die Testserver laufen bisher mit 8 Chunks. Damit wäre der Turm bei der Ankunft unsichtbar und erst kurz vor dem Kai zu sehen. Fährlicht braucht deshalb Sichtweite 12. Ob der vServer das mit 20 Spielern schafft, muss der Lasttest zeigen. Schafft er es nicht, rückt der Turm näher an den Hafen.</p>
-<h3>Einbau in die Landschaft</h3>
-<p>Die Stadt wird ein festes Bauteil mit eigenen Koordinaten. Der Landschaftsgenerator schließt am Rand an und lässt sie bei einer Neugenerierung unberührt. Auf den Server kommt sie über den vorhandenen Weltimport, das Datapack für das Abendlicht muss beim ersten Start schon aktiv sein.</p>
+<h3>Küste und Einbau in die Landschaft</h3>
+<p>Ebene 1 ist eine Insel im Meer, Fährlicht liegt an ihrer Ostküste. Die Stadt endet deshalb nirgends an einer Schnittkante: Zum offenen Meer hin fallen Klippen mit Absätzen ab, am Hafen liegt flacher Strand, vor der Küste stehen einzelne Felsen.</p>
+<p>Nach Westen bleibt der Übergang offen. Die Landbrücke hinter dem Westtor endet vorerst in einem runden Aussichtspunkt. An der Linie x = -300 übernimmt später die Landschaft, der Weg liegt dort auf y 76. Der Generator ersetzt nur diese Spitze, die Stadt bleibt bei einer Neugenerierung unberührt. Auf den Server kommt sie über den vorhandenen Weltimport, das Datapack für das Abendlicht muss beim ersten Start schon aktiv sein.</p>
 </section>
 
 <section class="flow">
@@ -209,7 +212,7 @@ figcaption { font-size: 8.6pt; color: #4b5b5c; margin-top: 1mm; }
 
 <section>
 <h2>So wird gebaut und geprüft</h2>
-<p>Nach der Freigabe entsteht zuerst der Rohbau. Er legt alle Höhen, Straßen und Grundstücke fest, danach ändert kein Teil mehr Maße auf eigene Faust. Jedes weitere Teil baut ein eigener Agent, höchstens drei gleichzeitig. Jede Zelle der Karte gehört genau einem Teil.</p>
+<p>Zuerst entsteht der Rohbau. Er legt alle Höhen, Straßen und Grundstücke fest, danach ändert kein Teil mehr Maße auf eigene Faust. Jedes weitere Teil baut ein eigener Agent, höchstens drei gleichzeitig. Jede Zelle der Karte gehört genau einem Teil.</p>
 <table>
 <tr><th>Teil</th><th>Inhalt</th><th>Runde</th></tr>
 <tr><td class="name">1 Rohbau</td><td>Gelände, Mauern, Treppen, Straßen, Molen</td><td>1</td></tr>
@@ -268,8 +271,8 @@ PLACES.forEach(([name, { x, z }], index) => {
     item.textContent = name;
     document.getElementById("legend").append(item);
 });
-draw("rect", { x: 24, y: 172, width: 50, height: 2, fill: "#fff6e6" });
-draw("text", { x: 49, y: 169, "text-anchor": "middle", "font-size": 7.5, "font-family": "Liberation Sans, Arial", fill: "#fff6e6" }, "50 Blöcke");
+draw("rect", { x: 24, y: 202, width: 50, height: 2, fill: "#fff6e6" });
+draw("text", { x: 49, y: 199, "text-anchor": "middle", "font-size": 7.5, "font-family": "Liberation Sans, Arial", fill: "#fff6e6" }, "50 Blöcke");
 document.body.dataset.ready = "yes";
 </script>
 </body>

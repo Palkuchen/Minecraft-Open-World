@@ -2,7 +2,7 @@ export const SEA_LEVEL = 62;
 export const GROUND_PADDING = 1;
 const DEGREES = 180 / Math.PI;
 
-export const BOUNDS = { west: -250, east: 84, north: -186, south: 186, bottom: 46, top: 152 };
+export const BOUNDS = { west: -340, east: 84, north: -216, south: 216, bottom: 46, top: 152 };
 
 export const LEVELS = [
     { id: "kai", name: "Hafenkai", inner: 62, outer: 86, ground: 64, reach: 72, street: 74 },
@@ -17,6 +17,16 @@ export const LIGHTHOUSE = { x: -180, z: 0, foot: 7.5, top: 5, height: 36, rooms:
 export const PIER = { from: -64, to: -10, halfWidth: 2 };
 export const FERRY = { x: 7, z: 0, halfLength: 15, halfWidth: 5 };
 export const SQUARE = { halfWidth: 20 };
+export const HARBOUR_COAST = { x: -10, straight: 90, bend: 0.35 };
+export const ISLAND = { x: -105, halfLength: 150, halfWidth: 196 };
+/** The land bridge to the landscape. West of `seam` the landscape takes over and replaces the rounded tip. */
+export const NECK = { z: -80, halfWidth: 31, west: -330, seam: -300, lookout: -314, ground: 76, roadBend: 9 };
+export const SEA_STACKS = [
+    { x: -214, z: 132, radius: 7, top: 76 },
+    { x: -230, z: 118, radius: 4, top: 69 },
+    { x: -128, z: -203, radius: 6, top: 74 },
+    { x: -268, z: -24, radius: 5, top: 71 },
+];
 export const LAND_GATE = { x: -146, z: 0 };
 
 /** Angle 0 points west to the lighthouse, positive angles turn north. */
@@ -137,5 +147,8 @@ export const VIEWS = [
     { name: "Übungshof", eye: [-102, 86, 62], target: [-124, 77, 84] },
     { name: "Lichterteich", eye: [-139, 90, 62], target: [-160, 84, 76] },
     { name: "Westtor", eye: [-141, 88, -83], target: [-168, 91, -83] },
+    { name: "Steilküste", eye: [-262, 84, 128], target: [-190, 70, 20] },
+    { name: "Übergang ins Land", eye: [-228, 122, -28], target: [-300, 74, -84] },
+    { name: "Stadtmauer", eye: [-62, 67, -36], target: [-87, 68, -8] },
     { name: "Vom Leuchtturm", eye: [-171.2, 133, 0.5], target: [-70, 74, 0.5] },
 ];

@@ -5,6 +5,7 @@ import { buildLighthouse } from "./lighthouse.js";
 import { plant } from "./nature.js";
 import { buildPlaces } from "./places.js";
 import { BOUNDS, HOUSES } from "./plan.js";
+import { layDoorPaths } from "./streets.js";
 import { buildTerrain } from "./terrain.js";
 
 export function buildTown() {
@@ -16,6 +17,7 @@ export function buildTown() {
     buildHarbour(grid);
     buildPlaces(grid);
     buildLighthouse(grid);
+    layDoorPaths(grid, houses);
     plant(grid, houses);
     return { grid, homes };
 }

@@ -137,13 +137,13 @@ function buildScene(grid) {
     scene.add(sun);
     scene.add(new THREE.HemisphereLight("#d9d4ee", "#a58a72", 2.1));
     const evening = new THREE.DirectionalLight("#ffc58a", 1.5);
-    evening.position.set(-220, 190, 90);
+    evening.position.set(-250, 190, 90);
     evening.castShadow = true;
     evening.shadow.mapSize.set(4096, 4096);
-    Object.assign(evening.shadow.camera, { left: -230, right: 230, top: 230, bottom: -230, near: 1, far: 700 });
+    Object.assign(evening.shadow.camera, { left: -270, right: 270, top: 270, bottom: -270, near: 1, far: 800 });
     evening.shadow.bias = -0.0006;
     evening.shadow.normalBias = 0.5;
-    evening.target.position.set(-90, 70, 0);
+    evening.target.position.set(-125, 70, 0);
     scene.add(evening, evening.target);
     const solid = new THREE.Mesh(buildGeometry(grid, ({ glows }) => !glows), new THREE.MeshLambertMaterial({ vertexColors: true }));
     solid.castShadow = true;

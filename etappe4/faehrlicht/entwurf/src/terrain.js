@@ -1,31 +1,21 @@
+import { naturalHeight, onHill } from "./coast.js";
 import { M } from "./materials.js";
-import { chance, hills, lerp, smoothstep } from "./noise.js";
-import { AREAS, HILL, LEVELS, MOLES, MOLE_HALF_WIDTH, MOLE_RADIUS, SEA_LEVEL, SQUARE, STAIRS, STREET_HALF_WIDTH, WEST_GATE, stairSpan, toPolar } from "./plan.js";
+import { chance, lerp, smoothstep } from "./noise.js";
+import { BOUNDS, HILL, LEVELS, MOLES, MOLE_HALF_WIDTH, MOLE_RADIUS, SEA_LEVEL, STAIRS, stairSpan, toPolar } from "./plan.js";
+import { levelAt, patch, reliefAt } from "./relief.js";
+import { surface } from "./streets.js";
+import { buildWalls } from "./walls.js";
 
 const DEGREES = 180 / Math.PI;
 const BLEND = 16;
 const SEABED = 50;
-const COAST_X = -10;
-const PARAPET_GAP = 2;
-const LAMP_EVERY = 11;
 const SOIL_DEPTH = 3;
-const WALL_THICKNESS = 1.6;
 const HILL_SLOPE = 7;
-const ROAD_HALF_WIDTH = 2.5;
 const PLANTED = 4;
+const ROCK = [M.rockDark, M.cliff, M.rock, M.cliff, M.stone];
+const FLIGHT = [M.step, M.pavingLight, M.step, M.paving];
 
-export function levelAt(x, z) {
-    const { radius, angle } = toPolar(x, z);
-    return LEVELS.findIndex((level) => radius >= level.inner && radius < level.outer && Math.abs(angle) <= level.reach);
-}
-
-function natural(x, z) {
-    const { radius } = toPolar(x, z);
-    const coast = COAST_X + 9 * hills(x, z, 34, 3) - Math.max(0, Math.abs(z) - 120) * 0.25;
-    const inland = Math.min(coast - x, radius - LEVELS[0].inner);
-    const height = 67 + 19 * smoothstep(radius, 90, 215) + 6 * hills(x, z, 46, 1) + 2 * hills(x, z, 17, 2);
-    return lerp(SEABED, height, smoothstep(inland, -8, 17));
-}
+const heights = new Map();
 
 function distanceToLevel(level, radius, angle) {
     const radial = Math.max(level.inner - radius, radius - level.outer, 0);
@@ -35,70 +25,35 @@ function distanceToLevel(level, radius, angle) {
 
 function townHeight(x, z) {
     const { radius, angle } = toPolar(x, z);
-    const near = LEVELS.map((level) => ({ level, distance: distanceToLevel(level, radius, angle) })).sort((a, b) => a.distance - b.distance)[0];
     if (radius < LEVELS[0].inner) {
         return SEABED;
     }
-    return lerp(near.level.ground, natural(x, z), smoothstep(near.distance, 0, BLEND));
+    const near = LEVELS.map((level) => ({ level, distance: distanceToLevel(level, radius, angle) })).sort((a, b) => a.distance - b.distance)[0];
+    return lerp(near.level.ground, naturalHeight(x, z), smoothstep(near.distance, 0, BLEND));
 }
 
-export function groundAt(x, z) {
-    const fromHill = Math.hypot(x - HILL.x, z - HILL.z);
-    const height = townHeight(x, z);
-    if (fromHill <= HILL.radius) {
+function measureGround(x, z) {
+    if (onHill(x, z)) {
         return HILL.ground;
     }
-    if (levelAt(x, z) < 0 && x < HILL.x) {
+    const index = levelAt(x, z);
+    if (index >= 0) {
+        return LEVELS[index].ground + reliefAt(x, z, index);
+    }
+    const height = townHeight(x, z);
+    if (x < HILL.x) {
+        const fromHill = Math.hypot(x - HILL.x, z - HILL.z);
         return Math.round(lerp(HILL.ground, height, smoothstep(fromHill, HILL.radius, HILL.radius + HILL_SLOPE * 3)));
     }
     return Math.round(height);
 }
 
-export function isStreet(x, z) {
-    const level = LEVELS[levelAt(x, z)];
-    if (!level) {
-        return false;
+export function groundAt(x, z) {
+    const key = (x - BOUNDS.west + 2) * 1024 + (z - BOUNDS.north + 2);
+    if (!heights.has(key)) {
+        heights.set(key, measureGround(x, z));
     }
-    const { radius } = toPolar(x, z);
-    const onSquare = level.id === "mittelstadt" && Math.abs(z) <= SQUARE.halfWidth;
-    const onAxis = Math.abs(z) <= 4 && radius < HILL.x * -1 - HILL.radius;
-    const onStairway = STAIRS.some((stair) => {
-        const lower = LEVELS[stair.lower];
-        const reachesUpper = level === LEVELS[stair.lower + 1] && radius < level.street;
-        const reachesLower = level === lower && radius > level.street;
-        return Math.abs(z - stair.z) <= stair.halfWidth && (reachesUpper || reachesLower);
-    });
-    return level.id === "kai" || onSquare || onAxis || onStairway || Math.abs(radius - level.street) <= STREET_HALF_WIDTH;
-}
-
-export function isWestRoad(x, z) {
-    if (x > WEST_GATE.x + 24 || x < -249) {
-        return false;
-    }
-    const bend = WEST_GATE.z + 10 * Math.sin((WEST_GATE.x - x) / 22);
-    return Math.abs(z - (x > WEST_GATE.x ? WEST_GATE.z : bend)) <= ROAD_HALF_WIDTH;
-}
-
-function surface(x, z, ground) {
-    if (ground < SEA_LEVEL) {
-        return M.sand;
-    }
-    if (isWestRoad(x, z)) {
-        return M.trail;
-    }
-    if (Math.hypot(x - HILL.x, z - HILL.z) <= HILL.radius) {
-        return Math.hypot(x - HILL.x, z - HILL.z) < 13 ? M.pavingWarm : M.grass;
-    }
-    if (isStreet(x, z)) {
-        return hills(x, z, 5, 8) > 0.35 ? M.pavingDark : M.paving;
-    }
-    if (AREAS.some((area) => area.id === "uebungshof" && Math.hypot(x - area.x, z - area.z) < area.radius)) {
-        return M.pavingWarm;
-    }
-    if (ground <= SEA_LEVEL + 1) {
-        return M.sand;
-    }
-    return hills(x, z, 15, 6) > 0.1 ? M.meadow : M.grass;
+    return heights.get(key);
 }
 
 export function buildTerrain(grid) {
@@ -106,13 +61,18 @@ export function buildTerrain(grid) {
     for (let z = north; z <= south; z++) {
         for (let x = west; x <= east; x++) {
             const ground = groundAt(x, z);
+            const index = levelAt(x, z);
+            const lowest = Math.min(...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dz]) => groundAt(x + dx, z + dz)));
             grid.fill(x, bottom, z, x, ground, z, M.cliff);
-            const inTown = levelAt(x, z) >= 0;
-            const steep = Math.max(...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dz]) => ground - groundAt(x + dx, z + dz)));
-            if (!inTown && steep < PLANTED) {
+            for (let y = Math.max(bottom, lowest); y <= ground; y++) {
+                grid.set(x, y, z, ROCK[patch(x, Math.floor(y / 2) * 2, z, 80, ROCK.length)]);
+            }
+            const steep = ground - lowest >= PLANTED;
+            if (!steep || index >= 0) {
                 grid.fill(x, ground - SOIL_DEPTH, z, x, ground, z, M.grass);
             }
-            grid.set(x, ground, z, surface(x, z, ground));
+            const relief = index >= 0 ? ground - LEVELS[index].ground : 0;
+            grid.set(x, ground, z, surface(x, z, { ground, relief, steep }));
             if (ground < SEA_LEVEL) {
                 grid.fill(x, ground + 1, z, x, SEA_LEVEL, z, M.water);
             }
@@ -122,40 +82,6 @@ export function buildTerrain(grid) {
     STAIRS.forEach((stair) => buildStair(grid, stair));
     buildHillStair(grid);
     MOLES.forEach((mole) => buildMole(grid, mole));
-}
-
-function nearStair(x, z, upper) {
-    return STAIRS.some((stair) => stair.lower + 1 === upper && Math.abs(z - stair.z) <= stair.halfWidth && x > -LEVELS[upper].inner - PARAPET_GAP);
-}
-
-/** Every step between two levels is held by a wall with a low parapet and lamps. */
-function buildWalls(grid) {
-    const { west, east, north, south } = grid.bounds;
-    for (let z = north; z <= south; z++) {
-        for (let x = west; x <= east; x++) {
-            const upper = levelAt(x, z);
-            if (upper < 0) {
-                continue;
-            }
-            const level = LEVELS[upper];
-            const { radius, angle } = toPolar(x, z);
-            if (radius - level.inner >= WALL_THICKNESS) {
-                continue;
-            }
-            const foot = upper === 0 ? SEABED : LEVELS[upper - 1].ground;
-            for (let y = foot; y <= level.ground; y++) {
-                grid.set(x, y, z, hills(x + z, y * 2, 5, 9) > 0.45 ? M.wallMoss : M.wall);
-            }
-            const edge = radius - level.inner < 1;
-            if (upper > 0 && edge && !nearStair(x, z, upper)) {
-                grid.set(x, level.ground + 1, z, M.step);
-                const along = Math.round((angle * radius) / DEGREES);
-                if (along % LAMP_EVERY === 0 && grid.get(x, level.ground + 2, z - 1) !== M.lamp && grid.get(x + 1, level.ground + 2, z) !== M.lamp) {
-                    grid.set(x, level.ground + 2, z, M.lamp);
-                }
-            }
-        }
-    }
 }
 
 /** The flight stands on the lower level in front of the wall, so no street is cut. */
@@ -168,7 +94,8 @@ function buildStair(grid, stair) {
         for (let x = west; x <= east; x++) {
             const descended = Math.max(0, x - (east - rise));
             const height = upper.ground - descended;
-            grid.fill(x, lower.ground, z, x, height, z, descended === 0 || descended === rise ? M.paving : M.step);
+            const worn = FLIGHT[patch(x, 0, z, 81, FLIGHT.length)];
+            grid.fill(x, lower.ground, z, x, height, z, Math.abs(z - stair.z) === stair.halfWidth ? M.wallLight : worn);
             grid.fill(x, height + 1, z, x, upper.ground + 4, z, M.air);
         }
     }
@@ -176,7 +103,8 @@ function buildStair(grid, stair) {
         const z = stair.z + side * (stair.halfWidth + 1);
         for (let x = west + 1; x < east; x++) {
             const height = upper.ground - Math.max(0, x - (east - rise));
-            grid.fill(x, lower.ground, z, x, height + 1, z, M.wall);
+            grid.fill(x, lower.ground, z, x, height, z, M.wall);
+            grid.set(x, height + 1, z, M.step);
         }
         grid.fill(east, lower.ground + 1, z, east, lower.ground + 2, z, M.step);
         grid.set(east, lower.ground + 3, z, M.lamp);

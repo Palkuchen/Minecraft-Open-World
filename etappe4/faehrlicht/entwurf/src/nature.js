@@ -4,7 +4,9 @@ import { M } from "./materials.js";
 import { chance, hills } from "./noise.js";
 import { AREAS, HILL, LEVELS, SEA_LEVEL, SHIPYARD, WEST_GATE } from "./plan.js";
 import { lampPost } from "./places.js";
-import { groundAt, isStreet, isWestRoad, levelAt } from "./terrain.js";
+import { isWestRoad } from "./coast.js";
+import { isStreet, levelAt } from "./relief.js";
+import { groundAt } from "./terrain.js";
 
 const CELL = 7;
 const WILD_TREES = 0.62;
@@ -41,7 +43,7 @@ function isFree(x, z, boxes) {
         return false;
     }
     for (const [dx, dz] of [[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]]) {
-        if (isStreet(x + dx, z + dz) || isWestRoad(x + dx, z + dz) || levelAt(x + dx, z + dz) !== levelAt(x, z)) {
+        if (isStreet(x + dx, z + dz) || isWestRoad(x + dx, z + dz) || levelAt(x + dx, z + dz) !== levelAt(x, z) || Math.abs(groundAt(x + dx, z + dz) - groundAt(x, z)) > 2) {
             return false;
         }
     }
@@ -81,4 +83,3 @@ function lightStreet(grid, level) {
         }
     }
 }
-
