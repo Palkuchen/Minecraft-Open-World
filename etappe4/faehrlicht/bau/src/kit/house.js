@@ -18,8 +18,11 @@ export function houseFrame(canvas, house) {
     return { frame: canvas.facing(door, origin), half: (width - 1) / 2, back: -(depth - 1) };
 }
 
-/** Walls, floors and roof of a home. The roof runs along the street, as in the draft along the longer side. */
-export function buildHouseShell(canvas, house) {
+/**
+ * Walls, floors and roof of a home. The roof runs along the street, as in the draft along the longer side.
+ * Between close neighbours the ends of a hull have to be shorter.
+ */
+export function buildHouseShell(canvas, house, { ends = 2 } = {}) {
     const { frame, half, back } = houseFrame(canvas, house);
     const style = STYLES[house.style];
     const { floors } = house;
@@ -39,7 +42,7 @@ export function buildHouseShell(canvas, house) {
     const roof = { z: back / 2, y: eaves, halfLength: half, halfWidth: deep, style };
     if (house.roof === "hull") {
         closeEnds(frame, roof, style, seed);
-        buildHullRoof(frame, roof);
+        buildHullRoof(frame, { ...roof, ends });
     } else {
         const beam = (across, up) => (across === 0 || up === 0 ? `${style.frame}[axis=y]` : pick(style.wall, across, up, seed));
         buildGableRoof(frame, { ...roof, wallAt: beam });
@@ -71,7 +74,12 @@ export function furnishHome({ frame, half, back, style, eaves, floors }, name) {
     bed(frame.facing("south", [half - 1, upstairs, back + 1]), wood, pick(["light_blue", "yellow", "white", "orange"], half, back, eaves));
     table(frame.facing("south", [half - 2, 0, -3]), wood, 1);
     chair(frame.facing("south", [half - 3, 0, -3]), wood, "west");
-    shelf(frame.facing("south", [floors > 1 ? -1 : 1, upstairs, back + 1]), wood, 2);
+    if (floors > 1) {
+        frame.set(-half + 1, upstairs + 1, -1, "barrel[facing=up]");
+        frame.set(-half + 2, upstairs + 1, -1, "potted_fern");
+    } else {
+        shelf(frame.facing("south", [1, 0, back + 1]), wood, 2);
+    }
     frame.set(half - 1, 1, -2, "barrel[facing=up]");
     frame.set(-half + 1, 1, -2, "composter[level=0]");
     frame.fill([-half + 1, eaves - 1, back / 2], [half - 1, eaves - 1, back / 2], `${style.frame}[axis=x]`);
@@ -88,6 +96,9 @@ function buildStair(frame, { half, back, wood }) {
         frame.set(x, step + 1, back + 1, `${wood}_stairs[facing=west]`);
         if (step > 0) {
             frame.set(x, FLOOR_HEIGHT, back + 1, step === FLOOR_HEIGHT - 1 ? `${wood}_stairs[facing=west]` : "air");
+        }
+        if (step === 1 || step === 2) {
+            frame.set(x, FLOOR_HEIGHT + 1, back + 2, `${wood}_fence`);
         }
         if (step > 1) {
             frame.set(x, step, back + 1, `${wood}_stairs[facing=east,half=top]`);

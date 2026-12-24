@@ -40,7 +40,9 @@ function walls(part, house) {
 
 function eaves(part, house) {
     const { ground } = LEVELS[house.level];
-    return box(part, plot(house), ground + 1, ground + HOUSE_HEIGHT);
+    const { west, east, north, south } = footprint(house);
+    const distance = (x, z) => Math.max(west - x, x - east, north - z, z - south);
+    return { ...box(part, plot(house), ground + 1, ground + HOUSE_HEIGHT), distance };
 }
 
 const partOf = (house) => PART_OF_HOUSE[house.id] ?? (SAMPLE_HOMES.includes(house) ? "musterhaus" : "wohnhaeuser");
@@ -90,8 +92,15 @@ function zonesNear(x, z) {
     return tiles.get(key);
 }
 
+/** Between two houses the nearer one owns the ground. */
 export function ownerAt(x, y, z) {
-    return zonesNear(x, z).find((zone) => zone.holds(x, y, z))?.part ?? BASE;
+    const near = zonesNear(x, z);
+    const first = near.find((zone) => zone.holds(x, y, z));
+    if (!first?.distance) {
+        return first?.part ?? BASE;
+    }
+    const nearest = near.filter((zone) => zone.distance && zone.holds(x, y, z)).reduce((a, b) => (b.distance(x, z) < a.distance(x, z) ? b : a));
+    return nearest.part;
 }
 
 /** The boxes around everything a part owns, for pictures and checks. */
