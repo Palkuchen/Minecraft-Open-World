@@ -3,7 +3,7 @@ import { DIRECTIONS, isSturdy } from "./block-data.js";
 const SIDES = ["north", "east", "south", "west"];
 const OPPOSITE = { north: "south", south: "north", east: "west", west: "east" };
 const LEFT = { north: "west", west: "south", south: "east", east: "north" };
-const BURIES_GRASS = (state) => state.opaque || (state.name.endsWith("_slab") && state.properties.type !== "top") || (state.name.endsWith("_stairs") && state.properties.half === "bottom");
+const BURIES_GRASS = (state) => (state.opaque && !state.name.endsWith("_leaves")) || (state.name.endsWith("_slab") && state.properties.type !== "top") || (state.name.endsWith("_stairs") && state.properties.half === "bottom");
 const TURNS_TO_DIRT = new Set(["grass_block", "podzol", "mycelium", "dirt_path", "farmland"]);
 
 /** Works out what the game would work out when a player builds: joined fences, corner stairs, dirt under stone. */
