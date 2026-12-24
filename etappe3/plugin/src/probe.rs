@@ -1,6 +1,6 @@
-//! Commands for trying out the combat. Only operators may use them.
+//! Commands for trying out the combat. Only operators may use them, unless the server opens them to everyone.
 
-use std::sync::Arc;
+use std::{env, sync::Arc};
 
 use pumpkin_plugin_api::{
     Context, Player, Server, TextComponent,
@@ -18,6 +18,8 @@ use crate::{
 
 const COMMAND: &str = "probe";
 const PERMISSION: &str = "combat-plugin:probe";
+/// Set to `true` on servers where every player is an invited guest.
+const FOR_EVERYONE: &str = "PROBE_FOR_EVERYONE";
 const SPAWN_DISTANCE: f64 = 8.0;
 const FULL_FOOD: u8 = 20;
 /// Without a name, the command summons the first one.
@@ -42,7 +44,7 @@ pub async fn register(context: &Context, combat: &Arc<Combat>) -> Result<(), Str
     context.register_permission(&Permission {
         node: PERMISSION.into(),
         description: "Try out the combat".into(),
-        default: PermissionDefault::Op(PermissionLevel::Two),
+        default: who_may_probe(),
         children: Vec::new(),
     })?;
     let step = |step| ProbeCommand {
@@ -60,6 +62,14 @@ pub async fn register(context: &Context, combat: &Arc<Combat>) -> Result<(), Str
         .then(CommandNode::literal("boss").execute(step(Step::EnterRoom)));
     context.register_command(command, PERMISSION.into()).await;
     Ok(())
+}
+
+fn who_may_probe() -> PermissionDefault {
+    if env::var(FOR_EVERYONE).is_ok_and(|value| value == "true") {
+        PermissionDefault::Allow
+    } else {
+        PermissionDefault::Op(PermissionLevel::Two)
+    }
 }
 
 impl CommandHandler for ProbeCommand {

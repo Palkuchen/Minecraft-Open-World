@@ -1,3 +1,4 @@
+mod access;
 mod arena;
 mod battlefield;
 mod boss;
@@ -60,6 +61,7 @@ impl Default for ScenarioOptions {
 
 pub async fn run(name: &str, options: &ScenarioOptions) -> Result<Report> {
     match name {
+        "access" => access::run(options).await,
         "combat" => combat::run(options).await,
         "boss" => boss::run(options).await,
         "duel" => duel::run(options).await,

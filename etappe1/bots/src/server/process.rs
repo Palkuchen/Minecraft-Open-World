@@ -35,12 +35,23 @@ impl TestServer {
         port: u16,
         plugins: &[&Path],
     ) -> Result<Self> {
+        let address = format!("127.0.0.1:{port}");
+        Self::start_configured(binary, dir, &address, plugins, &config(&address)).await
+    }
+
+    /** The configuration has to name the same address. */
+    pub async fn start_configured(
+        binary: &Path,
+        dir: &Path,
+        address: &str,
+        plugins: &[&Path],
+        config: &str,
+    ) -> Result<Self> {
         if dir.exists() {
             fs::remove_dir_all(dir)?;
         }
         install_plugins(&dir.join(PLUGIN_DIR), plugins)?;
-        let address = format!("127.0.0.1:{port}");
-        fs::write(dir.join(CONFIG_FILE), config(&address))?;
+        fs::write(dir.join(CONFIG_FILE), config)?;
 
         let log_path = dir.join(LOG_FILE);
         let log = fs::File::create(&log_path)?;
@@ -58,7 +69,7 @@ impl TestServer {
             child,
             stdin,
             log_path,
-            address,
+            address: address.to_owned(),
         };
         server.wait_until_ready().await?;
         Ok(server)
@@ -66,6 +77,11 @@ impl TestServer {
 
     pub fn address(&self) -> &str {
         &self.address
+    }
+
+    /** Where the server keeps its files. */
+    pub fn dir(&self) -> &Path {
+        self.log_path.parent().unwrap_or(&self.log_path)
     }
 
     pub fn pid(&self) -> u32 {
