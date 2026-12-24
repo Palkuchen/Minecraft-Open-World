@@ -1,36 +1,34 @@
 use combat_rules::fighter::Weapon;
 use pumpkin_plugin_api::{
     Attribute, AttributeModifier, AttributeModifierSlot, ItemAttributeModifier, ItemStack,
-    ItemStackExt, ModifierOperation, PersistentDataHolder, Player, TextComponent, common::Hand,
-    text::NamedColor,
+    ItemStackExt, ModifierOperation, PersistentDataHolder, Player, common::Hand,
+    host::data_components::DataComponent,
 };
+
+use super::weapon_text;
 
 const NAMESPACE: &str = "combat";
 const WEAPON_KEY: &str = "weapon";
-const DODGE_HINTS: [&str; 2] = [
-    "Nebenhand-Taste (F): Abstoß in Laufrichtung.",
-    "Ein Treffer, der beim Abstoß ins Leere geht, öffnet einen Konter.",
-];
 const TICKS_PER_SECOND: f64 = 20.0;
 /// What a player has without any item.
 const BARE_ATTACK_SPEED: f64 = 4.0;
 const BARE_REACH: f64 = 3.0;
 /// The only name under which Pumpkin counts the attack speed of an item.
 const SPEED_MODIFIER: &str = "minecraft:base_attack_speed";
+/// Minecraft's own lines about a weapon, in the format of the network protocol: split lines, show
+/// the tooltip, hide two components, unbreakable (4) and attribute modifiers (16).
+const HIDDEN_LINES: [u8; 5] = [1, 0, 2, 4, 16];
 const REACH_MODIFIER: &str = "combat:reach";
 
 pub async fn create(key: &str, weapon: &Weapon) -> ItemStack {
     let item = ItemStack::of(&weapon.look, 1);
-    let name = TextComponent::text(&weapon.name)
-        .color_named(NamedColor::Gold)
-        .italic(false);
-    item.set_custom_name(Some(name)).await;
-    let hints = std::iter::once(weapon.hint.as_str()).chain(DODGE_HINTS);
-    item.set_lore(hints.map(TextComponent::text).collect())
-        .await;
+    item.set_custom_name(Some(weapon_text::name(weapon))).await;
+    item.set_lore(weapon_text::description(weapon)).await;
     item.set_unbreakable(true).await;
     // The client draws the charge at the crosshair and limits the reach with these two.
-    item.clear_attribute_modifiers().await;
+    for attribute in [Attribute::AttackDamage, Attribute::AttackSpeed] {
+        item.remove_attribute_modifiers(attribute).await;
+    }
     let speed = TICKS_PER_SECOND / weapon.recovery as f64 - BARE_ATTACK_SPEED;
     item.add_attribute_modifier(in_hand(Attribute::AttackSpeed, SPEED_MODIFIER, speed))
         .await;
@@ -41,6 +39,8 @@ pub async fn create(key: &str, weapon: &Weapon) -> ItemStack {
         reach,
     ))
     .await;
+    item.set_component(DataComponent::TooltipDisplay, HIDDEN_LINES.into())
+        .await;
     item.set_string(NAMESPACE, WEAPON_KEY, key).await;
     item
 }
