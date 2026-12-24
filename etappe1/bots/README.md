@@ -34,6 +34,22 @@ Die Server laufen auf dem Zielrechner, die Bots auf einem anderen. Die Ports ble
 
 `measure.py` hält 100 Wüstenzombies pro Ebene am Leben, schützt die Bots durch Effekte und schreibt alle 5 Sekunden Tickzeit, CPU und RAM jedes Teils in die CSV-Datei. Jeder Lauf braucht einen neuen Namen oder frische Welten.
 
+### Ergebnis auf dem vServer, 24.12.2026
+
+4 KVM-Kerne, 8 GB RAM. Je 2 Stunden mit 20 Bots, 100 Monstern pro Ebene und rund 480 Portalwechseln, Bots auf einem anderen Rechner.
+
+| | Grenze der Spec | Pumpkin 0.3.0 | Pumpkin `55df667f` |
+|---|---|---|---|
+| Zeit pro Tick, Mittel (A / B) | 25 ms | 6,4 / 6,2 ms | 6,5 / 6,3 ms |
+| Fenster aus 100 Ticks mit P99 über 50 ms (A / B, von 1432) | siehe unten | 3 / 3 | 3 / 3 |
+| RAM aller Teile, höchster Wert | 6 GB | 1,55 GB | 0,95 GB |
+| RAM in der letzten Stunde | nicht steigend | rund 330 MB mehr | rund 13 MB mehr |
+
+- Die Spec erlaubt 1 % der Ticks über 50 ms. Das schlechteste Fenster hatte ein P99 von 63 ms, kein Fenster ein P95 über 50 ms.
+- Pumpkin 0.3.0 behält nach jedem Verlassen eines Servers rund 1 MB ([Issue 4048](https://github.com/Pumpkin-MC/Pumpkin/issues/4048)). `55df667f` ist drei Commits neuer und enthält die [Korrektur](https://github.com/Pumpkin-MC/Pumpkin/pull/4921).
+- In beiden Läufen meldete der Testbot verpasste Portale. Ursache waren Bots, die Monstern durch das Portal oder weit weg gefolgt waren. Das ist in `raid` behoben.
+- Pumpkin ließ sich auf dem vServer nicht bauen, weil der Arbeitsspeicher nicht reicht. Verwendet wurden die offiziellen Programme.
+
 ## Echter Client mit Bildern
 
     python3 client/fetch_client.py 26.4 CLIENT_ORDNER     # einmalig, lädt von Mojang

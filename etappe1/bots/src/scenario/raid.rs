@@ -23,6 +23,7 @@ use crate::{
 const ARENA_CENTER: Vec3 = Vec3::new(40.5, 64.0, 0.5);
 const ARENA_RADIUS: f32 = 15.0;
 const JOIN_INTERVAL: Duration = Duration::from_millis(500);
+const MAX_STRAY: f64 = 60.0;
 const WALK_TIMEOUT: Duration = Duration::from_secs(60);
 const PATH_STOP_TIME: Duration = Duration::from_millis(500);
 const RETRY_PAUSE: Duration = Duration::from_secs(1);
@@ -102,6 +103,8 @@ impl Raider {
 
     async fn play(mut self, started: Instant, duration: Duration) -> Outcome {
         while started.elapsed() < duration && self.bot.counts().disconnected.is_none() {
+            // Azalea would otherwise apply the end of the last walk to the next one.
+            sleep(PATH_STOP_TIME).await;
             let step = if self.plan.side_at(started.elapsed()) == self.side() {
                 let until = self.plan.next_swap(started.elapsed()).min(duration);
                 self.fight(started + until).await
@@ -136,10 +139,12 @@ impl Raider {
             .walk_to(ARENA_CENTER, ARENA_RADIUS, WALK_TIMEOUT)
             .await?;
         let mut fighter = Fighter::new(&self.bot);
-        // A chase can lead through the portal by accident.
+        // A chase can lead through the portal by accident, or too far away to be back in time.
         let arrivals = self.bot.counts().arrivals;
         fighter
-            .fight_until(deadline, |bot| bot.counts().arrivals > arrivals)
+            .fight_until(deadline, |bot| {
+                bot.counts().arrivals > arrivals || has_strayed(bot)
+            })
             .await?;
         self.outcome.hits += fighter.hits;
         Ok(())
@@ -150,8 +155,6 @@ impl Raider {
             LevelSide::A => PORTAL_A,
             LevelSide::B => PORTAL_B,
         };
-        // Azalea would otherwise apply the end of the last walk to this one.
-        sleep(PATH_STOP_TIME).await;
         let before = self.bot.counts();
         self.bot.start_walk_onto(portal);
         self.bot
@@ -180,6 +183,11 @@ impl Raider {
         println!("{line}");
         self.outcome.problems.push(line);
     }
+}
+
+fn has_strayed(bot: &TestBot) -> bool {
+    bot.position()
+        .is_ok_and(|position| position.distance_to(ARENA_CENTER) > MAX_STRAY)
 }
 
 fn summarize(report: &mut Report, outcomes: &[Outcome], duration: Duration) {
