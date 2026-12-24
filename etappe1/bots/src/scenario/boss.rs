@@ -7,7 +7,10 @@ use tokio::time::{Instant, sleep};
 
 use super::{
     ScenarioOptions,
-    duel::stage::{CENTER, Stage},
+    duel::{
+        foe::Foe,
+        stage::{CENTER, Stage},
+    },
 };
 use crate::{
     bot::{BotGroup, Duelist, Fighter, KEEL_BLADE, Tactics, TestBot},
@@ -16,8 +19,11 @@ use crate::{
 
 /** Groups run at the same time on neighbouring ports. */
 const PORT: u16 = 25704;
-const BOSS: &str = "testboss";
-const BODY: &str = "ravager";
+const BOSS: Foe = Foe {
+    name: "Testboss",
+    key: "testboss",
+    body: "ravager",
+};
 const SELECTOR: &str = "@e[tag=enemy.testboss,limit=1]";
 const GROUP_SIZES: [usize; 3] = [2, 4, 8];
 /** Health for two, four and eight players: 0.4 more of the base for every player after two. */
@@ -57,7 +63,7 @@ fn port_for(group: Option<usize>) -> Result<u16> {
 async fn check_stander(stage: &mut Stage, report: &mut Report) -> Result<()> {
     let address = stage.server.address().to_owned();
     let bot = stage.enter("Stander", &address).await?;
-    stage.summon(BOSS, BODY, CENTER + Vec3::new(2.5, 0.0, 0.0))?;
+    stage.summon(BOSS, CENTER + Vec3::new(2.5, 0.0, 0.0))?;
     bot.wait_for("boss", APPEAR_TIMEOUT, |bot| !is_over(bot))
         .await?;
     let started = Instant::now();
@@ -99,7 +105,7 @@ async fn check_group(
         bots.push(bot);
     }
     let phases_before = phases_seen(stage)?;
-    stage.summon(BOSS, BODY, CENTER)?;
+    stage.summon(BOSS, CENTER)?;
     sleep(START_TIME).await;
     let full = stage.full_health_of(SELECTOR).await?;
     let started = Instant::now();
@@ -151,7 +157,7 @@ async fn check_group(
 }
 
 fn is_over(bot: &TestBot) -> bool {
-    Fighter::nearest_monster(bot).is_ok_and(|monster| monster.is_none())
+    Fighter::nearest_creature(bot).is_ok_and(|monster| monster.is_none())
 }
 
 fn phases_seen(stage: &Stage) -> Result<usize> {

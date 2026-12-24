@@ -4,6 +4,7 @@ use azalea::Vec3;
 use eyre::Result;
 use tokio::time::sleep;
 
+use super::foe::Foe;
 use crate::{
     bot::{BotGroup, TestBot},
     scenario::{
@@ -77,10 +78,11 @@ impl Stage {
         self.server.command(&format!("tp {} {x} {y} {z}", bot.name))
     }
 
-    pub fn summon(&mut self, enemy: &str, body: &str, place: Vec3) -> Result<()> {
+    pub fn summon(&mut self, foe: Foe, place: Vec3) -> Result<()> {
         let Vec3 { x, y, z } = place;
+        let Foe { key, body, .. } = foe;
         self.server.command(&format!(
-            "summon minecraft:{body} {x} {y} {z} {{Tags:[\"enemy.{enemy}\"],IsBaby:0b}}"
+            "summon minecraft:{body} {x} {y} {z} {{Tags:[\"enemy.{key}\"],IsBaby:0b}}"
         ))
     }
 

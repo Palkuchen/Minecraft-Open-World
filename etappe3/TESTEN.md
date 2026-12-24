@@ -48,6 +48,14 @@ Nach einem Tod auf „Wiederbeleben“ klicken. Die Waffe bleibt.
 4. Kombo: zu schnell, zu langsam oder passt?
 5. Gab es einen Treffer, der sich unfair angefühlt hat? Welcher?
 
+## Drei Gegner vergleichen
+
+`/probe gegner schlicklaeufer`, `/probe gegner tranwerfer` und `/probe gegner pollerknecht`, erst einzeln, dann gern gemischt.
+
+1. Kämpft man gegen jeden wirklich anders?
+2. Nervt der Tranwerfer, weil er wegläuft, oder macht das Jagen Spaß?
+3. Ist beim Pollerknecht klar, wann man zuschlagen kann?
+
 ## Drei Waffen vergleichen
 
 `/probe waffen` legt alle drei in die ersten Plätze der Schnellleiste. Mit jeder ein- oder zweimal `/probe gegner` besiegen.
@@ -62,6 +70,6 @@ Nach einem Tod auf „Wiederbeleben“ klicken. Die Waffe bleibt.
 
 - Waffen: `weapons/`, eine Datei pro Waffe
 - Abstoß, Ausdauer, Konter: `rules/src/fighter/catalog.rs`
-- Gegner: `enemies/schlicklaeufer.toml`
+- Gegner: `enemies/`, eine Datei pro Gegner
 
 Danach `setup.sh` erneut ausführen, das dauert dann nur kurz.

@@ -1,6 +1,6 @@
 # Kampfsystem
 
-Erster spielbarer Kern von Etappe 3: drei Waffen, ein Ausweichschritt, ein normaler Gegner. Permadeath ist hier aus, die Figur verliert beim Tod nichts. Ein Testboss prüft die Technik für Gruppen und Phasen.
+Erster spielbarer Kern von Etappe 3: drei Waffen, ein Ausweichschritt, drei normale Gegner. Permadeath ist hier aus, die Figur verliert beim Tod nichts. Ein Testboss prüft die Technik für Gruppen und Phasen.
 
 **Selbst ausprobieren:** [TESTEN.md](TESTEN.md), etwa 10 Minuten mit normalem Client.
 
@@ -16,6 +16,16 @@ Erster spielbarer Kern von Etappe 3: drei Waffen, ein Ausweichschritt, ein norma
 | Schaden pro Sekunde im Takt | 12,6 | 11,7 | 10,8 |
 
 Wer näher heranmuss, macht etwas mehr Schaden und kann öfter ausweichen. Tests achten darauf, dass das so bleibt.
+
+## Gegner
+
+| | Schlickläufer | Tranwerfer | Pollerknecht |
+|---|---|---|---|
+| Spielweise | bleibt dran, springt heran | hält Abstand, wirft, ist aus der Nähe schwach | schwer und langsam, lässt sich kaum wegstoßen |
+| Leben | 40 | 28 | 60 |
+| Übt | Fächer und Sprungbahn | Kreis unter den eigenen Füßen | Schlag rundherum und schmale Bahn |
+
+Jeder zeigt Angriffe, die später beim Boss vorkommen. Wer alle drei kennt, hat beim Boss nichts völlig Neues vor sich.
 
 ## Aufbau
 
@@ -33,6 +43,7 @@ Wer näher heranmuss, macht etwas mehr Schaden und kann öfter ausweichen. Tests
     cargo test -p combat-rules
     cd etappe1/bots
     cargo run -- duel --rounds 5 --pumpkin PFAD
+    cargo run -- foes --rounds 5 --pumpkin PFAD
     cargo run -- weapons --rounds 3 --pumpkin PFAD
     cargo run -- boss --pumpkin PFAD                      # oder nur eine Gruppe: --group 4
     PUMPKIN=PFAD client/film_combat.sh CLIENT_ORDNER AUSGABE
@@ -49,6 +60,8 @@ Wer näher heranmuss, macht etwas mehr Schaden und kann öfter ausweichen. Tests
 | Vorwarnung bei 100 ms Ping | Kürzeste 1242 ms, verlangt sind 800 ms. Kein Treffer ohne Markierung. |
 | Alle drei Waffen | Kombo und Reichweite wie beschrieben, der ausweichende Bot gewinnt mit jeder. Kämpfe dauern 6 bis 8 Sekunden. Ein Waffenwechsel spart keine Wartezeit. |
 | Gegner zwischen zwei Angriffen | Steht höchstens 1 Sekunde still, umkreist danach den Spieler und bleibt dabei im Blickfeld (höchstens 79 Grad gedreht) |
+| Tranwerfer | Ausweichender Bot gewinnt 10 von 10 ohne Schaden, 4 bis 7 Sekunden pro Kampf, kürzeste Vorwarnung 1379 ms |
+| Pollerknecht | Ausweichender Bot gewinnt 10 von 10 ohne Schaden, 11 bis 12 Sekunden pro Kampf, kürzeste Vorwarnung 1485 ms |
 | Testboss mit 2, 4 und 8 Bots, einer geht mittendrin | Besiegt, beide Phasenwechsel, keine Tode |
 | Testboss gegen einen stehenden Bot | Bot verliert nach rund 11 Sekunden |
 

@@ -5,7 +5,7 @@ use eyre::Result;
 use tokio::time::{Instant, sleep};
 
 use super::{
-    NORMAL_ENEMY,
+    foe::Foe,
     stage::{CENTER, Stage},
 };
 use crate::{
@@ -24,9 +24,9 @@ const WIDEST_TURN: f64 = 100.0;
 const MIN_ATTACKS: usize = 4;
 
 /** Outside of its announced attacks, how long does the enemy stand still and how far around does it go? */
-pub async fn check(stage: &mut Stage, bot: &TestBot, report: &mut Report) -> Result<()> {
+pub async fn check(stage: &mut Stage, bot: &TestBot, foe: Foe, report: &mut Report) -> Result<()> {
     stage.prepare(bot, CENTER).await?;
-    stage.summon(NORMAL_ENEMY, "husk", CENTER + Vec3::new(6.0, 0.0, 0.0))?;
+    stage.summon(foe, CENTER + Vec3::new(6.0, 0.0, 0.0))?;
     let started = Instant::now();
     let mut next_heal = started;
     let mut resting_since = started;
@@ -44,7 +44,7 @@ pub async fn check(stage: &mut Stage, bot: &TestBot, report: &mut Report) -> Res
             stage.heal(bot)?;
             next_heal = now + HEAL_INTERVAL;
         }
-        let Some(enemy) = Fighter::nearest_monster(bot)? else {
+        let Some(enemy) = Fighter::nearest_creature(bot)? else {
             resting_since = now;
             continue;
         };
@@ -71,7 +71,7 @@ pub async fn check(stage: &mut Stage, bot: &TestBot, report: &mut Report) -> Res
         longest = longest.max(now - resting_since);
     }
     report.check(
-        "the enemy keeps moving between its attacks",
+        &format!("{} keeps moving between its attacks", foe.name),
         attacks >= MIN_ATTACKS && longest <= LONGEST_REST && widest <= WIDEST_TURN,
         format!(
             "{attacks} attacks, stood still for {} ms at most, walked {walked:.0} blocks, turned {widest:.0} degrees around the bot at most",

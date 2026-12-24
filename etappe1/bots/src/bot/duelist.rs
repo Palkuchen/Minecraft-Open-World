@@ -79,7 +79,7 @@ impl<'a> Duelist<'a> {
             self.leave(mark, position)?;
             return Ok(());
         }
-        let Some(enemy) = Fighter::nearest_monster(self.bot)? else {
+        let Some(enemy) = Fighter::nearest_creature(self.bot)? else {
             self.bot.client.walk(WalkDirection::None);
             return Ok(());
         };

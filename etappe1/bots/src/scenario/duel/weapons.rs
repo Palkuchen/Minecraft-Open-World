@@ -4,7 +4,9 @@ use eyre::Result;
 use tokio::time::sleep;
 
 use super::{
-    contest, moves,
+    contest::{self, Contest},
+    foe::SILT_RUNNER,
+    moves,
     stage::{CENTER, Stage},
 };
 use crate::{
@@ -33,9 +35,12 @@ pub async fn run(options: &ScenarioOptions) -> Result<Report> {
         contest::check_dodger(
             &mut stage,
             &bot,
-            arms,
+            Contest {
+                foe: SILT_RUNNER,
+                arms,
+                rounds: options.rounds,
+            },
             arms.name,
-            options.rounds,
             &mut report,
         )
         .await?;
