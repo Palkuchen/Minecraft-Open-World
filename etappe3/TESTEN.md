@@ -1,6 +1,6 @@
 # Kampfgefühl ausprobieren
 
-Dauert etwa 10 Minuten, allein, mit normalem Minecraft 26.4. Getestet wird nur das **Gefühl** von Waffen, Ausweichen und einem Gegner. Zahlen, Namen und Aussehen sind Startwerte. Sterben kostet hier nichts.
+Dauert etwa 20 Minuten, mit normalem Minecraft 26.4. Getestet wird nur das **Gefühl** von Waffen, Fähigkeiten und Gegnern. Zahlen, Namen und Aussehen sind Startwerte. Sterben kostet hier nichts.
 
 ## Vorher, einmalig
 
@@ -74,7 +74,7 @@ Zwei Gegner aufstellen und beide mit einer Welle erwischen.
 
 ## Testboss, zu zweit oder mit mehr
 
-Alle bekommen mit `/probe waffen` ihre Waffen und stellen sich nah zusammen. Einer gibt `/probe boss` ein. Der Boss ist ein Platzhalter ohne eigenes Aussehen, es geht nur um den Kampf. Den Befehl darf nur, wer Operator ist. Freunde brauchen dafür `/op NAME`.
+Alle bekommen mit `/probe waffen` ihre Waffen und stellen sich nah zusammen. Einer gibt `/probe boss` ein. Der Boss ist ein Platzhalter ohne eigenes Aussehen, es geht nur um den Kampf. Allein kann man ihn sich auch ansehen, er ist aber für mindestens zwei gedacht. Der Testserver ist bisher nur vom eigenen Rechner aus erreichbar, für Freunde fehlt noch ein sicherer Weg dorthin. Den Befehl darf nur, wer Operator ist. Freunde brauchen dafür `/op NAME`.
 
 1. Ist er zu mehreren schaffbar, und fühlt er sich fair an?
 2. Merkt man, wann eine neue Phase beginnt?
