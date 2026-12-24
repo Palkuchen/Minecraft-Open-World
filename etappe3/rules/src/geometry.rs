@@ -65,7 +65,7 @@ impl Direction {
         }
     }
 
-    fn turned(self, radians: f64) -> Self {
+    pub(crate) fn turned(self, radians: f64) -> Self {
         let (sin, cos) = radians.sin_cos();
         let left = self.left();
         Self {

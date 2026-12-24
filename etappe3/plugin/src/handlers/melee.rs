@@ -74,6 +74,7 @@ impl EventHandler<EntityKnockbackByEntityEvent> for Handler {
         match strength {
             None => return,
             Some(Some(strength)) => {
+                let strength = strength * self.0.enemies.push_share(push.entity_id);
                 push.x *= strength;
                 push.y *= strength.min(1.0);
                 push.z *= strength;

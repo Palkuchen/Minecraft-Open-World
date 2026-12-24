@@ -1,6 +1,6 @@
 # Etappe 3: Schnittstellen S5 und S6
 
-Stand 24.12.2026, Entwurf 1. Beide Schnittstellen sind in `rules` umgesetzt und werden dort von Tests benutzt. Ändern darf sie nur, wer zusammenführt (Spec 9.3).
+Stand 24.12.2026, Entwurf 2 (Bewegung zwischen den Angriffen). Beide Schnittstellen sind in `rules` umgesetzt und werden dort von Tests benutzt. Ändern darf sie nur, wer zusammenführt (Spec 9.3).
 
 ## Grundsätze
 
@@ -41,6 +41,7 @@ In jedem Tick ruft der Server `update(now, senses)` auf. `Senses` enthält die e
 | Aktion | Was der Server tut |
 |---|---|
 | `Approach(point)` | Dorthin laufen |
+| `Prowl { goal, watched, pace }` | Zwischen zwei Angriffen um den Spieler kreisen und ihn dabei ansehen |
 | `Announce { attack, areas, strike_at }` | Stehen bleiben, Flächen markieren, Warnton abspielen |
 | `Strike { attack, areas }` | Markierung entfernen, Schlag zeigen, bei `lunge` nach vorn springen |
 | `Hit { attack, victims }` | Für jeden Getroffenen `Fighter::defend` fragen und danach Schaden anwenden |
@@ -51,6 +52,7 @@ In jedem Tick ruft der Server `update(now, senses)` auf. `Senses` enthält die e
 
 - Auf jedes `Announce` folgt genau ein `Strike` mit denselben Flächen, frühestens zum angekündigten Tick. Stirbt der Gegner vorher, räumt der Server die Markierung weg.
 - `Hit` kommt 2 Ticks nach `Strike` und nur für Spieler, die beim Schlag und auch jetzt noch in der Fläche stehen. Wer auf dem eigenen Bildschirm gerade noch draußen war, wird nicht wegen des Pings getroffen.
+- `push_share()` sagt, welcher Anteil eines Stoßes den Gegner bewegt. Während einer Ankündigung ist er 0, damit Gegner und Markierung zusammenbleiben.
 - `Area::outline()` liefert genau den Rand, nach dem `Area::contains()` entscheidet. Was man sieht, ist auch das, was trifft.
 
 ### Gruppen: `Group`
@@ -67,6 +69,8 @@ Eine Datei pro Gegner in `enemies/*.toml`. Neue Gegner aus vorhandenen Formen br
 | `body` | Minecraft-Mob, der das Aussehen liefert |
 | `health`, `speed` | Leben und Lauftempo, 1.0 ist normal |
 | `sight`, `leash` | Sichtweite, größte Entfernung vom Startpunkt |
+| `firmness` | Anteil jedes Stoßes, dem der Gegner standhält, 0 bis 1, optional |
+| `prowl` | Verhalten zwischen zwei Angriffen, optional: `breather` ist die Verschnaufpause in Ticks, danach umkreist er sein Ziel im Abstand `distance` mit dem Anteil `pace` seines Lauftempos. Ohne die Angabe bleibt er stehen. |
 | `[group]` | Nur Bosse: `players` und `health_per_extra_player` |
 | `[[phases]]` | `from_health` ist der Lebensanteil, ab dem die Phase beginnt. Die erste beginnt bei 1.0. |
 
@@ -79,7 +83,7 @@ Angriffe stehen als `[[phases.attacks]]` unter ihrer Phase und wechseln sich in 
 | `aim` | `from_enemy`: Fläche beginnt beim Gegner. `at_target`: Kreis um den Spieler. |
 | `nearest`, `furthest` | Entfernung, in der der Angriff gewählt wird |
 | `wind_up` | Dauer der Ankündigung in Ticks, mindestens 18 |
-| `recovery` | Pause danach in Ticks, die Gelegenheit zum Zuschlagen |
+| `recovery` | Zeit danach bis zum nächsten Angriff in Ticks, die Gelegenheit zum Zuschlagen |
 | `damage`, `knockback` | Schaden und Rückstoß vom Gegner weg |
 | `lunge` | Sprung des Gegners nach vorn in Blöcken, optional |
 | `marks` | `players_per_extra_mark`: je so viele weitere Spieler eine zusätzliche Fläche, optional |

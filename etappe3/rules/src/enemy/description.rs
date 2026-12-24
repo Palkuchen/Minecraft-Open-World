@@ -20,8 +20,25 @@ pub struct Description {
     pub sight: f64,
     /// The enemy never follows anybody further than this from where it started.
     pub leash: f64,
+    /// Share of every push the enemy resists. While it announces an attack it resists all of it.
+    #[serde(default)]
+    pub firmness: f64,
+    /// How it moves between two attacks. Without this it stands still.
+    pub prowl: Option<Prowl>,
     pub group: Option<GroupScaling>,
     pub phases: Vec<Phase>,
+}
+
+/// Between two attacks the enemy catches its breath and then circles around its target.
+#[derive(Clone, Copy, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Prowl {
+    /// How long it stands still after a strike. This is the best moment to strike back.
+    pub breather: Tick,
+    /// Distance to the target it tries to keep.
+    pub distance: f64,
+    /// Share of its usual speed.
+    pub pace: f64,
 }
 
 /// Bosses only: health for a group of `players`, more for every further player.
@@ -98,6 +115,8 @@ pub enum DescriptionError {
     Syntax(#[from] toml::de::Error),
     #[error("health, speed, sight and leash must be positive")]
     Body,
+    #[error("firmness must lie between 0 and 1, and circling needs a distance and a pace")]
+    Movement,
     #[error("the group needs at least one player and no negative health")]
     Group,
     #[error("phases must start with 1.0 and then go down")]
@@ -122,6 +141,11 @@ impl Description {
         let body = [self.health, self.speed, self.sight, self.leash];
         if body.iter().any(|value| *value <= 0.0) {
             return Err(DescriptionError::Body);
+        }
+        let is_stuck =
+            |prowl: Prowl| prowl.breather < 0 || prowl.distance <= 0.0 || prowl.pace <= 0.0;
+        if !(0.0..=1.0).contains(&self.firmness) || self.prowl.is_some_and(is_stuck) {
+            return Err(DescriptionError::Movement);
         }
         if self
             .group

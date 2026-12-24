@@ -32,6 +32,7 @@ Erster spielbarer Kern von Etappe 3: eine Waffe, ein Ausweichschritt, ein normal
 | Ausweichender Bot gegen den Gegner | 5 von 5 Siegen ohne Schaden, ebenso mit 100 ms Ping. 5 bis 12 Sekunden pro Kampf. |
 | Stehender Bot gegen den Gegner | Verliert oder überlebt nur knapp |
 | Vorwarnung bei 100 ms Ping | Kürzeste 1242 ms, verlangt sind 800 ms. Kein Treffer ohne Markierung. |
+| Gegner zwischen zwei Angriffen | Steht höchstens 1 Sekunde still, umkreist danach den Spieler und bleibt dabei im Blickfeld (höchstens 79 Grad gedreht) |
 | Testboss mit 2, 4 und 8 Bots, einer geht mittendrin | Besiegt, beide Phasenwechsel, keine Tode |
 | Testboss gegen einen stehenden Bot | Bot verliert nach rund 11 Sekunden |
 
@@ -42,6 +43,7 @@ Server und Bots liefen zusammen auf einem Rechner in der Cloud. Der ausweichende
 - Ausweichen liegt auf **F** (Nebenhand tauschen), weil der normale Client keine eigenen Tasten kennt. Nur mit der Waffe in der Hand.
 - Zu frühes Klicken bricht die Kombo ab, statt nur weniger Schaden zu machen.
 - Nach einem Treffer gibt es eine halbe Sekunde Schonzeit, damit zwei Gegner niemanden sofort umwerfen.
+- Zwischen den Angriffen verschnauft der Gegner kurz und umkreist dann den Spieler. Beim Ausholen lässt er sich nicht wegschieben, sonst passt die Markierung nicht mehr zu ihm. Beides steht je Gegner in seiner Datei (`prowl`, `firmness`).
 - Bosse bekommen Leben je nach Gruppengröße beim Start. Fällt jemand aus, sinkt es anteilig.
 - Namen, Zahlen und Aussehen sind Startwerte. Sie stehen in `rules/src/fighter/catalog.rs` und `enemies/`.
 

@@ -1,5 +1,6 @@
 pub mod contest;
 mod evade;
+mod liveliness;
 mod moves;
 pub mod stage;
 mod warnings;
@@ -29,6 +30,7 @@ pub async fn run(options: &ScenarioOptions) -> Result<Report> {
     evade::check(&mut stage, &swift, &mut report).await?;
     contest::check_dodger(&mut stage, &swift, "no ping", options.rounds, &mut report).await?;
     contest::check_stander(&mut stage, &swift, &mut report).await?;
+    liveliness::check(&mut stage, &swift, &mut report).await?;
     swift.client.disconnect();
 
     let laggy = stage.enter("Laggy", slow.address()).await?;
