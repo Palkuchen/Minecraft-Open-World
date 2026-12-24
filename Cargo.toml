@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["etappe1/portal/handover"]
-exclude = ["etappe1/portal/gate-plugin", "etappe1/bots"]
+members = ["etappe1/portal/handover", "etappe1/enemy/rules"]
+exclude = ["etappe1/portal/gate-plugin", "etappe1/bots", "etappe1/enemy/plugin"]
 
 [workspace.package]
 version = "0.1.0"
