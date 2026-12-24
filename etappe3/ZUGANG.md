@@ -19,6 +19,8 @@ Das fertige Paket (`pack.sh` baut es) braucht Linux mit glibc ab 2.38 und die ü
 
 `PORT=25570 ./friends.sh start` nimmt einen anderen Port.
 
+Schlägt eine Einladung fehl, obwohl der Name stimmt, hat Mojang vielleicht gerade zu viele Anfragen bekommen. Kurz warten und wiederholen.
+
 ## Erst allein prüfen
 
     ./friends.sh start
@@ -31,10 +33,10 @@ Dann in Minecraft auf `127.0.0.1` beitreten und `/probe waffen` eingeben. Das ze
 **Empfohlen: vServer.** Er ist immer erreichbar, verrät nicht die private IP-Adresse und braucht keinen fremden Dienst.
 
 1. Paket hochladen, mit einem normalen Konto entpacken. Als root startet das Skript nicht.
-2. `LISTEN=0.0.0.0 ./friends.sh start`, dann alle einladen.
-3. Den TCP-Port 25565 in der Firewall öffnen, je nach Anbieter auch in dessen Oberfläche. Mehr nicht.
+2. Mit `./friends.sh start` noch ohne `LISTEN` starten, alle einladen und wieder stoppen. Erst zum Spielen mit `LISTEN=0.0.0.0 ./friends.sh start` neu starten, die Gästeliste bleibt. **Ohne Firewall ist der Server damit sofort aus dem Internet erreichbar.**
+3. Läuft eine Firewall, dort oder in der Oberfläche des Anbieters nur den TCP-Port 25565 öffnen.
 4. Die Freunde treten über die Adresse des vServers bei.
-5. Danach `./friends.sh stop` und den Port wieder schließen.
+5. Danach `./friends.sh stop` und den Port wieder schließen, falls er in Schritt 3 geöffnet wurde.
 
 **Alternative: eigener PC mit Tunnel.** Ein Tunneldienst wie [playit.gg](https://playit.gg/) leitet eine öffentliche Adresse auf `127.0.0.1:25565`. Am Router ändert sich nichts. Den Server dafür ohne `LISTEN` starten. Der PC muss an bleiben, und die Verbindung läuft über einen fremden Dienst.
 
