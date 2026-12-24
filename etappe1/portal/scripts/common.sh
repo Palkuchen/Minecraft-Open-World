@@ -14,6 +14,11 @@ HANDOVER_PORT=25610
 
 source "$PORTAL_DIR/versions.env"
 
+# Commands written to this pipe reach the console of the level.
+console_of() {
+    echo "$RUNTIME_DIR/$1.console"
+}
+
 is_open() {
     (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
 }
