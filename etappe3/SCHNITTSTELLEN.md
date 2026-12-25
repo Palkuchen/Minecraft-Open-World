@@ -1,6 +1,6 @@
 # Etappe 3: Schnittstellen S5 und S6
 
-Stand 24.12.2026, Entwurf 5 (zweite Fähigkeit, Rückzug aus dem Bossraum). Beide Schnittstellen sind in `rules` umgesetzt und werden dort von Tests benutzt. Ändern darf sie nur, wer zusammenführt (Spec 9.3).
+Stand 25.12.2026, Entwurf 6 (Hinweis und Ton je Phase, Mindestzahl an Markierungen). Beide Schnittstellen sind in `rules` umgesetzt und werden dort von Tests benutzt. Ändern darf sie nur, wer zusammenführt (Spec 9.3).
 
 ## Grundsätze
 
@@ -68,7 +68,7 @@ In jedem Tick ruft der Server `update(now, senses)` auf. `Senses` enthält die e
 | `Announce { attack, areas, strike_at }` | Stehen bleiben, Flächen markieren, Warnton abspielen |
 | `Strike { attack, areas }` | Markierung entfernen, Schlag zeigen, bei `lunge` nach vorn springen |
 | `Hit { attack, victims }` | Für jeden Getroffenen `Fighter::defend` fragen und danach Schaden anwenden |
-| `ChangePhase(index)` | Wechsel sichtbar machen |
+| `ChangePhase(index)` | Wechsel sichtbar machen. Der Gegner greift danach 30 Ticks lang nicht an. |
 | `GiveUp` | Leben auffüllen, der Kampf beginnt von vorn |
 
 **Zugesichert:**
@@ -95,7 +95,7 @@ Eine Datei pro Gegner in `enemies/*.toml`. Neue Gegner aus vorhandenen Formen br
 | `firmness` | Anteil jedes Stoßes, dem der Gegner standhält, 0 bis 1, optional |
 | `prowl` | Verhalten zwischen zwei Angriffen, optional: `breather` ist die Verschnaufpause in Ticks, danach umkreist er sein Ziel im Abstand `distance` mit dem Anteil `pace` seines Lauftempos. Ohne die Angabe bleibt er stehen. |
 | `[group]` | Nur Bosse: `players` und `health_per_extra_player` |
-| `[[phases]]` | `from_health` ist der Lebensanteil, ab dem die Phase beginnt. Die erste beginnt bei 1.0. |
+| `[[phases]]` | `from_health` ist der Lebensanteil, ab dem die Phase beginnt. Die erste beginnt bei 1.0. Freiwillig: `hint` ist ein Satz für die Spieler, `sound` ein Ton, beides beim Wechsel. |
 
 Angriffe stehen als `[[phases.attacks]]` unter ihrer Phase und wechseln sich in dieser Reihenfolge ab. Wer nicht in Reichweite ist, bekommt den nächsten passenden.
 
@@ -109,7 +109,7 @@ Angriffe stehen als `[[phases.attacks]]` unter ihrer Phase und wechseln sich in 
 | `recovery` | Zeit danach bis zum nächsten Angriff in Ticks, die Gelegenheit zum Zuschlagen |
 | `damage`, `knockback` | Schaden und Rückstoß vom Gegner weg |
 | `lunge` | Sprung des Gegners nach vorn in Blöcken, optional |
-| `marks` | `players_per_extra_mark`: je so viele weitere Spieler eine zusätzliche Fläche, optional |
+| `marks` | `players_per_extra_mark`: je so viele weitere Spieler eine zusätzliche Fläche. `at_least`: nie weniger Flächen als das, solange genug Spieler da sind. Beides optional |
 | `warning_sound`, `strike_sound` | Töne nach Minecraft-Namen |
 
 Die Mindestdauer von 18 Ticks sind 800 ms aus der Spec plus 100 ms Ping. Kürzere Warnungen, leere Phasen, unbekannte Felder und unmögliche Formen lehnt schon das Laden ab.

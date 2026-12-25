@@ -54,6 +54,10 @@ pub struct GroupScaling {
 pub struct Phase {
     /// The phase starts at this share of the full health and never ends early.
     pub from_health: f64,
+    /// Told to the players when the phase begins.
+    pub hint: Option<String>,
+    /// Heard when the phase begins.
+    pub sound: Option<String>,
     /// Used in this order, skipping attacks that are out of range.
     pub attacks: Vec<Attack>,
 }
@@ -95,17 +99,26 @@ pub enum Aim {
 pub struct Marks {
     /// One further mark for every so many players beyond the first. Zero means never.
     pub players_per_extra_mark: usize,
+    /// Never fewer marks than this, as long as there are enough players.
+    #[serde(default)]
+    pub at_least: usize,
 }
 
 impl Marks {
     pub const fn count(self, players: usize) -> usize {
-        match players
+        let scaled = match players
             .saturating_sub(1)
             .checked_div(self.players_per_extra_mark)
         {
             Some(extra) => 1 + extra,
             None => 1,
-        }
+        };
+        let wanted = if self.at_least < players {
+            self.at_least
+        } else {
+            players
+        };
+        if scaled > wanted { scaled } else { wanted }
     }
 }
 

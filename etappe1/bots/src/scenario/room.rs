@@ -26,6 +26,12 @@ const MOVE_TIMEOUT: Duration = Duration::from_secs(10);
 const FIGHT_TIMEOUT: Duration = Duration::from_secs(180);
 const LOOK_INTERVAL: Duration = Duration::from_millis(100);
 const SETTLE_TIME: Duration = Duration::from_secs(2);
+const PHASE_ANNOUNCEMENTS: [&str; 4] = [
+    "Testboss · Phase 2 von 3",
+    "Phase 2",
+    "Testboss · Phase 3 von 3",
+    "Phase 3",
+];
 const ENTER: &str = "/probe boss";
 
 /** The room of the test boss: entering together, retreating one by one, winning. */
@@ -86,8 +92,10 @@ async fn check_victory(
     for bot in [first, second] {
         stage.prepare(bot, CENTER).await?;
     }
+    let before = [first, second].map(|bot| bot.counts().announcements.len());
     enter(first, second).await?;
-    let deadline = Instant::now() + FIGHT_TIMEOUT;
+    let started = Instant::now();
+    let deadline = started + FIGHT_TIMEOUT;
     let mut duelists =
         [first, second].map(|bot| Duelist::new(bot, Tactics::LeavesMarks, KEEL_BLADE));
     let [one, two] = &mut duelists;
@@ -97,6 +105,7 @@ async fn check_victory(
     );
     one?;
     two?;
+    let seconds = started.elapsed().as_secs_f64();
     let deaths = first.counts().deaths + second.counts().deaths;
     let mut back = true;
     for bot in [first, second] {
@@ -108,7 +117,24 @@ async fn check_victory(
     report.check(
         "two bots win in the room and are brought back",
         back && deaths == 0,
-        format!("back: {back}, {deaths} deaths"),
+        format!("back: {back}, {deaths} deaths, {seconds:.1} s"),
+    );
+    let shown = [first, second]
+        .into_iter()
+        .zip(before)
+        .map(|(bot, before)| {
+            let announcements = bot.counts().announcements;
+            announcements[before..]
+                .iter()
+                .filter(|text| text.contains("Phase"))
+                .cloned()
+                .collect::<Vec<_>>()
+        })
+        .collect::<Vec<_>>();
+    report.check(
+        "both see every new phase once",
+        shown.iter().all(|texts| texts == &PHASE_ANNOUNCEMENTS),
+        format!("{shown:?}"),
     );
     Ok(())
 }

@@ -205,7 +205,7 @@ Dungeons prüft vor der Freigabe ein automatischer Test: Jeder Raum ist erreichb
 1. **Lesbar vor schwer.** Gefährliche Angriffe kündigen sich durch Bewegung, Ton und Bodenmarkierung an.
 2. **Kein Angriff tötet eine volle, passend ausgerüstete Figur auf einen Schlag.**
 3. **Rollen entstehen aus Waffen und Fähigkeiten.** Es gibt keine Pflichtrolle, damit auch zwei Spieler antreten können.
-4. **Leben skaliert mit der Gruppe, Schaden nicht.** Startwert: Leben = Grundwert für zwei × (1 + 0,4 × zusätzliche Spieler). Bei acht Spielern ist das der 3,4-fache Wert.
+4. **Leben skaliert mit der Gruppe, Schaden nicht.** Startwert: Leben = Grundwert für zwei × (1 + 0,2 × zusätzliche Spieler). Bei acht Spielern ist das der 2,2-fache Wert. Mehr geht beim Testboss nicht, weil Minecraft höchstens 1024 Leben erlaubt. Für große Gruppen braucht es deshalb später einen weiteren Hebel.
 5. **Aufgaben skalieren mit.** Größere Gruppen bekommen mehr Ziele gleichzeitig, nicht nur einen größeren Lebensbalken.
 6. **Die Gruppengröße steht beim Start fest.** Fällt jemand aus, sinkt das restliche Bossleben anteilig.
 7. **Rückzug ist möglich.** Der Raum hat einen Ausgang, der einige Sekunden Kanalisieren kostet. Der Boss setzt sich danach zurück.
@@ -506,9 +506,9 @@ Klappt der Testclient nicht, ist das kein Grund zum Abbruch. Dann bleiben die Bo
 - [ ] Der Testboss ist mit mindestens zwei echten Spielern schaffbar und fühlt sich fair an.
 - [ ] Die Mitspieler wollen freiwillig noch eine Runde.
 
-**Stand 24.12.2026:** Palkuchen hat Waffen, Gegner, Fähigkeiten und Testboss allein durchgespielt, alles hat geklappt [P]. Der Abend mit Freunden steht aus.
+**Stand 25.12.2026:** Palkuchen hat Waffen, Gegner, Fähigkeiten und Testboss allein durchgespielt, alles hat geklappt [P]. Der erste Kampf mit zwei echten Spielern auf dem vServer lief ohne Ruckeln. Er war schaffbar, aber „ein bisschen zu einfach“, und eine Anzeige der Phasen fehlte [P]. Beides ist nachgezogen: Der Boss zeigt seine Phase und ist zu zweit etwas schwerer. Ob es jetzt passt, zeigt der nächste Kampf.
 
-**Späterer Feinschliff:** Die Schwierigkeit von Gegnern und Boss wird irgendwann noch einmal angepasst [P]. Bis dahin bleiben die Werte in `etappe3/enemies/` und `etappe3/weapons/`, wie sie sind. Guter Zeitpunkt dafür ist nach dem Abend mit Freunden, weil dann auch Eindrücke aus der Gruppe vorliegen [V].
+**Späterer Feinschliff:** Die Schwierigkeit wird irgendwann noch einmal insgesamt angepasst [P], am besten mit Eindrücken aus weiteren Kämpfen in der Gruppe [V].
 
 Diese Etappe braucht am meisten eigenes Spielen, weil Kampfgefühl nicht automatisch messbar ist. Zwischendurch reichen kurze Proben, wenn sich etwas Grundlegendes ändert.
 

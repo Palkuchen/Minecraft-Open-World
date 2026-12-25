@@ -21,10 +21,10 @@ use crate::{
 const PORT: u16 = 25704;
 const SELECTOR: &str = "@e[tag=enemy.testboss,limit=1]";
 const GROUP_SIZES: [usize; 3] = [2, 4, 8];
-/** Health for two, four and eight players: 0.4 more of the base for every player after two. */
-const HEALTH: [f64; 3] = [300.0, 540.0, 1020.0];
+/** Health for two, four and eight players: 0.2 more of the base for every player after two. */
+const HEALTH: [f64; 3] = [450.0, 630.0, 990.0];
 /** The same after one of them left. */
-const HEALTH_AFTER_DROPOUT: [f64; 3] = [300.0, 420.0, 900.0];
+const HEALTH_AFTER_DROPOUT: [f64; 3] = [450.0, 540.0, 900.0];
 const TOLERANCE: f64 = 0.5;
 const LATER_PHASES: usize = 2;
 const PLACE_RADIUS: f64 = 9.0;

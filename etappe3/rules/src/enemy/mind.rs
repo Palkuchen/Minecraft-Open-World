@@ -14,6 +14,8 @@ const LEAVING_TOLERANCE: Tick = 2;
 const PROWL_INTERVAL: Tick = 6;
 /// How far around the target the next step leads, in radians.
 const PROWL_ANGLE: f64 = 0.9;
+/// A new phase begins with a pause, so nobody has to dodge while reading about it.
+const PHASE_PAUSE: Tick = 30;
 const HOME_RADIUS: f64 = 1.5;
 const MAX_HEIGHT_DIFFERENCE: f64 = 2.0;
 
@@ -154,6 +156,10 @@ impl<Id: Clone + PartialEq> Enemy<Id> {
         if let Some(phase) = self.due_phase(senses.health) {
             self.phase = phase;
             self.next_attack = 0;
+            self.state = State::Recovering {
+                since: now,
+                until: now + PHASE_PAUSE,
+            };
             return Some(Action::ChangePhase(phase));
         }
         if let Some(swing) = self.choose_attack(now, senses.position, &reachable) {

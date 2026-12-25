@@ -4,7 +4,7 @@ use azalea::{
     Client, Event,
     ecs::{entity::Entity, query::With},
     entity::{HasClientLoaded, metadata::AbstractMonster},
-    protocol::packets::game::ClientboundGamePacket,
+    protocol::packets::game::{ClientboundGamePacket, c_boss_event::Operation},
 };
 use parking_lot::Mutex;
 use tokio::{sync::mpsc::UnboundedReceiver, task::spawn_local, time::Instant};
@@ -19,6 +19,8 @@ pub struct EventCounts {
     pub disconnected: Option<String>,
     pub last_reconfiguration: Option<Instant>,
     pub last_arrival: Option<Instant>,
+    /** Every title and every name of a boss bar, in the order they were shown. */
+    pub announcements: Vec<String>,
 }
 
 pub fn count_events(
@@ -52,7 +54,8 @@ fn record(counts: &mut EventCounts, event: &Event) {
     match event {
         // Azalea also sends a death without a packet when the health reaches zero.
         Event::Death(Some(_)) => counts.deaths += 1,
-        Event::Packet(_) => {
+        Event::Packet(packet) => {
+            counts.announcements.extend(announcement(packet));
             if is_departure(event) {
                 counts.reconfigurations += 1;
                 counts.last_reconfiguration = Some(Instant::now());
@@ -65,6 +68,17 @@ fn record(counts: &mut EventCounts, event: &Event) {
             counts.disconnected = Some(format!("connection failed: {error}"));
         }
         _ => {}
+    }
+}
+
+fn announcement(packet: &ClientboundGamePacket) -> Option<String> {
+    match packet {
+        ClientboundGamePacket::SetTitleText(title) => Some(title.text.to_string()),
+        ClientboundGamePacket::BossEvent(event) => match &event.operation {
+            Operation::UpdateName(name) => Some(name.to_string()),
+            _ => None,
+        },
+        _ => None,
     }
 }
 

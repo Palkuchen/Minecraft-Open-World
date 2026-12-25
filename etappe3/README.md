@@ -42,7 +42,8 @@ Jeder zeigt Angriffe, die später beim Boss vorkommen. Wer alle drei kennt, hat 
 
 `/probe boss` bringt alle Spieler im Umkreis von 12 Blöcken, höchstens acht, in einen Raum hoch über der Welt. Drei Sekunden später erscheint der Boss.
 
-- **Lebensanzeige** oben am Bildschirm. Ihre Farbe zeigt die Phase: gelb, lila, rot.
+- **Lebensanzeige** oben am Bildschirm. Name und Farbe zeigen die Phase, etwa „Phase 2 von 3“ in Lila.
+- **Phasenwechsel:** Der Boss hält 1,5 Sekunden inne und brüllt. Eine kurze Einblendung sagt, was jetzt neu ist.
 - **Rückzug:** vier Sekunden auf dem grünen Feld in der Ecke stehen. Wer ausweichen muss, verliert nur die Zeit, die er weg war. Die anderen kämpfen weiter.
 - **Ende:** Nach dem Sieg geht es von selbst zurück. Ist niemand mehr im Raum, verschwindet der Boss, und der nächste Versuch beginnt von vorn.
 
@@ -85,10 +86,10 @@ Jeder zeigt Angriffe, die später beim Boss vorkommen. Wer alle drei kennt, hat 
 | Gegner zwischen zwei Angriffen | Steht höchstens 1 Sekunde still, umkreist danach den Spieler und bleibt dabei im Blickfeld (höchstens 79 Grad gedreht) |
 | Tranwerfer | Ausweichender Bot gewinnt 10 von 10 ohne Schaden, 4 bis 7 Sekunden pro Kampf, kürzeste Vorwarnung 1379 ms |
 | Pollerknecht | Ausweichender Bot gewinnt 10 von 10 ohne Schaden, 11 bis 12 Sekunden pro Kampf, kürzeste Vorwarnung 1485 ms |
-| Testboss mit 2, 4 und 8 Bots, einer geht mittendrin | Besiegt, beide Phasenwechsel, keine Tode |
-| Bossraum mit zwei Bots | Einer zieht sich in 4 Sekunden zurück, der andere kämpft weiter. Der leere Raum hat keinen Boss mehr. Nach einem Sieg kommen beide zurück. |
+| Testboss mit 2, 4 und 8 Bots, einer geht mittendrin | Besiegt nach rund 130, 67 und 37 Sekunden, beide Phasenwechsel, keine Tode |
+| Bossraum mit zwei Bots | Einer zieht sich in 4 Sekunden zurück, der andere kämpft weiter. Der leere Raum hat keinen Boss mehr. Nach einem Sieg (61 bis 63 Sekunden) kommen beide zurück. Beide sehen jeden Phasenwechsel genau einmal. |
 | Markierungen nach dem Kampf | 8 Wellen mit je 12 Gegnern und Bossen, die mitten im Angriff sterben, 4 laufende Bots: kein Rest auf einem Bildschirm. Vor der Korrektur waren es am Ende 208 Teile je Bot. |
-| Testboss gegen einen stehenden Bot | Bot verliert nach rund 11 Sekunden |
+| Testboss gegen einen stehenden Bot | Bot verliert nach rund 10 Sekunden |
 
 Server und Bots liefen zusammen auf einem Rechner in der Cloud. Der ausweichende Bot verlässt nur die Markierungen zu Fuß. Er zeigt, dass der Kampf fair ist, aber nicht, ob er Spaß macht. Den Ausweichschritt prüfen eigene Messungen.
 
@@ -102,6 +103,7 @@ Server und Bots liefen zusammen auf einem Rechner in der Cloud. Der ausweichende
 - Ein Waffenwechsel beendet Kombo und Konter. Sonst wäre ständiges Durchwechseln die stärkste Taktik.
 - Zwischen den Angriffen verschnauft der Gegner kurz und umkreist dann den Spieler. Beim Ausholen lässt er sich nicht wegschieben, sonst passt die Markierung nicht mehr zu ihm. Beides steht je Gegner in seiner Datei (`prowl`, `firmness`).
 - Bosse bekommen Leben je nach Gruppengröße beim Start. Fällt jemand aus, sinkt es anteilig.
+- Der Testboss hat zu zweit 450 statt 300 Leben und kürzere Pausen und markiert ab Phase 2 beide Spieler. Anlass war der erste Kampf mit zwei echten Spielern: 29 Sekunden, niemand gestorben, „ein bisschen zu einfach“. Damit das Leben für 8 Spieler unter der Grenze bleibt, wächst es pro Mitspieler nur noch um 20 %.
 - Der Ausgang des Bossraums liegt in einer Ecke, damit kein Rückstoß jemanden versehentlich hinausbringt.
 - Namen, Zahlen und Aussehen sind Startwerte. Sie stehen in `weapons/`, `enemies/` und `rules/src/fighter/catalog.rs`.
 
@@ -113,5 +115,5 @@ Server und Bots liefen zusammen auf einem Rechner in der Cloud. Der ausweichende
 - **Todesbildschirm:** Pumpkin 0.3.0 kennt die Regel `immediate_respawn`, wertet sie aber nicht aus. Nach dem Tod muss man auf „Wiederbeleben“ klicken.
 - **Bewegung wird nicht geprüft:** Ein veränderter Client könnte schneller laufen oder durch Wände gehen.
 - **Gegner sehen durch Wände** und werden nur in der ersten Welt des Servers gesteuert.
-- **Bossleben höchstens 1024**, das ist eine Grenze von Minecraft. Für 8 Spieler ist der Testboss mit 1020 fast dort.
+- **Bossleben höchstens 1024**, das ist eine Grenze von Minecraft. Für 8 Spieler ist der Testboss mit 990 fast dort. Bei gleichem Tempo pro Kopf fällt er dann schneller als zu zweit. Ein Boss für acht braucht also noch etwas anderes als Leben, etwa weniger Schaden pro Treffer.
 - **Bots:** Azalea 0.17.0 kennt eine Aktion aus Minecraft 26.4 noch nicht. Die Taste F wird deshalb mit der passenden Nummer nachgebaut (`etappe1/bots/src/bot/duelist.rs`).
