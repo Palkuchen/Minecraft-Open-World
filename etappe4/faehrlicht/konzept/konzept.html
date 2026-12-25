@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fährlicht: Konzept der Startstadt</title>
+<style>
+@page { size: A4; margin: 16mm 17mm 17mm; @bottom-right { content: counter(page); font: 9pt "DejaVu Sans", sans-serif; color: #5b6a6e; } }
+@page cover { margin: 0; @bottom-right { content: ""; } }
+:root { --ink: #20302f; --deep: #24464c; --amber: #b9691f; --line: #cfd6d3; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 10.2pt/1.48 "Liberation Sans", Arial, sans-serif; color: var(--ink); }
+.cover { page: cover; height: 297mm; background: #24464c; color: #fff6e6; break-after: page; }
+.cover img { display: block; width: 210mm; height: 150mm; object-fit: cover; }
+.cover div { padding: 13mm 17mm; }
+.cover h1 { font-size: 40pt; line-height: 1.05; margin: 0 0 5mm; color: inherit; }
+.cover p { font-size: 13pt; line-height: 1.45; max-width: 160mm; margin: 0 0 4mm; }
+.cover small { font-size: 10pt; }
+h2 { font-size: 19pt; line-height: 1.15; color: var(--deep); margin: 0 0 4mm; break-after: avoid; }
+h3 { font-size: 12pt; color: var(--deep); margin: 5.5mm 0 1.5mm; break-after: avoid; }
+section { break-before: page; }
+section.flow { break-before: auto; margin-top: 9mm; }
+p, ul, ol { margin: 0 0 3mm; }
+ul, ol { padding-left: 5mm; }
+li { margin-bottom: 1mm; }
+table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 9.2pt; line-height: 1.38; }
+th { text-align: left; color: var(--deep); border-bottom: 1.2pt solid var(--deep); padding: 1.4mm 2mm 1.4mm 0; }
+td { vertical-align: top; border-bottom: .5pt solid var(--line); padding: 1.5mm 2mm 1.5mm 0; }
+tr { break-inside: avoid; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin: 0 0 4mm; break-inside: avoid; }
+figure { margin: 0; break-inside: avoid; }
+figure img { display: block; width: 100%; }
+figcaption { font-size: 8.6pt; color: #4b5b5c; margin-top: 1mm; }
+.map { display: grid; grid-template-columns: 112mm 1fr; gap: 6mm; }
+.map svg { width: 112mm; height: auto; display: block; }
+.map ol { font-size: 9.2pt; line-height: 1.35; padding-left: 6mm; }
+.chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5mm 5mm; margin: 0 0 4mm; font-size: 8.8pt; line-height: 1.3; }
+.chips div { display: grid; grid-template-columns: 11mm 1fr; gap: 2.5mm; align-items: center; break-inside: avoid; }
+.chips i { height: 11mm; border: .4pt solid #0003; }
+.pair.low img { height: 36mm; object-fit: cover; }
+.name { white-space: nowrap; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="cover">
+<img src="bilder/ankunft.jpg" alt="">
+<div>
+<h1>Fährlicht</h1>
+<p>Konzept der Startstadt. Eine Hafenstadt am Nebelmeer, in der jede neue Figur ankommt und in die alle zurückkehren.</p>
+<p><b>Von Palkuchen am 24.12.2026 freigegeben,</b> mit drei Änderungen: mehr Struktur in Wegen und Mauern, organische Zwischenebenen und eine echte Küste. Sie sind hier eingearbeitet.</p>
+<small>Stand 24.12.2026. Alle Bilder zeigen den 3D-Entwurf aus groben Blöcken, nicht das fertige Bauwerk. Namen und Geschichte sind Arbeitsstände.</small>
+</div>
+</div>
+
+<section style="break-before:auto">
+<h2>Wofür die Stadt da ist</h2>
+<p>Das Spiel ist ein Koop-Rollenspiel: Man erkundet eine Welt Land für Land, besiegt Bosse in Gruppen und verliert seine Figur, wenn man stirbt. Fährlicht ist der Gegenpol dazu. Hier gibt es keinen Kampf und keinen Schaden. Man kommt an, rüstet sich aus, findet Mitspieler und kehrt nach jeder Reise zurück.</p>
+<p><b>Maßstab aus der Spec:</b> Neue Spieler sollen sich von sich aus mindestens zehn Minuten umsehen, bevor sie hinausgehen. Die Stadt soll mit 3 Spielern nicht leer und mit 20 nicht eng wirken.</p>
+<table>
+<tr><th>Was das Spiel braucht</th><th>Ort in Fährlicht</th><th>Stand der Technik</th></tr>
+<tr><td>Neue Figur beginnt, auch nach dem Tod</td><td>Deck der Fähre am Pierkopf</td><td>Figuren und Tod sind gebaut und getestet</td></tr>
+<tr><td>Wechsel in andere Länder und zurück</td><td>Landtor am Laternenplatz</td><td>Portalwechsel getestet, etwa 1 s Ladebildschirm</td></tr>
+<tr><td>Weg in die Landschaft</td><td>Westtor, die Grenze zwischen sicher und gefährlich</td><td>Grenze braucht noch eine Regel im Plugin</td></tr>
+<tr><td>Waffen kennenlernen und üben</td><td>Schmiede und Übungshof</td><td>Drei Waffen und Fähigkeiten sind gebaut</td></tr>
+<tr><td>Gruppe finden, Neues von der Front</td><td>Lotsenhaus und Aushang am Platz</td><td>Gruppen und gemeinsamer Chat: in der Spec geplant</td></tr>
+<tr><td>Lager und Geld</td><td>Lagerhaus</td><td>Kisten bleiben gesperrt, bis sie sicher mitgespeichert werden</td></tr>
+<tr><td>Essen, Handel, Angeln, kleine Spiele</td><td>Marktdeck, Garküche, Angelsteg, Kegelgarten</td><td>Ort wird gebaut, Funktion folgt später</td></tr>
+<tr><td>Fortschritt aller sichtbar machen</td><td>Leuchtturm: jedes geöffnete Land entzündet eine Scheibe</td><td>Scheiben werden gebaut, das Schalten folgt mit den Bossen</td></tr>
+</table>
+<h3>Der erste Eindruck</h3>
+<p>Die Fähre liegt am Kopf des Piers. Von dort führt eine einzige gerade Linie über Steg, Hafentreppe und Laternenplatz zum leuchtenden Landtor und zum Leuchtturm darüber. Dahinter steht die Abendsonne. Links und rechts davon öffnen sich Marktdeck und Werft als zwei weitere Ziele. Niemand braucht ein Schild, um loszugehen.</p>
+<div class="pair">
+<figure><img src="bilder/laternenplatz.jpg" alt=""><figcaption>Laternenplatz: Landtor, zwei Treppen in die Oberstadt, darüber der Leuchtturm</figcaption></figure>
+<figure><img src="bilder/marktdeck.jpg" alt=""><figcaption>Marktdeck: fünf Stände im lockeren Ring um einen Baum, halb über dem Wasser</figcaption></figure>
+</div>
+</section>
+
+<section>
+<h2>Lageplan</h2>
+<div class="map">
+<svg id="plan" viewBox="-340 -216 425 433" role="img" aria-label="Lageplan"><image href="bilder/karte.png" x="-340" y="-216" width="425" height="433"/></svg>
+<ol id="legend"></ol>
+</div>
+<p style="margin-top:4mm">Westen ist links. Die Stadt legt sich in vier Stufen wie ein Halbrund um die Bucht. Der gebaute Teil misst von Nord nach Süd 325 Blöcke. Rundherum liegt eine rundliche Landzunge von etwa 235 × 380 Blöcken mit Wald und Steilküste. Im Nordwesten führt eine 60 Blöcke breite Landbrücke in die Landschaft.</p>
+<table>
+<tr><th>Stufe</th><th>Bodenhöhe</th><th>Tiefe</th><th>Charakter</th></tr>
+<tr><td class="name">Hafenkai</td><td>y 64, zwei über dem Wasser</td><td>24</td><td>Offen, laut, viel Holz, Boote und Waren</td></tr>
+<tr><td class="name">Unterstadt</td><td>y 70</td><td>32</td><td>Handwerk und Gasthaus, Häuser dicht an der Straße</td></tr>
+<tr><td class="name">Mittelstadt</td><td>y 77</td><td>34</td><td>Treffpunkt: Platz, Lotsenhaus, Übungshof</td></tr>
+<tr><td class="name">Oberstadt</td><td>y 85</td><td>32</td><td>Ruhig, Wohnhäuser, Gärten, Aussicht</td></tr>
+<tr><td class="name">Turmhügel</td><td>y 94</td><td>Radius 20</td><td>Leuchtturm, der Umgang oben liegt auf y 130</td></tr>
+</table>
+<div class="pair low">
+<figure><img src="bilder/werft.jpg" alt=""><figcaption>Werft mit halbfertigem Boot, dahinter Gasthaus und Garküche</figcaption></figure>
+<figure><img src="bilder/kueste.jpg" alt=""><figcaption>Steilküste im Südwesten, dahinter der Leuchtturm</figcaption></figure>
+</div>
+</section>
+
+<section>
+<h2>Die Orte</h2>
+<p>Sieben große Häuser und der Leuchtturm haben eine feste Aufgabe. Dazu kommen 30 Wohnhäuser. Zehn davon sind begehbar und eingerichtet, 20 sind geschlossen, mit Licht in den Fenstern. Was man betreten kann, ist nie leer. Maße sind Breite × Tiefe in Blöcken.</p>
+<table>
+<tr><th>Ort</th><th>Maß</th><th>Was es dort gibt</th></tr>
+<tr><td class="name">Fähre und Pier</td><td>31 × 11, Pier 54 lang</td><td>Ankunftspunkt für neue Figuren. Segel, kleine Kajüte, Laternen, Bänke an der Reling.</td></tr>
+<tr><td class="name">Marktdeck</td><td>Radius 15</td><td>Fünf Stände: Fisch, Obst, Stoffe, Laternen, Karten. Rückseiten gestaltet, Gassen mindestens 5 breit.</td></tr>
+<tr><td class="name">Werft</td><td>30 × 15, Halle 13 × 11</td><td>Ein halbfertiges Boot, das man umrunden kann. Es erklärt nebenbei, woher die Dächer der Stadt kommen.</td></tr>
+<tr><td class="name">Gasthaus Zum trockenen Anker</td><td>25 × 15, 2 Etagen</td><td>Größtes Haus. Schankraum mit Kamin, Galerie, vier Gästezimmer. Treffpunkt vor und nach der Reise.</td></tr>
+<tr><td class="name">Schmiede</td><td>17 × 13</td><td>Offene Esse zur Straße, Waffen an der Wand, Durchgang zum Hof.</td></tr>
+<tr><td class="name">Ausrüster</td><td>13 × 13, 2 Etagen</td><td>Seile, Laternen, Rucksäcke. Oben eine Nähstube.</td></tr>
+<tr><td class="name">Garküche</td><td>13 × 13</td><td>Große Kochstelle, Sitzplätze draußen mit Blick aufs Wasser.</td></tr>
+<tr><td class="name">Laternenplatz</td><td>41 × 34</td><td>Freie Mitte, Brunnen, Aushang, zwei Bauminseln. An der Mauer ist Platz für weitere Tore.</td></tr>
+<tr><td class="name">Lotsenhaus</td><td>21 × 15, 2 Etagen</td><td>Kartentisch mit dem ganzen Land als Relief, Nischen für Gruppen, oben die Kartenkammer.</td></tr>
+<tr><td class="name">Lagerhaus</td><td>19 × 15, 2 Etagen</td><td>Regale, Flaschenzug, Schalter. Platz für das spätere Lager der Figuren.</td></tr>
+<tr><td class="name">Übungshof</td><td>Radius 12</td><td>Ebener Kreis mit drei Strohfiguren. Hier probiert man Waffen und Abstoß gefahrlos aus.</td></tr>
+<tr><td class="name">Kegelgarten</td><td>Radius 10</td><td>Drei Bahnen als Ort für kleine Spiele.</td></tr>
+<tr><td class="name">Lichterteich</td><td>Radius 11</td><td>Stiller Garten für Figuren, die nicht zurückkamen. Schwimmende Lichter, eine alte Weide, keine Namen.</td></tr>
+<tr><td class="name">Bugspriet</td><td>21 lang</td><td>Ein Schiffsbug, der aus der Stadtmauer ragt. Aussicht über den ganzen Hafen.</td></tr>
+<tr><td class="name">Leuchtturm</td><td>Fuß 15 breit, 46 hoch</td><td>Fünf Räume an einer Wendeltreppe, oben ein Umgang. Rund um die Lampe 100 Scheiben, eine für jedes Land.</td></tr>
+<tr><td class="name">Westtor</td><td>17 breit, Durchgang 8</td><td>Letzte warme Laternen. Dahinter beginnt die Landschaft mit kälterem Licht.</td></tr>
+</table>
+</section>
+
+<section>
+<h2>Wege und Entdeckungen</h2>
+<table>
+<tr><th>Weg</th><th>Länge</th><th>Zu Fuß</th></tr>
+<tr><td><b>Gerade hinauf:</b> Pierkopf, Hafentreppe, Laternenplatz, Fuß des Leuchtturms</td><td>178 Blöcke</td><td>etwa 40 s</td></tr>
+<tr><td><b>Laternenweg:</b> in Schleifen durch alle Stufen bis auf den Umgang des Leuchtturms</td><td>etwa 570 Blöcke</td><td>gut 2 min</td></tr>
+</table>
+<p>Beide Längen sind am Entwurf gerechnet. Der Laternenweg trifft die Vorgabe der Spec von etwa zwei Minuten vom Hafen zum höchsten Punkt.</p>
+<ul>
+<li>Hauptstraßen sind 6 Blöcke breit, die große Treppe 9, Nebentreppen 5. Keine Stufe ist höher als ein Block.</li>
+<li>Pflaster besteht aus mehreren Tönen in Flecken, mit Bordstein, Querreihen aus großen Platten und Moos am Rand. Von jeder Haustür führt ein Trampelpfad zur Straße.</li>
+<li>Stadtmauern haben Sockel, Pfeiler, Blendbögen und Efeu. Wo Platz ist, verlassen sie die Kreislinie, werden zu gewachsenem Fels und laufen in begrünte Böschungen aus. Gärten sind leicht hügelig.</li>
+<li>Zehn Treppen verbinden die Stufen. Im Bau gilt: Keine Straße endet im Nichts, dort steht mindestens eine Bank, ein Garten oder eine Aussicht.</li>
+<li>Leuchtturm und Meer dienen als Orientierung. Dächer und Bäume dürfen sie auf den Hauptstraßen nicht ganz verdecken.</li>
+</ul>
+<h3>Acht versteckte Stellen</h3>
+<p>Auf jedem Weg soll man etwa alle 60 bis 90 Sekunden etwas bemerken. Nichts davon ist Pflicht.</p>
+<ol>
+<li><b>Bootskeller</b> unter der Kaimauer, nur über eine schmale Tür am Wasser erreichbar</li>
+<li><b>Dachpfad</b> über die Rumpfdächer der Unterstadt bis zu einem Krähennest</li>
+<li><b>Hinterhof</b> mit einem Brunnen, in dem Tropfen wie Töne klingen</li>
+<li><b>Kartenkammer</b> hinter einem Regal im Lotsenhaus</li>
+<li><b>Gewölbe</b> hinter dem Bogen des Landtors</li>
+<li><b>Linsenkammer</b> im Fuß des Leuchtturms mit den Scheiben der ungeöffneten Länder</li>
+<li><b>Flaschenpost</b> am Kopf der Nordmole</li>
+<li><b>Schaukel</b> unter dem Bugspriet</li>
+</ol>
+<div class="pair low">
+<figure><img src="bilder/unterstadt.jpg" alt=""><figcaption>Straße der Unterstadt, rechts die niedrige Mauer zum Hafen</figcaption></figure>
+<figure><img src="bilder/lichterteich.jpg" alt=""><figcaption>Lichterteich in der Oberstadt</figcaption></figure>
+</div>
+<h3>Platz für spätere Bewohner</h3>
+<p>Ob und wie Bewohner die Stadt beleben, wird getrennt geklärt. Die Stadt ist darauf vorbereitet: 15 Arbeitsplätze, etwa Fährmann, Schmied und Lotsin, und 7 Treffpunkte wie Brunnen, Gasthausterrasse und Lichterteich. Vor jedem Platz bleiben drei Blöcke frei, und keine Straße hat enge Stellen. Im 3D-Entwurf lassen sich alle Plätze einblenden.</p>
+</section>
+
+<section>
+<h2>Stil: Bootsholz, heller Putz, warmes Licht</h2>
+<p>Die bestätigten Bilder der Musterlandschaft geben die Richtung vor. Viele Dächer sind umgedrehte Schiffsrümpfe mit Kiel. Dazwischen stehen einfache Giebeldächer, damit die Rümpfe etwas Besonderes bleiben.</p>
+<div class="chips">
+<div><i style="background:#efe6d2"></i><span><b>Wände</b><br>calcite, white_terracotta, mushroom_stem</span></div>
+<div><i style="background:#6b4a2d"></i><span><b>Fachwerk</b><br>stripped_spruce_log, dark_oak_log</span></div>
+<div><i style="background:#7b5836"></i><span><b>Rumpfdächer</b><br>spruce_planks, dark_oak_planks</span></div>
+<div><i style="background:#b3623a"></i><span><b>Warme Dächer</b><br>acacia_planks, waxed_cut_copper</span></div>
+<div><i style="background:#5d6b70"></i><span><b>Giebeldächer</b><br>deepslate_tiles, tuff_bricks</span></div>
+<div><i style="background:#96938c"></i><span><b>Mauern und Pflaster</b><br>stone_bricks, andesite, tuff</span></div>
+<div><i style="background:#5f9f8a"></i><span><b>Akzent</b><br>waxed_oxidized_cut_copper</span></div>
+<div><i style="background:#c06a3c"></i><span><b>Leuchtturm</b><br>orange_terracotta, calcite</span></div>
+<div><i style="background:#ffcf7a"></i><span><b>Licht</b><br>lantern, shroomlight, ochre_froglight</span></div>
+</div>
+<ul>
+<li><b>Tiefe:</b> Jede Hauswand hat Sockel, Fachwerk, zurückgesetzte Fenster und Dachüberstand. Keine glatten Kisten.</li>
+<li><b>Ruhe:</b> Große ebene Flächen je Aufgabe, freie Mitte, Auflockerung durch wenige Pflanzinseln.</li>
+<li><b>Wiederkehrende Zeichen:</b> Laternen, Bootsholz, Kiel und Steven, vom Wind gebogene Bäume.</li>
+<li><b>Kein kräftiges Rot</b> in der Stadt. Es ist im Spiel für Gefahr reserviert.</li>
+<li><b>Keine Schilder.</b> Orte erkennt man an Form und Gegenständen, etwa an einem Anker über dem Gasthaus.</li>
+<li><b>Nur Eigenes:</b> keine Bauteile anderer Ersteller und nichts aus Sword Art Online.</li>
+</ul>
+<h3>Was aus dem Skill übernommen wird</h3>
+<p>Übernommen werden der Ablauf (Entwurf, Freigabe, Teile, Prüfung), die Regeln zu Fenstern, Dächern und Wegen und die Prüfskripte. Nicht übernommen wird, was nur für schwebende Minigame-Lobbys gilt: Inselränder, prunkvolle Schlossformen und Techniken, die abgeschaltete Blockphysik brauchen. Der Skill selbst kommt nicht ins öffentliche Repo.</p>
+</section>
+
+<section class="flow">
+<h2>Technik</h2>
+<h3>Was auf Pumpkin stehen bleibt</h3>
+<p>Am 24.12.2026 getestet: 71 Blockproben, je viermal gebaut, fünf Minuten laufender Server. 60 blieben unverändert, darunter Laternen ohne Halt und trockene Korallen. Diese änderten sich:</p>
+<table>
+<tr><th>Probe</th><th>Ergebnis</th><th>Regel für den Bau</th></tr>
+<tr><td>Gras unter Stein, Treppe oder Stufe</td><td>wird zu Erde</td><td>Unter Bauten nie Gras setzen</td></tr>
+<tr><td>Blätter ohne <i>persistent=true</i></td><td>verschwinden</td><td>Immer <i>persistent=true</i></td></tr>
+<tr><td>Zuckerrohr, Bambus, Höhlenranken, Weizen</td><td>wachsen oder verschwinden</td><td>Nur ausgewachsen oder gar nicht</td></tr>
+<tr><td>Ackerboden ohne Wasser, Schnee neben Licht</td><td>trocknet aus, schmilzt</td><td>Nicht verwenden</td></tr>
+</table>
+<p>Nicht getestet ist, was passiert, wenn sich direkt daneben ein Block ändert, etwa eine Tür. Deshalb baut die Stadt nur mit Blöcken, die auch nach normalen Regeln halten.</p>
+<h3>Sichtweite</h3>
+<p>Vom Pierkopf bis zum Leuchtturm sind es 170 Blöcke, also 11 Chunks. Die Testserver laufen bisher mit 8 Chunks. Damit wäre der Turm bei der Ankunft unsichtbar und erst kurz vor dem Kai zu sehen. Fährlicht braucht deshalb Sichtweite 12. Ob der vServer das mit 20 Spielern schafft, muss der Lasttest zeigen. Schafft er es nicht, rückt der Turm näher an den Hafen.</p>
+<h3>Küste und Einbau in die Landschaft</h3>
+<p>Ebene 1 ist eine Insel im Meer, Fährlicht liegt an ihrer Ostküste. Die Stadt endet deshalb nirgends an einer Schnittkante: Zum offenen Meer hin fallen Klippen mit Absätzen ab, am Hafen liegt flacher Strand, vor der Küste stehen einzelne Felsen.</p>
+<p>Nach Westen bleibt der Übergang offen. Die Landbrücke hinter dem Westtor endet vorerst in einem runden Aussichtspunkt. An der Linie x = -300 übernimmt später die Landschaft, der Weg liegt dort auf y 76. Der Generator ersetzt nur diese Spitze, die Stadt bleibt bei einer Neugenerierung unberührt. Auf den Server kommt sie über den vorhandenen Weltimport, das Datapack für das Abendlicht muss beim ersten Start schon aktiv sein.</p>
+</section>
+
+<section class="flow">
+<h2>Was noch offen ist</h2>
+<table>
+<tr><th>Punkt</th><th>Vorschlag bis dahin</th></tr>
+<tr><td>Namen von Stadt, Gasthaus und Orten</td><td>Als Arbeitsnamen behalten. Sie stehen nirgends im Bau und lassen sich jederzeit ändern.</td></tr>
+<tr><td>Sichtweite 12 auf dem vServer</td><td>Im nächsten Lasttest messen, bevor der Leuchtturm fertig gebaut wird.</td></tr>
+<tr><td>Weitere Tore, wenn es mehr als drei Länder gibt</td><td>Bis zu drei Tore am Platz. Danach ein Tor mit Auswahl.</td></tr>
+<tr><td>Bewohner</td><td>Nur Plätze vorbereiten, keine Figuren bauen.</td></tr>
+</table>
+</section>
+
+<section>
+<h2>So wird gebaut und geprüft</h2>
+<p>Zuerst entsteht der Rohbau. Er legt alle Höhen, Straßen und Grundstücke fest, danach ändert kein Teil mehr Maße auf eigene Faust. Jedes weitere Teil baut ein eigener Agent, höchstens drei gleichzeitig. Jede Zelle der Karte gehört genau einem Teil.</p>
+<table>
+<tr><th>Teil</th><th>Inhalt</th><th>Runde</th></tr>
+<tr><td class="name">1 Rohbau</td><td>Gelände, Mauern, Treppen, Straßen, Molen</td><td>1</td></tr>
+<tr><td class="name">2 Musterhaus</td><td>Ein fertiges Wohnhaus als Stilvorlage für alle weiteren Teile</td><td>1</td></tr>
+<tr><td class="name">3 Leuchtturm</td><td>Turm, fünf Räume, Lampe, Linsenkammer</td><td>2</td></tr>
+<tr><td class="name">4 Laternenplatz</td><td>Platz, Landtor, Brunnen, Aushang, Gewölbe</td><td>2</td></tr>
+<tr><td class="name">5 Hafen</td><td>Pier, Fähre, Boote, Angelsteg, Molenköpfe, Bootskeller</td><td>2</td></tr>
+<tr><td class="name">6 Marktdeck und Werft</td><td>Stände, Kran, Boot im Bau, Halle</td><td>3</td></tr>
+<tr><td class="name">7 Gasthaus und Garküche</td><td>Beide Häuser mit Einrichtung</td><td>3</td></tr>
+<tr><td class="name">8 Schmiede und Ausrüster</td><td>Beide Häuser mit Einrichtung</td><td>3</td></tr>
+<tr><td class="name">9 Lotsenhaus und Lagerhaus</td><td>Beide Häuser mit Einrichtung, Kartenkammer</td><td>4</td></tr>
+<tr><td class="name">10 Wohnhäuser</td><td>30 Häuser aus mehreren Grundtypen, zehn eingerichtet</td><td>4</td></tr>
+<tr><td class="name">11 Höfe und Gärten</td><td>Übungshof, Kegelgarten, Lichterteich, Bugspriet, Westtor</td><td>4</td></tr>
+<tr><td class="name">12 Leben</td><td>Bäume, Gärten, Laternen, Kisten, Wäscheleinen, Hinterhöfe</td><td>5</td></tr>
+</table>
+<h3>Prüfung jedes Teils</h3>
+<ol>
+<li>Prüfskripte: keine schwebenden Teile, keine Löcher, gültige Blöcke für 26.4, kein Bau außerhalb des eigenen Bereichs.</li>
+<li>Ein echter Laufweg führt ohne Sprünge zu jeder Tür und in jeden Raum.</li>
+<li>Bilder mit echten Texturen aus Augenhöhe, von hinten, von innen und von oben. Was nicht überzeugt, geht zurück.</li>
+</ol>
+<h3>Prüfung beim Einfügen</h3>
+<ol>
+<li>Nach jedem eingefügten Teil laufen alle Prüfungen für die ganze Stadt noch einmal, besonders an den Übergängen.</li>
+<li>Die Stadt wird auf einem Pumpkin-Server geladen und Block für Block mit dem Bauplan verglichen, vor und nach laufender Zeit.</li>
+<li>Bilder mit dem unveränderten Minecraft-Client an festen Punkten, danach ein Rundgang durch Palkuchen.</li>
+</ol>
+</section>
+
+<script type="module">
+import { AREAS, FERRY, HOUSES, LAND_GATE, LIGHTHOUSE, SHIPYARD, WEST_GATE, polar } from "../entwurf/src/plan.js";
+
+const house = (id) => HOUSES.find((entry) => entry.id === id);
+const area = (id) => AREAS.find((entry) => entry.id === id);
+const PLACES = [
+    ["Fähre und Pierkopf", FERRY], ["Marktdeck", area("marktdeck")], ["Werft", SHIPYARD], ["Angelsteg", polar(40, -58)],
+    ["Gasthaus", house("gasthaus")], ["Garküche", house("garkueche")], ["Schmiede", house("schmiede")], ["Ausrüster", house("ausruester")],
+    ["Laternenplatz", { x: -128, z: 0 }], ["Landtor", LAND_GATE], ["Lotsenhaus", house("lotsenhaus")], ["Lagerhaus", house("lagerhaus")],
+    ["Übungshof", area("uebungshof")], ["Kegelgarten", area("kegelgarten")], ["Lichterteich", area("lichterteich")], ["Bugspriet", area("bugspriet")],
+    ["Leuchtturm", LIGHTHOUSE], ["Westtor", WEST_GATE],
+];
+const SVG = "http://www.w3.org/2000/svg";
+const plan = document.getElementById("plan");
+
+function draw(name, attributes, text = "") {
+    const element = document.createElementNS(SVG, name);
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+    element.textContent = text;
+    plan.append(element);
+}
+
+PLACES.forEach(([name, { x, z }], index) => {
+    draw("circle", { cx: x, cy: z, r: 6.2, fill: "#fff6e6", stroke: "#24464c", "stroke-width": 1 });
+    draw("text", { x, y: z + 2.7, "text-anchor": "middle", "font-size": 7.6, "font-weight": "bold", "font-family": "Liberation Sans, Arial", fill: "#20302f" }, index + 1);
+    const item = document.createElement("li");
+    item.textContent = name;
+    document.getElementById("legend").append(item);
+});
+draw("rect", { x: 24, y: 202, width: 50, height: 2, fill: "#fff6e6" });
+draw("text", { x: 49, y: 199, "text-anchor": "middle", "font-size": 7.5, "font-family": "Liberation Sans, Arial", fill: "#fff6e6" }, "50 Blöcke");
+document.body.dataset.ready = "yes";
+</script>
+</body>
+</html>
