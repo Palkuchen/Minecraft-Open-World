@@ -1,4 +1,7 @@
-use combat_rules::{enemy::Attack, geometry::Area};
+use combat_rules::{
+    enemy::Attack,
+    geometry::{Area, Point},
+};
 use pumpkin_plugin_api::{host::sounds::SoundCategory, particles::Particle, world::World};
 
 use crate::convert::position;
@@ -20,7 +23,16 @@ pub fn strike(world: &World, attack: &Attack, areas: &[Area]) {
 
 fn play(world: &World, sound: &str, areas: &[Area]) {
     for area in areas {
-        let place = position(area.origin);
-        world.play_custom_sound(sound, SoundCategory::Hostile, place, VOLUME, PITCH);
+        play_at(world, sound, area.origin);
     }
+}
+
+pub fn play_at(world: &World, sound: &str, place: Point) {
+    world.play_custom_sound(
+        sound,
+        SoundCategory::Hostile,
+        position(place),
+        VOLUME,
+        PITCH,
+    );
 }

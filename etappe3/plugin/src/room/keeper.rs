@@ -5,13 +5,12 @@ use std::sync::{
 
 use combat_rules::Tick;
 use pumpkin_plugin_api::{
-    Player, Server, TextComponent,
-    boss_bar::{BossBar, BossBarColor},
+    Player, Server,
     common::{BlockPos, Position},
-    text::NamedColor,
 };
 
 use super::{
+    display::{self, Display},
     plan,
     session::{Session, Stage, Step},
 };
@@ -28,13 +27,6 @@ const OPENING_TIME: Tick = 60;
 const LEAVING_TIME: Tick = 120;
 const TOWARDS_BOSS: f32 = 180.0;
 const EXIT_HINT: &str = "Rückzug: 4 s auf Grün stehen";
-/// One color for every phase.
-const PHASE_COLORS: [BossBarColor; 3] = [
-    BossBarColor::Yellow,
-    BossBarColor::Purple,
-    BossBarColor::Red,
-];
-
 /// Holds at most one fight at a time.
 #[derive(Default)]
 pub struct Room {
@@ -59,11 +51,15 @@ impl Room {
         if self.session().is_some() || self.is_preparing.swap(true, Ordering::AcqRel) {
             return Err("Im Raum läuft schon ein Kampf.");
         }
+        let Some(boss) = combat.enemies.library().find(BOSS) else {
+            self.is_preparing.store(false, Ordering::Release);
+            return Err("Der Boss fehlt.");
+        };
         let group = group_around(server, player);
         combat.enemies.dismiss(&world, BOSS);
         plan::build(&world).await;
         let now = world.get_world_age();
-        let mut session = Session::new(&combat.enemies.name_of_kind(BOSS), now + OPENING_TIME);
+        let mut session = Session::new(boss, now + OPENING_TIME);
         let size = group.len();
         for (index, member) in group.into_iter().enumerate() {
             session.admit(player_key(&member), member.get_position(), now);
@@ -72,8 +68,8 @@ impl Room {
                 .teleport(place, Some(TOWARDS_BOSS), Some(0.0), member.get_world())
                 .await;
             member.set_health(member.get_max_health());
-            announce(&member, "Mach dich bereit", NamedColor::Gold, EXIT_HINT);
-            session.bar.add_player(member).await;
+            display::welcome(&member, EXIT_HINT);
+            session.display.add(member).await;
         }
         *self.session() = Some(session);
         self.is_preparing.store(false, Ordering::Release);
@@ -101,23 +97,12 @@ impl Room {
             Some(Turn::BossAppears) => {
                 summon(server, combat.enemies.library(), BOSS, plan::center()).await;
             }
-            Some(Turn::Won(bar)) => {
-                bar.set_health(0.0).await;
-                for member in bar.get_players().await {
-                    announce(
-                        &member,
-                        "Geschafft!",
-                        NamedColor::Green,
-                        "Gleich geht es zurück",
-                    );
-                }
-            }
-            Some(Turn::Changed { bar, share, color }) => {
-                bar.set_health(share).await;
-                if let Some(color) = color {
-                    bar.set_color(color).await;
-                }
-            }
+            Some(Turn::Won(display)) => display.celebrate().await,
+            Some(Turn::Changed {
+                display,
+                before,
+                boss,
+            }) => display.update(before, boss).await,
             None => {}
         }
     }
@@ -144,9 +129,11 @@ impl Room {
             let is_alive = player.get_health() > 0.0;
             let step = self.session().as_mut().and_then(|session| {
                 let step = session.follow(key, player.get_position(), is_alive, now)?;
-                Some((step, Arc::clone(&session.bar)))
+                Some((step, Arc::clone(&session.display)))
             });
-            let Some((step, bar)) = step else { continue };
+            let Some((step, display)) = step else {
+                continue;
+            };
             let retreat = match step {
                 Step::Stays { retreat } => (retreat > 0.0).then_some(retreat),
                 Step::Gone | Step::GoesBack(_) => None,
@@ -158,7 +145,7 @@ impl Room {
                 send_back(&player, origin).await;
             }
             if !matches!(step, Step::Stays { .. }) {
-                bar.remove_player(player).await;
+                display.remove(player).await;
             }
         }
     }
@@ -174,7 +161,7 @@ impl Room {
             (Stage::Fighting, Some(boss)) => session.show(boss),
             (Stage::Fighting, None) if session.has_seen_boss() => {
                 session.stage = Stage::Leaving(now + LEAVING_TIME);
-                Some(Turn::Won(Arc::clone(&session.bar)))
+                Some(Turn::Won(Arc::clone(&session.display)))
             }
             _ => None,
         }
@@ -193,12 +180,11 @@ impl Room {
 enum Turn {
     BossAppears,
     Changed {
-        bar: Arc<BossBar>,
-        share: f32,
-        /// Only when a new phase started.
-        color: Option<BossBarColor>,
+        display: Arc<Display>,
+        before: Option<Watched>,
+        boss: Watched,
     },
-    Won(Arc<BossBar>),
+    Won(Arc<Display>),
 }
 
 impl Session {
@@ -207,11 +193,10 @@ impl Session {
         if before == Some(boss) {
             return None;
         }
-        let is_new_phase = before.is_none_or(|before| before.phase != boss.phase);
         Some(Turn::Changed {
-            bar: Arc::clone(&self.bar),
-            share: boss.share,
-            color: is_new_phase.then(|| PHASE_COLORS[boss.phase.min(PHASE_COLORS.len() - 1)]),
+            display: Arc::clone(&self.display),
+            before,
+            boss,
         })
     }
 }
@@ -250,9 +235,4 @@ async fn send_back(player: &Player, origin: Position) {
 fn on_top_of(block: BlockPos) -> Position {
     let middle = |coordinate: i32| f64::from(coordinate) + 0.5;
     (middle(block.x), f64::from(block.y), middle(block.z))
-}
-
-fn announce(player: &Player, title: &str, color: NamedColor, subtitle: &str) {
-    player.show_subtitle(TextComponent::text(subtitle).color_named(NamedColor::White));
-    player.show_title(TextComponent::text(title).color_named(color));
 }

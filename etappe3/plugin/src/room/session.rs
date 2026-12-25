@@ -1,13 +1,9 @@
 use std::{collections::HashMap, sync::Arc};
 
-use combat_rules::{Tick, retreat::Retreat};
-use pumpkin_plugin_api::{
-    TextComponent,
-    boss_bar::{BossBar, BossBarColor, BossBarDivision},
-    common::Position,
-};
+use combat_rules::{Tick, enemy::Description, retreat::Retreat};
+use pumpkin_plugin_api::common::Position;
 
-use super::plan;
+use super::{display::Display, plan};
 use crate::{convert::point, enemies::Watched};
 
 /// Four seconds, as long as one or two attacks of the boss.
@@ -33,8 +29,8 @@ struct Member {
 /// One fight in the room, from entering to leaving.
 pub struct Session {
     pub stage: Stage,
-    pub bar: Arc<BossBar>,
-    /// What the bar shows of the boss.
+    pub display: Arc<Display>,
+    /// What the display shows of the boss.
     pub shown: Option<Watched>,
     members: HashMap<String, Member>,
 }
@@ -51,14 +47,10 @@ pub enum Step {
 }
 
 impl Session {
-    pub fn new(boss: &str, opens_at: Tick) -> Self {
+    pub fn new(boss: Arc<Description>, opens_at: Tick) -> Self {
         Self {
             stage: Stage::Opening(opens_at),
-            bar: Arc::new(BossBar::new(
-                TextComponent::text(boss),
-                BossBarColor::Yellow,
-                BossBarDivision::Notches10,
-            )),
+            display: Arc::new(Display::new(boss)),
             shown: None,
             members: HashMap::new(),
         }

@@ -196,12 +196,21 @@ fn larger_groups_get_more_marks_but_everybody_is_hit_once() {
     assert_eq!(stage.victims(), [0, 1, 2]);
     let marks = Marks {
         players_per_extra_mark: 2,
+        at_least: 0,
     };
     assert_eq!(
         [1, 2, 3, 8].map(|players| marks.count(players)),
         [1, 1, 2, 4]
     );
     assert_eq!(Marks::default().count(8), 1);
+    let at_least_two = Marks {
+        at_least: 2,
+        ..marks
+    };
+    assert_eq!(
+        [1, 2, 3, 8].map(|players| at_least_two.count(players)),
+        [1, 2, 2, 4]
+    );
 }
 
 #[test]

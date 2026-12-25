@@ -1,14 +1,14 @@
 # Technischer Platzhalter für die Prüfungen von Etappe 3, kein Entwurf für das Spiel.
-# Mit 8 Spielern ergibt das Leben 1020. Minecraft erlaubt höchstens 1024.
+# Mit 8 Spielern ergibt das Leben 990. Minecraft erlaubt höchstens 1024.
 name = "Testboss"
 body = "ravager"
-health = 300.0
+health = 450.0
 speed = 1.0
 sight = 32.0
 leash = 32.0
 firmness = 0.8
 prowl = { breather = 14, distance = 3.5, pace = 0.8 }
-group = { players = 2, health_per_extra_player = 0.4 }
+group = { players = 2, health_per_extra_player = 0.2 }
 
 [[phases]]
 from_health = 1.0
@@ -20,7 +20,7 @@ aim = "at_target"
 nearest = 0.0
 furthest = 12.0
 wind_up = 28
-recovery = 30
+recovery = 26
 damage = 7.0
 knockback = 0.5
 marks = { players_per_extra_mark = 2 }
@@ -34,7 +34,7 @@ aim = "from_enemy"
 nearest = 0.0
 furthest = 5.0
 wind_up = 28
-recovery = 30
+recovery = 26
 damage = 7.0
 knockback = 0.8
 warning_sound = "minecraft:entity.ravager.step"
@@ -42,6 +42,8 @@ strike_sound = "minecraft:entity.ravager.attack"
 
 [[phases]]
 from_health = 0.6
+hint = "Er stürmt jetzt vor"
+sound = "minecraft:entity.ravager.roar"
 
 [[phases.attacks]]
 name = "Bahn"
@@ -50,7 +52,7 @@ aim = "from_enemy"
 nearest = 0.0
 furthest = 10.0
 wind_up = 26
-recovery = 28
+recovery = 24
 damage = 8.0
 knockback = 1.0
 lunge = 7.0
@@ -64,15 +66,17 @@ aim = "at_target"
 nearest = 0.0
 furthest = 12.0
 wind_up = 24
-recovery = 24
+recovery = 20
 damage = 7.0
 knockback = 0.5
-marks = { players_per_extra_mark = 2 }
+marks = { players_per_extra_mark = 2, at_least = 2 }
 warning_sound = "minecraft:entity.ravager.ambient"
 strike_sound = "minecraft:entity.generic.explode"
 
 [[phases]]
 from_health = 0.3
+hint = "Er schlägt um sich und lässt kaum Pausen"
+sound = "minecraft:entity.ravager.roar"
 
 [[phases.attacks]]
 name = "Kreis"
@@ -95,7 +99,7 @@ aim = "from_enemy"
 nearest = 0.0
 furthest = 5.0
 wind_up = 28
-recovery = 40
+recovery = 34
 damage = 8.0
 knockback = 1.0
 warning_sound = "minecraft:entity.ravager.roar"
@@ -108,7 +112,7 @@ aim = "from_enemy"
 nearest = 0.0
 furthest = 10.0
 wind_up = 24
-recovery = 24
+recovery = 20
 damage = 8.0
 knockback = 1.0
 lunge = 7.0

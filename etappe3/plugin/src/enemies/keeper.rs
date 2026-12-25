@@ -82,13 +82,6 @@ impl Enemies {
             .map_or(1.0, |fight| fight.enemy.push_share())
     }
 
-    /// The name players see.
-    pub fn name_of_kind(&self, key: &str) -> String {
-        self.library
-            .find(key)
-            .map_or_else(String::new, |description| description.name.clone())
-    }
-
     /// The state of the first enemy of this kind.
     pub fn watch(&self, key: &str) -> Option<Watched> {
         let description = self.library.find(key)?;
@@ -217,7 +210,12 @@ impl Enemies {
                     fight.reset(&living);
                 }
             }
-            Action::ChangePhase(phase) => tracing::info!("enemy {id} enters phase {phase}"),
+            Action::ChangePhase(phase) => {
+                tracing::info!("enemy {id} enters phase {phase}");
+                if let Some(sound) = self.phase_sound(id, phase) {
+                    effects::play_at(moment.world, &sound, place);
+                }
+            }
             Action::Announce { attack, areas, .. } => {
                 prepare_strike(body, &areas);
                 effects::announce(moment.world, &attack, &areas);
@@ -317,6 +315,12 @@ impl Enemies {
         self.fights()
             .get(&id)
             .map_or(1.0, |fight| fight.enemy.description().speed)
+    }
+
+    fn phase_sound(&self, id: i32, phase: usize) -> Option<String> {
+        let fights = self.fights();
+        let phases = &fights.get(&id)?.enemy.description().phases;
+        phases.get(phase)?.sound.clone()
     }
 
     fn name_of(&self, id: i32) -> Option<String> {

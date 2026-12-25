@@ -8,7 +8,7 @@ use eyre::Result;
 use super::TestBot;
 
 /** Neighbouring parts of one border are never further apart. */
-const LINK_DISTANCE: f64 = 2.6;
+const LINK_DISTANCE: f64 = 3.1;
 const MIN_CORNERS: usize = 3;
 const MIN_AREA: f64 = 0.5;
 
