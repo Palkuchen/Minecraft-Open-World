@@ -1,0 +1,24 @@
+# The only part that players connect to. With online-mode it checks every account with Mojang.
+config-version = "2.9"
+bind = "@ADDRESS@"
+motd = "Dämmerweit"
+show-max-players = @MAX_PLAYERS@
+online-mode = @GUESTS_ONLY@
+force-key-authentication = @GUESTS_ONLY@
+player-info-forwarding-mode = "modern"
+forwarding-secret-file = "forwarding.secret"
+
+[servers]
+level-a = "127.0.0.1:@LEVEL_A_PORT@"
+level-b = "127.0.0.1:@LEVEL_B_PORT@"
+try = ["level-a", "level-b"]
+
+[forced-hosts]
+
+[advanced]
+login-ratelimit = @LOGIN_PAUSE_MS@
+bungee-plugin-message-channel = true
+failover-on-unexpected-server-disconnect = false
+
+[query]
+enabled = false

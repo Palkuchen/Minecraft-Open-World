@@ -1,0 +1,29 @@
+
+# Fährlicht, the town where every figure begins. There are no enemies here.
+[networking.java]
+enabled = true
+address = "127.0.0.1:@PORT@"
+online_mode = false
+encryption = false
+max_players = @MAX_PLAYERS@
+# From the pier to the lighthouse.
+view_distance = 12
+simulation_distance = 6
+
+[plugins.overrides.level-plugin.environment]
+LEVEL_NAME = "level-a"
+LEVEL_TARGET = "level-b"
+KEEPER_ADDRESS = "127.0.0.1:@KEEPER_PORT@"
+# The glowing land gate in the west of the town.
+GATE = "-146 79 0"
+GATE_AXIS = "z"
+GATE_HALF_WIDTH = "2"
+GATE_FRAME = "false"
+ARRIVAL = "-143.5 79 0.5"
+# The deck of the ferry, facing the town.
+START = "2.5 65 0.5 90"
+BORDER = "-128 0 480"
+WORLD_LOCKED = "true"
+# Doors and levers are part of the decoration.
+USABLE_BLOCKS = "ender_chest"
+KIT = "combat"

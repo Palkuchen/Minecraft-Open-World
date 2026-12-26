@@ -1,0 +1,33 @@
+
+# The sample landscape. A path leads west from the gate, past all enemies, to the boss.
+[networking.java]
+enabled = true
+address = "127.0.0.1:@PORT@"
+online_mode = false
+encryption = false
+max_players = @MAX_PLAYERS@
+view_distance = 8
+simulation_distance = 6
+
+[plugins.overrides.level-plugin.environment]
+LEVEL_NAME = "level-b"
+LEVEL_TARGET = "level-a"
+KEEPER_ADDRESS = "127.0.0.1:@KEEPER_PORT@"
+GATE = "104 93 51"
+GATE_AXIS = "z"
+GATE_HALF_WIDTH = "1"
+GATE_FRAME = "true"
+ARRIVAL = "101.5 93 51.5"
+# Never used, because new figures begin in the town.
+START = "101.5 93 51.5 90"
+BORDER = "0 0 512"
+WORLD_LOCKED = "true"
+USABLE_BLOCKS = "ender_chest"
+KIT = "combat"
+
+[plugins.overrides.combat-plugin.environment]
+ENCOUNTERS = "schlicklaeufer 62 26; schlicklaeufer 26 6; tranwerfer 2 8; pollerknecht -44 18; tranwerfer -70 20; schlicklaeufer -92 17; pollerknecht -128 26"
+# The block on which the group gathers at the end of the path.
+BOSS_ENTRANCE = "-172 66 31"
+# Deep under the hills in the north, far away from everybody else.
+BOSS_ROOM = "-60 20 -200"
