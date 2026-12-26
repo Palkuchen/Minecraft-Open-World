@@ -54,7 +54,7 @@ Bei einer glibc vor 2.38 ersetzt ein Startskript das Programm `tools/pumpkin/tar
 
 ## Wenn eine Ebene stehen bleibt
 
-Beim Prüfen blieb Ebene B einmal ohne Fehlermeldung stehen: Die Zeit lief nicht weiter, niemand konnte mehr etwas tun. Die Ursache ist offen. Der Stillstand ließ sich danach nicht wiederholen, weder im Zeitraffer ohne Spieler (umgerechnet fast sechs Stunden) noch mit Bots an derselben Stelle.
+Beim Prüfen blieb Ebene B in zwei von rund 40 Durchläufen ohne Fehlermeldung stehen, beide Male kurz nach dem Wiedereinstieg im Kampf: Die Zeit lief nicht weiter, niemand konnte mehr etwas tun. Pumpkin wartet dann endlos auf ein Plugin. Die Ursache ist noch offen.
 
 Deshalb läuft `scripts/watchdog.sh` mit. Steht die Zeit einer Ebene rund eine halbe Minute oder ist die Ebene abgestürzt, startet er sie neu. Spieler dort müssen neu beitreten und haben den zuletzt gespeicherten Stand. Was er getan hat, steht in `logs/watchdog.log`. Taucht dort etwas auf, bitte zusammen mit dem Log der Ebene aufheben.
 
