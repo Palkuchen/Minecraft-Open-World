@@ -1,0 +1,53 @@
+# Shared by both levels. The proxy checks the accounts, so a level listens on this machine only.
+default_gamemode = "Survival"
+default_difficulty = "Normal"
+allow_nether = false
+allow_end = false
+spawn_protection = 0
+initial_enabled_packs = ["file/evening"]
+white_list = @GUESTS_ONLY@
+enforce_whitelist = @GUESTS_ONLY@
+
+[telemetry]
+enabled = false
+
+[update_checker]
+enabled = false
+
+[networking.lan_broadcast]
+enabled = false
+
+[networking.bedrock]
+enabled = false
+
+[networking.proxy]
+enabled = true
+
+[networking.proxy.velocity]
+enabled = true
+secret = "@SECRET@"
+
+# The keeper stores the figures. A second copy per level would only go stale.
+[player_data]
+save_player_data = false
+
+# The world never changes while players are on it, and the keeper stores what lies on the ground.
+[world]
+autosave_ticks = 0
+
+# Without this, nobody could hit an enemy either. The level plugin protects players from each other.
+[pvp]
+enabled = true
+
+[logging]
+color = false
+
+[commands]
+use_tty = false
+
+[plugins]
+ask_permission_confirmation = false
+
+[plugins.overrides.level-plugin]
+allowed_permissions = ["network.tcp.connect", "server.shutdown"]
+loopback_only = true

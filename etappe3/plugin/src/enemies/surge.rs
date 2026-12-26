@@ -14,7 +14,9 @@ const LIFT: f64 = 0.25;
 
 impl Enemies {
     /// The wave of a player reaches every enemy in the area.
-    pub async fn receive_surge(&self, world: &World, area: &Area, surge: &Surge) {
+    /// Returns whether it reached anybody.
+    pub async fn receive_surge(&self, world: &World, area: &Area, surge: &Surge) -> bool {
+        let mut has_reached = false;
         for id in self.known_ids() {
             let reached = world
                 .get_entity_by_id(id)
@@ -23,8 +25,10 @@ impl Enemies {
                 self.mark_hit(id, true);
                 deal(&body, area, surge, self.push_share(id)).await;
                 self.mark_hit(id, false);
+                has_reached = true;
             }
         }
+        has_reached
     }
 }
 

@@ -9,6 +9,7 @@ use pumpkin_plugin_api::{Player, Server};
 use super::{Armory, Blow, combatant::Combatant, display, weapon_item};
 use crate::convert::{age_of_world, player_entity_id, player_key};
 
+const FULL_FOOD: u8 = 20;
 const HELD_CHECK_INTERVAL: Tick = 4;
 
 /// Everybody who takes part in combat, by player.
@@ -27,6 +28,23 @@ impl Fighters {
 
     pub const fn armory(&self) -> &Armory {
         &self.armory
+    }
+
+    /// One of every weapon into the first slots.
+    pub async fn arm_fully(&self, player: &Player) {
+        let slots: Vec<_> = (0..).zip(Armory::KEYS).collect();
+        self.arm(player, &slots).await;
+    }
+
+    pub async fn arm(&self, player: &Player, weapons: &[(u8, &str)]) {
+        for (slot, key) in weapons {
+            if let Some(weapon) = self.armory.find(key) {
+                let item = weapon_item::create(key, weapon).await;
+                player.set_inventory_item(*slot, Some(item)).await;
+            }
+        }
+        player.set_health(player.get_max_health());
+        player.set_food_level(FULL_FOOD).await;
     }
 
     /// Notices another weapon in the hand. Returns whether there is one at all.

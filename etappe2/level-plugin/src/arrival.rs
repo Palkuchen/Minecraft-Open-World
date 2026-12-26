@@ -14,7 +14,7 @@ use crate::{
     Hub,
     convert::restore::{prepare_items, restore_belongings, restore_body},
     kit,
-    level::{Level, Spot},
+    level::Spot,
     roster::{Phase, Resident},
     saving::online_player,
     travel,
@@ -75,8 +75,8 @@ pub async fn settle(hub: &Hub, player: &Player, account: &str) {
             }
         }
         Origin::New(heritage) => {
-            place(player, &Level::start_spot()).await;
-            kit::equip(player, figure, hub.level.tokens_in_kit, &heritage).await;
+            place(player, &hub.level.start).await;
+            kit::equip(player, account, figure, hub.level.kit, &heritage).await;
         }
     }
     if let Some(resident) = hub.roster.lock().residents.get_mut(account) {

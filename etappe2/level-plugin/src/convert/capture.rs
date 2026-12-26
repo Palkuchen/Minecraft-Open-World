@@ -65,14 +65,6 @@ pub fn place_of(player: &Player) -> Place {
     }
 }
 
-pub fn gate_place(player: &Player) -> Place {
-    Place::Gate {
-        offset_x: player.get_position().0,
-        yaw: player.get_yaw(),
-        pitch: player.get_pitch(),
-    }
-}
-
 /// Returns nothing for entities that are not items.
 pub async fn capture_ground_item(entity: &Entity) -> Result<Option<GroundItem>, String> {
     let Some(stack) = entity.get_item_stack() else {

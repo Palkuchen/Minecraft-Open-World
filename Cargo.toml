@@ -9,6 +9,7 @@ members = [
     "etappe2/keeper",
     "etappe3/rules",
     "etappe4/landscape",
+    "etappe4/plugin-messages",
     "monitor",
 ]
 exclude = [
@@ -19,6 +20,7 @@ exclude = [
     "etappe2/checks",
     "etappe2/level-plugin",
     "etappe3/plugin",
+    "etappe4/plugin-chunks",
     "monitor/plugin",
 ]
 

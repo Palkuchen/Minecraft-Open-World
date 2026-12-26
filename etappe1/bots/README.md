@@ -19,6 +19,8 @@ Vorher einmal `../portal/scripts/setup.sh` ausführen. Jeder Lauf schreibt `run/
 | `etappe1-bots room` | Bossraum: gemeinsam hinein, einer zieht sich zurück, danach Sieg zu zweit. |
 | `etappe1-bots remains` | Laufende Bots zwischen allen Gegnern und dem Testboss, die mitten im Angriff sterben: Von den Bodenmarkierungen darf nichts übrig bleiben. |
 | `etappe1-bots access` | Server für Freunde mit seiner echten Konfiguration: Nur eingeladene Spieler mit bestätigtem Konto kommen herein, Gäste haben keine Serverrechte. |
+| `etappe1-bots journey` | Eine Figur auf dem [gemeinsamen Testserver](../../etappe4/testserver/README.md): Fähre, Landtor, Gegner, Verbindungsabbruch im Kampf, Boss, Tod und die nächste Figur. Der Server muss laufen. |
+| `etappe1-bots guests` | Derselbe Server mit Gästeliste: Nur eingeladene Spieler mit bestätigtem Konto kommen durch den Proxy. |
 | `etappe1-bots foes --rounds 5` | Dasselbe für die übrigen normalen Gegner: Sieg ohne Hilfe, Bewegung zwischen den Angriffen, Vorwarnzeit. |
 | `etappe1-bots duel --rounds 5` | Waffe, beide Fähigkeiten und Gegner aus [Etappe 3](../../etappe3/README.md), mit und ohne 100 ms Ping. Ein Bot weicht aus, einer steht nur. Braucht das gebaute Plugin aus `../../etappe3/plugin`. |
 | `etappe1-bots weapons --rounds 3` | Jede Waffe aus Etappe 3: Kombo, Reichweite, Kämpfe gegen den normalen Gegner und Waffenwechsel. |

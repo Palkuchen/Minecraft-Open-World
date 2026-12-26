@@ -7,9 +7,11 @@ mod clock;
 mod commands;
 mod convert;
 mod deaths;
+mod gate;
 mod ground;
 mod handlers;
 mod hub;
+mod incoming;
 mod keeper_client;
 mod kit;
 mod level;
@@ -29,7 +31,10 @@ use std::{
 };
 
 use figures::item::GroundItem;
-use pumpkin_plugin_api::{Context, Plugin, PluginMetadata, Result, permissions, register_plugin};
+use plugin_messages::{COMBAT_PLUGIN, LEVEL_PLUGIN, decode};
+use pumpkin_plugin_api::{
+    Context, IpcMessage, Plugin, PluginId, PluginMetadata, Result, permissions, register_plugin,
+};
 
 pub use hub::Hub;
 
@@ -51,7 +56,7 @@ impl Plugin for LevelPlugin {
 
     fn metadata(&self) -> PluginMetadata {
         PluginMetadata {
-            name: "level-plugin".into(),
+            name: LEVEL_PLUGIN.into(),
             version: env!("CARGO_PKG_VERSION").into(),
             authors: vec!["Palkuchen".into()],
             description: "Saves figures, ends lives and connects the levels".into(),
@@ -71,6 +76,19 @@ impl Plugin for LevelPlugin {
             context.get_server().shutdown(false).await?;
         }
         started
+    }
+
+    async fn handle_ipc_message(
+        &self,
+        sender: PluginId,
+        message: IpcMessage,
+    ) -> Result<IpcMessage> {
+        if sender != COMBAT_PLUGIN {
+            return Err(format!("{sender} has nothing to say here"));
+        }
+        let hub = self.hub.get().ok_or("the level is not ready")?;
+        incoming::receive(hub, decode(&message)?);
+        Ok(IpcMessage::new())
     }
 
     async fn on_unload(&self, context: Context) -> Result<()> {

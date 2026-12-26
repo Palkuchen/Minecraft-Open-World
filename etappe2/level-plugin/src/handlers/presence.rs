@@ -15,7 +15,7 @@ use super::account_of;
 use crate::{
     Hub,
     arrival::{self, Welcome},
-    convert::capture::{capture, gate_place},
+    convert::capture::capture,
     deaths, linger,
     roster::{Phase, Resident},
     travel,
@@ -90,7 +90,7 @@ impl EventHandler<PlayerLeaveEvent> for Leave {
 impl EventHandler<PlayerMoveEvent> for Gate {
     async fn handle(&self, _server: Server, event: EventRef<'_, PlayerMoveEvent>) {
         let Ok(movement) = event.get() else { return };
-        if self.0.level.is_in_gate(movement.to_position) {
+        if self.0.level.gate.contains(movement.to_position) {
             let account = account_of(&movement.player);
             travel::step_into_gate(&self.0, &movement.player, &account);
         }
@@ -167,7 +167,7 @@ fn farewell(hub: &Hub, player: &Player, account: &str, state: Option<FigureState
         }
         Phase::AtGate => {
             resident.stored = state.map(|mut state| {
-                state.body.place = gate_place(player);
+                state.body.place = hub.level.gate.departure(player);
                 state
             });
         }

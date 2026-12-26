@@ -6,6 +6,8 @@ mod combat;
 mod duel;
 mod enemy;
 mod enemy_stage;
+mod guests;
+mod journey;
 mod load;
 mod place;
 mod portal;
@@ -25,6 +27,8 @@ pub struct ScenarioOptions {
     pub plugin: PathBuf,
     pub combat_plugin: PathBuf,
     pub run_dir: PathBuf,
+    /** Where a server that is already running keeps its files. */
+    pub runtime: PathBuf,
     pub address: String,
     pub name: String,
     pub bots: usize,
@@ -46,6 +50,7 @@ impl Default for ScenarioOptions {
                 "../../etappe3/plugin/target/wasm32-wasip3/release/combat_plugin.wasm",
             ),
             run_dir: PathBuf::from("run"),
+            runtime: PathBuf::from("../../.runtime/testserver"),
             address: "127.0.0.1:25565".to_owned(),
             name: "Camera".to_owned(),
             bots: 20,
@@ -73,6 +78,8 @@ pub async fn run(name: &str, options: &ScenarioOptions) -> Result<Report> {
         "room" => room::run(options).await,
         "portal" => portal::run(options).await,
         "place" => place::run(options).await,
+        "guests" => guests::run(options).await,
+        "journey" => journey::run(options).await,
         "load" => load::run(options).await,
         "raid" => raid::run(options).await,
         _ => bail!("unknown scenario {name}"),

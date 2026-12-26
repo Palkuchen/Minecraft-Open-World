@@ -3,6 +3,7 @@
 use std::{collections::HashSet, sync::Arc};
 
 use figures::state::{FigureState, Place};
+use plugin_messages::stand_in_tag;
 use pumpkin_plugin_api::{
     EntityType, Player, TextComponent,
     world::{Entity, EquipmentSlot, World},
@@ -31,12 +32,17 @@ pub async fn replace_player(hub: &Hub, player: &Player, account: &str) {
         return;
     };
     let world = player.get_world();
+    let (x, _, z) = player.get_position();
+    // Once the player is gone, Pumpkin clears the chunks nobody else is near to, with the stand-in.
+    hub.linger_chunks
+        .hold_too(&world, chunks_around(chunk_at(x, z)));
     let stand_in = world
         .spawn_entity(EntityType::Mannequin, player.get_position())
         .await;
     stand_in.set_rotation(player.get_yaw(), player.get_pitch());
     stand_in.set_custom_name(TextComponent::text(&name));
     stand_in.set_custom_name_visible(true);
+    stand_in.add_scoreboard_tag(&stand_in_tag(account));
     dress(&stand_in, &state).await;
     let id = stand_in.get_id().cast_signed();
     if let Some(Resident {
@@ -63,11 +69,14 @@ pub fn watch(hub: &Arc<Hub>, world: &World) {
         let entity = stand_in.and_then(|id| world.get_entity_by_id(id));
         if let (Some(entity), Some(state)) = (&entity, &mut resident.stored) {
             copy_body(entity, state);
-            let (x, _, z) = entity.get_position();
-            chunks.extend(chunks_around(chunk_at(x, z)));
             if now.is_multiple_of(PROVOKE_TICKS) {
                 provoke(world, entity);
             }
+        }
+        if let Some(Place::At { x, z, .. }) =
+            resident.stored.as_ref().map(|state| &state.body.place)
+        {
+            chunks.extend(chunks_around(chunk_at(*x, *z)));
         }
         if now >= until {
             if let Some(entity) = entity {

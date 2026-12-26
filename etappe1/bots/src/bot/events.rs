@@ -19,7 +19,7 @@ pub struct EventCounts {
     pub disconnected: Option<String>,
     pub last_reconfiguration: Option<Instant>,
     pub last_arrival: Option<Instant>,
-    /** Every title and every name of a boss bar, in the order they were shown. */
+    /** Every title, name of a boss bar and cause of death, in the order they were shown. */
     pub announcements: Vec<String>,
 }
 
@@ -74,6 +74,7 @@ fn record(counts: &mut EventCounts, event: &Event) {
 fn announcement(packet: &ClientboundGamePacket) -> Option<String> {
     match packet {
         ClientboundGamePacket::SetTitleText(title) => Some(title.text.to_string()),
+        ClientboundGamePacket::PlayerCombatKill(kill) => Some(kill.message.to_string()),
         ClientboundGamePacket::BossEvent(event) => match &event.operation {
             Operation::UpdateName(name) => Some(name.to_string()),
             _ => None,

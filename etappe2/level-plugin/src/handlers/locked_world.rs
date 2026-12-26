@@ -1,5 +1,7 @@
 //! Nobody builds, breaks or changes anything in a locked world. Registered only if it is locked.
 
+use std::sync::Arc;
+
 use pumpkin_plugin_api::{
     Server,
     events::{
@@ -9,17 +11,10 @@ use pumpkin_plugin_api::{
     events_wit::InteractAction,
 };
 
-/// Blocks that may be used, because using them changes nothing that lasts.
-const USABLE_BLOCKS: [&str; 6] = [
-    "door",
-    "button",
-    "lever",
-    "fence_gate",
-    "bell",
-    "ender_chest",
-];
+use crate::Hub;
 
 pub struct LockedWorld;
+pub struct LockedBlocks(pub Arc<Hub>);
 
 macro_rules! always_cancel {
     ($($event:ty),+) => {$(
@@ -41,12 +36,15 @@ always_cancel!(
     PlayerBucketFillEvent
 );
 
-impl EventHandler<PlayerInteractEvent> for LockedWorld {
+impl EventHandler<PlayerInteractEvent> for LockedBlocks {
     async fn handle(&self, _server: Server, event: EventRef<'_, PlayerInteractEvent>) {
         let Ok(mut interaction) = event.get() else {
             return;
         };
-        let is_usable = USABLE_BLOCKS
+        let is_usable = self
+            .0
+            .level
+            .usable_blocks
             .iter()
             .any(|block| interaction.block.ends_with(block));
         if interaction.action == InteractAction::RightClickBlock && !is_usable {

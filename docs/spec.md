@@ -514,6 +514,8 @@ Diese Etappe braucht am meisten eigenes Spielen, weil Kampfgefühl nicht automat
 
 ### Etappe 4: Eine Ebene, in die man sich verlieben kann
 
+**Zwischenstand 26.12.2026:** Portal, Permadeath und Kampf laufen auf einem [gemeinsamen Testserver](../etappe4/testserver/README.md) zusammen [P]. Man beginnt in Fährlicht und kämpft hinter dem Landtor in der Musterlandschaft, die bis zur echten Ebene 2 einspringt [V].
+
 **Gebaut wird:** Ebene 1, das Schleusenland, mit Landschaft, Fährlicht, Dungeon, Grundel als Boss, Fortschritt, Ressourcen und eigenem Klang. Zum Schluss kommt die erste Fassung der Stadtbewohner (siehe 4.8) [P]. Wird es zu viel, rückt sie hinter Etappe 5.
 
 **Automatisch:**

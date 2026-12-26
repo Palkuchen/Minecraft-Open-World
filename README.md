@@ -11,3 +11,4 @@ Eigenständiges Koop-Rollenspiel in Minecraft mit übereinanderliegenden Ebenen.
 - [Überwachung im Browser](monitor/README.md)
 - [Musterlandschaft](etappe4/landscape/README.md)
 - [Startstadt Fährlicht](etappe4/faehrlicht/README.md)
+- [Gemeinsamer Testserver: Stadt, zweite Ebene, Kampf und Permadeath](etappe4/testserver/README.md)

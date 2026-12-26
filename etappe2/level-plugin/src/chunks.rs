@@ -3,11 +3,10 @@ use std::{
     sync::{Mutex, PoisonError},
 };
 
+pub use plugin_chunks::ChunkPosition;
 use pumpkin_plugin_api::world::World;
 
 const CHUNK_WIDTH: f64 = 16.0;
-
-pub type ChunkPosition = (i32, i32);
 
 pub fn chunk_at(x: f64, z: f64) -> ChunkPosition {
     let chunk = |coordinate: f64| (coordinate / CHUNK_WIDTH).floor() as i32;
@@ -23,6 +22,16 @@ pub fn chunks_around((x, z): ChunkPosition) -> impl Iterator<Item = ChunkPositio
 pub struct ChunkHold(Mutex<HashSet<ChunkPosition>>);
 
 impl ChunkHold {
+    pub fn hold_too(&self, world: &World, wanted: impl IntoIterator<Item = ChunkPosition>) {
+        let mut held = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        for (x, z) in wanted {
+            if !world.is_chunk_force_loaded(x, z) {
+                world.set_chunk_force_loaded(x, z, true);
+                held.insert((x, z));
+            }
+        }
+    }
+
     pub fn hold_exactly(&self, world: &World, wanted: &HashSet<ChunkPosition>) {
         let mut held = self.0.lock().unwrap_or_else(PoisonError::into_inner);
         held.retain(|&(x, z)| {
@@ -32,11 +41,7 @@ impl ChunkHold {
             }
             keep
         });
-        for &(x, z) in wanted {
-            if !world.is_chunk_force_loaded(x, z) {
-                world.set_chunk_force_loaded(x, z, true);
-                held.insert((x, z));
-            }
-        }
+        drop(held);
+        self.hold_too(world, wanted.iter().copied());
     }
 }

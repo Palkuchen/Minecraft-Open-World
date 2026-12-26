@@ -159,7 +159,7 @@ pub fn belongings(items: &[&str]) -> Belongings {
 pub fn body(health: f32) -> Body {
     Body {
         place: Place::Gate {
-            offset_x: 0.1,
+            offset: 0.1,
             yaw: 12.3,
             pitch: -4.5,
         },

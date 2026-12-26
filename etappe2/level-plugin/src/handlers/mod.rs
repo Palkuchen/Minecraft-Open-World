@@ -2,6 +2,7 @@ pub mod combat;
 pub mod death;
 pub mod items;
 pub mod locked_world;
+pub mod peace;
 pub mod presence;
 pub mod social;
 pub mod tick;

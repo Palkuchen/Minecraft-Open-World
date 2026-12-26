@@ -4,10 +4,14 @@ use combat_rules::{
     fighter::{Defence, Dodge, Strike, Surge, SurgeOutcome},
     geometry::{Area, Direction, Point},
 };
+use plugin_messages::ToLevel;
 use pumpkin_plugin_api::{DamageType, Player};
 
 use super::{Blow, Fighters, feedback};
-use crate::convert::point;
+use crate::{
+    convert::{player_entity_id, point},
+    level_link,
+};
 
 const HIT_LIFT: f64 = 0.25;
 
@@ -92,6 +96,14 @@ impl Fighters {
             Defence::Hit => {
                 self.with(player, |combatant| {
                     combatant.hit_by = Some(enemy.to_owned())
+                });
+                let is_explained = level_link::tell(ToLevel::Attacked {
+                    victim: player_entity_id(player),
+                    enemy: enemy.to_owned(),
+                })
+                .await;
+                self.with(player, |combatant| {
+                    combatant.is_death_explained = is_explained;
                 });
                 if let Some(living) = player.as_entity().as_living() {
                     // The rules already decided about a pause between hits.
