@@ -1,0 +1,9 @@
+[package]
+name = "plugin-chunks"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+pumpkin-plugin-api = { git = "https://github.com/Pumpkin-MC/Pumpkin", rev = "55df667f58d52d2f43b1ba3a95325e3e1e7880e4" }
+tracing = "0.1"

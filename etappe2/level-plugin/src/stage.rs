@@ -1,3 +1,4 @@
+use plugin_chunks::keep_loaded;
 use pumpkin_plugin_api::{
     GameRule, GameRuleValue, Result, Server,
     common::BlockPos,
@@ -34,7 +35,7 @@ pub async fn build(server: &Server, level: &Level) -> Result<()> {
         draw_border(&world, border);
     }
     if level.gate.has_frame {
-        build_frame(&world, &level.gate).await;
+        build_frame(&world, &level.gate).await?;
     }
     Ok(())
 }
@@ -45,12 +46,14 @@ fn draw_border(world: &World, &Border { x, z, size }: &Border) {
     border.set_size(size);
 }
 
-async fn build_frame(world: &World, gate: &Gate) {
+async fn build_frame(world: &World, gate: &Gate) -> Result<()> {
     let side = gate.half_width + 1;
+    let ends = [-side, side].map(|aside| gate.block(aside, 0));
+    let chunks = ends.map(|BlockPos { x, z, .. }| chunk_at(x.into(), z.into()));
+    if !keep_loaded(world, &chunks) {
+        return Err("the ground of the gate is missing".to_owned());
+    }
     for aside in -side..=side {
-        let BlockPos { x, z, .. } = gate.block(aside, 0);
-        let (chunk_x, chunk_z) = chunk_at(x.into(), z.into());
-        world.load_chunk(chunk_x, chunk_z, true).await;
         for up in 0..=GATE_HEIGHT {
             let (is_side, is_top) = (aside.abs() == side, up == GATE_HEIGHT);
             let block = match (is_side, is_top) {
@@ -67,6 +70,7 @@ async fn build_frame(world: &World, gate: &Gate) {
                 .await;
         }
     }
+    Ok(())
 }
 
 /// Pumpkin sends the ground around the world spawn first. Arriving figures are moved to their

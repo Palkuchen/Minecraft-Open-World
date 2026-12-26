@@ -54,9 +54,9 @@ Bei einer glibc vor 2.38 ersetzt ein Startskript das Programm `tools/pumpkin/tar
 
 ## Wenn eine Ebene stehen bleibt
 
-Beim Prüfen blieb Ebene B in zwei von rund 40 Durchläufen ohne Fehlermeldung stehen, beide Male kurz nach dem Wiedereinstieg im Kampf: Die Zeit lief nicht weiter, niemand konnte mehr etwas tun. Pumpkin wartet dann endlos auf ein Plugin. Die Ursache ist noch offen.
+Ein Plugin darf in Pumpkin nie mit `load_chunk` auf ein Stück Welt warten. Kommt es genau in dem Augenblick an, in dem das Warten beginnt, geht die Meldung verloren, und die ganze Ebene steht für immer. So blieb Ebene B beim Prüfen in drei von weit über hundert Durchläufen stehen, sobald der Bossraum gebraucht wurde. In einem eigenen Test traf es 14 von 1.500 Räumen. Beide Plugins laden deshalb über [`plugin-chunks`](../plugin-chunks/src/lib.rs), das nachsieht, statt zu warten. Damit traf es keinen von 1.500.
 
-Deshalb läuft `scripts/watchdog.sh` mit. Steht die Zeit einer Ebene rund eine halbe Minute oder ist die Ebene abgestürzt, startet er sie neu. Spieler dort müssen neu beitreten und haben den zuletzt gespeicherten Stand. Was er getan hat, steht in `logs/watchdog.log`. Taucht dort etwas auf, bitte zusammen mit dem Log der Ebene aufheben.
+Für alles Übrige läuft `scripts/watchdog.sh` mit. Steht die Zeit einer Ebene rund eine halbe Minute oder ist die Ebene abgestürzt, startet er sie neu. Spieler dort müssen neu beitreten und haben den zuletzt gespeicherten Stand. Was er getan hat, steht in `logs/watchdog.log`. Taucht dort etwas auf, bitte zusammen mit dem Log der Ebene aufheben.
 
 ## Aufbau
 

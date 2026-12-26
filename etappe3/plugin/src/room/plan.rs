@@ -3,6 +3,7 @@
 use std::ops::RangeInclusive;
 
 use combat_rules::geometry::{Direction, Point};
+use plugin_chunks::{ChunkPosition, chunk_at, keep_loaded};
 use pumpkin_plugin_api::{
     common::BlockPos,
     world::{BlockFlags, World, resolve_block_state},
@@ -22,7 +23,6 @@ const EXIT_HALF_SIZE: i32 = 1;
 const EXIT_DISTANCE: i32 = HALF_SIZE - EXIT_HALF_SIZE - 1;
 const LAMP_DISTANCE: i32 = 5;
 const GLOW_HEIGHT: i32 = 3;
-const CHUNK_SIZE: i32 = 16;
 const BLOCK_CENTER: f64 = 0.5;
 const ENTRANCE_DISTANCE: f64 = 10.0;
 /// Distance between two players who enter side by side.
@@ -83,10 +83,8 @@ impl Plan {
 
     /// Building again would be slow, so a finished room stays as it is.
     pub async fn build(&self, world: &World) {
-        for x in chunks_around(self.x) {
-            for z in chunks_around(self.z) {
-                world.load_chunk(x, z, true).await;
-            }
+        if !keep_loaded(world, &chunks_around(self.x, self.z, HALF_SIZE)) {
+            return;
         }
         let sign_of_completion =
             block_position(self.x + EXIT_DISTANCE, self.floor, self.z + EXIT_DISTANCE);
@@ -171,12 +169,12 @@ impl Part {
     }
 }
 
-const fn chunks_around(center: i32) -> RangeInclusive<i32> {
-    chunk_of(center - HALF_SIZE)..=chunk_of(center + HALF_SIZE)
-}
-
-pub const fn chunk_of(coordinate: i32) -> i32 {
-    coordinate.div_euclid(CHUNK_SIZE)
+pub fn chunks_around(x: i32, z: i32, radius: i32) -> Vec<ChunkPosition> {
+    let (first_x, first_z) = chunk_at(x - radius, z - radius);
+    let (last_x, last_z) = chunk_at(x + radius, z + radius);
+    (first_x..=last_x)
+        .flat_map(|chunk_x| (first_z..=last_z).map(move |chunk_z| (chunk_x, chunk_z)))
+        .collect()
 }
 
 const fn block_position(x: i32, y: i32, z: i32) -> BlockPos {

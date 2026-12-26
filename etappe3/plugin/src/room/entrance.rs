@@ -6,6 +6,7 @@ use std::{
 };
 
 use combat_rules::{Tick, geometry::Point};
+use plugin_chunks::keep_loaded;
 use pumpkin_plugin_api::{
     Player,
     common::{BlockPos, Position},
@@ -15,7 +16,7 @@ use pumpkin_plugin_api::{
 
 use super::{
     display,
-    plan::{Plan, chunk_of},
+    plan::{Plan, chunks_around},
 };
 use crate::{
     convert::{can_be_hurt, player_key, point, position},
@@ -65,10 +66,9 @@ impl Entrance {
     }
 
     pub async fn build(&self, world: &World) {
-        for x in chunk_of(self.middle.x - RADIUS)..=chunk_of(self.middle.x + RADIUS) {
-            for z in chunk_of(self.middle.z - RADIUS)..=chunk_of(self.middle.z + RADIUS) {
-                world.load_chunk(x, z, true).await;
-            }
+        let chunks = chunks_around(self.middle.x, self.middle.z, RADIUS);
+        if !keep_loaded(world, &chunks) {
+            return;
         }
         for x in -RADIUS..=RADIUS {
             for z in -RADIUS..=RADIUS {

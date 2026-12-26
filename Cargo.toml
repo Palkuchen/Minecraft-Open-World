@@ -20,6 +20,7 @@ exclude = [
     "etappe2/checks",
     "etappe2/level-plugin",
     "etappe3/plugin",
+    "etappe4/plugin-chunks",
     "monitor/plugin",
 ]
 
