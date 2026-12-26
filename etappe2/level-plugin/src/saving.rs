@@ -17,7 +17,7 @@ use pumpkin_plugin_api::{Player, Server, uuid};
 
 use crate::{
     Hub,
-    convert::capture::{capture_belongings, capture_body, gate_place, place_of},
+    convert::capture::{capture_belongings, capture_body, place_of},
     outcome,
     roster::{Phase, Resident},
 };
@@ -189,7 +189,7 @@ async fn entry(hub: &Hub, server: &Server, plan: &Plan) -> Result<FigureEntry, S
         None => {
             let player = online_player(server, &plan.account)
                 .ok_or("a player is gone, but has not said goodbye yet")?;
-            let body = current_body(&player, &plan.fate);
+            let body = current_body(hub, &player, &plan.fate);
             (capture_belongings(&player).await?, body)
         }
     };
@@ -201,9 +201,9 @@ async fn entry(hub: &Hub, server: &Server, plan: &Plan) -> Result<FigureEntry, S
     })
 }
 
-fn current_body(player: &Player, fate: &Fate) -> Body {
+fn current_body(hub: &Hub, player: &Player, fate: &Fate) -> Body {
     let place = match fate {
-        Fate::Travels { .. } => gate_place(player),
+        Fate::Travels { .. } => hub.level.gate.departure(player),
         _ => place_of(player),
     };
     capture_body(player, place)

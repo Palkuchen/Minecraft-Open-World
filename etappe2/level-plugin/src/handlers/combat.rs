@@ -28,7 +28,7 @@ impl EventHandler<EntityDamageEvent> for HitLog {
             damage: damage.damage,
             health_before: living.map_or(0.0, |living| living.get_health()),
             kind: format!("{:?}", damage.damage_type),
-            attacker: None,
+            attacker: self.0.attackers.take(damage.entity_id, self.0.clock.now()),
         });
     }
 }
@@ -36,6 +36,9 @@ impl EventHandler<EntityDamageEvent> for HitLog {
 impl EventHandler<EntityDamageByEntityEvent> for AttackerLog {
     async fn handle(&self, _server: Server, event: EventRef<'_, EntityDamageByEntityEvent>) {
         let Ok(damage) = event.get() else { return };
+        if damage.cancelled {
+            return;
+        }
         let world = &damage.target_world;
         let shooter = damage
             .shooter_uuid

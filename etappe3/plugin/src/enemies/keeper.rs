@@ -12,7 +12,7 @@ use combat_rules::{
     geometry::{Area, Point},
 };
 use pumpkin_plugin_api::{
-    LivingEntity, Player, Server,
+    LivingEntity, Server,
     common::Hand,
     world::{Entity, World},
 };
@@ -23,10 +23,11 @@ use super::{
     farewell::Farewell,
     fight::Fight,
     library::Library,
+    victims::Victim,
     warning::{Warning, find_leftovers},
 };
 use crate::{
-    convert::{can_be_hurt, player_entity_id, point, position},
+    convert::{point, position},
     fighters::Fighters,
 };
 
@@ -57,7 +58,7 @@ pub struct Watched {
 struct Moment<'a> {
     world: &'a World,
     fighters: &'a Fighters,
-    players: &'a [Player],
+    victims: &'a [Victim],
     now: Tick,
 }
 
@@ -106,9 +107,13 @@ impl Enemies {
             .map(|(id, _)| *id)
             .collect();
         for id in ids {
-            self.farewell.remove(world, vec![id]);
-            self.forget(world, id);
+            self.dismiss_one(world, id);
         }
+    }
+
+    pub fn dismiss_one(&self, world: &World, id: i32) {
+        self.farewell.remove(world, vec![id]);
+        self.forget(world, id);
     }
 
     pub fn is_being_hit(&self, id: i32) -> bool {
@@ -148,11 +153,12 @@ impl Enemies {
         if ids.is_empty() {
             return;
         }
-        let (players, targets) = find_targets(server, world);
+        let victims = Victim::find_all(server, world);
+        let targets: Vec<_> = victims.iter().map(|victim| victim.target).collect();
         let moment = Moment {
             world,
             fighters,
-            players: &players,
+            victims: &victims,
             now,
         };
         for id in ids {
@@ -233,13 +239,12 @@ impl Enemies {
                     return;
                 };
                 let hit = moment
-                    .players
+                    .victims
                     .iter()
-                    .filter(|player| victims.contains(&player_entity_id(player)));
-                for player in hit {
-                    moment
-                        .fighters
-                        .receive(player, &enemy, &attack, place, moment.now)
+                    .filter(|victim| victims.contains(&victim.target.id));
+                for victim in hit {
+                    victim
+                        .receive(moment.fighters, &enemy, &attack, place, moment.now)
                         .await;
                 }
             }
@@ -349,21 +354,4 @@ fn finish_strike(body: &Entity, attack: &Attack, areas: &[Area]) {
         let push = attack.lunge / BLOCKS_PER_PUSH;
         body.set_velocity((area.facing.x * push, LUNGE_LIFT, area.facing.z * push));
     }
-}
-
-fn find_targets(server: &Server, world: &World) -> (Vec<Player>, Vec<Target<i32>>) {
-    let world_name = world.get_name();
-    let players: Vec<Player> = server
-        .get_all_players()
-        .into_iter()
-        .filter(|player| player.get_world().get_name() == world_name && can_be_hurt(player))
-        .collect();
-    let targets = players
-        .iter()
-        .map(|player| Target {
-            id: player_entity_id(player),
-            position: point(player.get_position()),
-        })
-        .collect();
-    (players, targets)
 }

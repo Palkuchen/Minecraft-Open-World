@@ -17,6 +17,9 @@ const LOOKS: [(BossBarColor, NamedColor); 3] = [
 ];
 /// Fading in, staying and fading out, in ticks. The boss pauses about as long.
 const PHASE_TITLE_TIMES: (i32, i32, i32) = (3, 30, 7);
+/// Seamless from one second to the next.
+const BOSS_WARNING: &str = "Der Kreis führt zum Testboss. Wer dort stirbt, verliert seine Figur.";
+const COUNT_DOWN_TIMES: (i32, i32, i32) = (0, 25, 5);
 /// The times of Minecraft itself.
 const USUAL_TITLE_TIMES: (i32, i32, i32) = (10, 70, 20);
 
@@ -87,6 +90,31 @@ pub fn welcome(player: &Player, hint: &str) {
         "Mach dich bereit",
         NamedColor::Gold,
         hint,
+        USUAL_TITLE_TIMES,
+    );
+}
+
+pub fn warn_of_boss(player: &Player) {
+    let text = TextComponent::text(BOSS_WARNING).color_named(NamedColor::Gold);
+    player.send_system_message(text, false);
+}
+
+pub fn count_down(player: &Player, seconds: i64) {
+    announce(
+        player,
+        &format!("Bosskampf in {seconds}"),
+        NamedColor::Gold,
+        "Abbrechen: Kreis verlassen",
+        COUNT_DOWN_TIMES,
+    );
+}
+
+pub fn refuse(player: &Player, reason: &str) {
+    announce(
+        player,
+        "Noch nicht",
+        NamedColor::Gray,
+        reason,
         USUAL_TITLE_TIMES,
     );
 }

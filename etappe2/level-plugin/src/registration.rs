@@ -19,7 +19,8 @@ use crate::{
         combat::{AttackerLog, HitLog},
         death::{PlayerDeath, Respawn, StandInDeath},
         items::{ItemGuard, PacketGuard},
-        locked_world::LockedWorld,
+        locked_world::{LockedBlocks, LockedWorld},
+        peace::Peace,
         presence::{Gate, Join, Leave, Login},
         social::Chat,
         tick::{TickEnd, TickStart},
@@ -34,6 +35,8 @@ pub fn register(context: &Context, hub: &Arc<Hub>) {
     on::<PlayerJoinEvent, _>(context, Join(hub()));
     on::<PlayerLeaveEvent, _>(context, Leave(hub()));
     on::<PlayerMoveEvent, _>(context, Gate(hub()));
+    on::<PlayerInteractEntityEvent, _>(context, Peace(hub()));
+    on::<EntityDamageByEntityEvent, _>(context, Peace(hub()));
     on::<EntityDamageEvent, _>(context, HitLog(hub()));
     on::<EntityDamageByEntityEvent, _>(context, AttackerLog(hub()));
     on::<PlayerDeathEvent, _>(context, PlayerDeath(hub()));
@@ -51,6 +54,7 @@ pub fn register(context: &Context, hub: &Arc<Hub>) {
     on::<PlayerInteractEntityEvent, _>(context, ItemGuard(hub()));
     if hub().level.is_locked {
         lock_world(context);
+        on::<PlayerInteractEvent, _>(context, LockedBlocks(hub()));
     }
 }
 
@@ -59,7 +63,6 @@ fn lock_world(context: &Context) {
     on::<BlockPlaceEvent, _>(context, LockedWorld);
     on::<PlayerBucketEmptyEvent, _>(context, LockedWorld);
     on::<PlayerBucketFillEvent, _>(context, LockedWorld);
-    on::<PlayerInteractEvent, _>(context, LockedWorld);
 }
 
 /// The server always waits for the handler, because every one of them guards or records a state.

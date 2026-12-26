@@ -4,7 +4,7 @@ mod display;
 mod feedback;
 mod impact;
 mod roster;
-pub mod weapon_item;
+mod weapon_item;
 mod weapon_text;
 
 pub use armory::Armory;

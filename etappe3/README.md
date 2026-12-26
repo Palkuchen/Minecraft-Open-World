@@ -1,6 +1,6 @@
 # Kampfsystem
 
-Erster spielbarer Kern von Etappe 3: drei Waffen, zwei Fähigkeiten, drei normale Gegner. Permadeath ist hier aus, die Figur verliert beim Tod nichts. Ein Testboss in einem schlichten Raum prüft die Technik für Gruppen und Phasen.
+Erster spielbarer Kern von Etappe 3: drei Waffen, zwei Fähigkeiten, drei normale Gegner. Mit `/probe` ist Permadeath aus, die Figur verliert beim Tod nichts. Zusammen mit Figuren und Portal läuft alles auf dem [gemeinsamen Testserver](../etappe4/testserver/README.md). Ein Testboss in einem schlichten Raum prüft die Technik für Gruppen und Phasen.
 
 **Selbst ausprobieren:** [TESTEN.md](TESTEN.md), etwa 10 Minuten mit normalem Client. **Mit Freunden spielen:** [ZUGANG.md](ZUGANG.md).
 
@@ -46,6 +46,16 @@ Jeder zeigt Angriffe, die später beim Boss vorkommen. Wer alle drei kennt, hat 
 - **Phasenwechsel:** Der Boss hält 1,5 Sekunden inne und brüllt. Eine kurze Einblendung sagt, was jetzt neu ist.
 - **Rückzug:** vier Sekunden auf dem grünen Feld in der Ecke stehen. Wer ausweichen muss, verliert nur die Zeit, die er weg war. Die anderen kämpfen weiter.
 - **Ende:** Nach dem Sieg geht es von selbst zurück. Ist niemand mehr im Raum, verschwindet der Boss, und der nächste Versuch beginnt von vorn.
+
+## In einer größeren Welt
+
+Drei Einstellungen setzen Gegner und Boss an feste Orte, siehe [gemeinsamer Testserver](../etappe4/testserver/README.md). Ohne sie bleibt es bei `/probe`.
+
+| Umgebungsvariable des Plugins | Bedeutung |
+|---|---|
+| `ENCOUNTERS` | Gegner mit x und z, durch Semikolon getrennt, etwa `schlicklaeufer 62 26; tranwerfer 2 8` |
+| `BOSS_ENTRANCE` | Mittlerer Block eines Kreises. Wer darin stehen bleibt, kommt in den Bossraum. |
+| `BOSS_ROOM` | Mitte des Bodens im Bossraum, sonst `0 180 0`. Er braucht über 60 Blöcke Abstand zu allen Wegen, weil Gegner Höhenunterschiede nicht beachten. |
 
 ## Aufbau
 

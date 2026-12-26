@@ -120,6 +120,6 @@ Beim Server heißt ein Gegner wie seine Datei. Diese Marke genügt, damit das Pl
 
 ## Noch offen
 
-- Tod: Bei Etappe 2 anschließen. `Attack::name` und der Name des Gegners sind als Todesursache gedacht.
+- Die Todesursache nennt den Gegner, aber noch nicht den Angriff (`Attack::name`).
 - Unterbrechen von Angriffen und Schilde gibt es noch nicht.
 - Weitere Formen wie Ringe erst, wenn ein Entwurf sie braucht.

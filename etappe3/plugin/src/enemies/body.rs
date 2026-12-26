@@ -20,11 +20,23 @@ const HEALTH_PARTS: f32 = 10.0;
 
 /// Works like `/summon` with the tag of the enemy, so tests and players use the same way.
 pub async fn summon(server: &Server, library: &Library, key: &str, place: Point) -> bool {
+    summon_marked(server, library, key, place, None).await
+}
+
+/// The mark is another tag, by which the caller finds the enemy again.
+pub async fn summon_marked(
+    server: &Server,
+    library: &Library,
+    key: &str,
+    place: Point,
+    mark: Option<&str>,
+) -> bool {
     let Some(description) = library.find(key) else {
         return false;
     };
+    let mark = mark.map_or_else(String::new, |mark| format!(",\"{mark}\""));
     let command = format!(
-        "summon minecraft:{} {} {} {} {{Tags:[\"{ENEMY_TAG_PREFIX}{key}\"],IsBaby:0b}}",
+        "summon minecraft:{} {} {} {} {{Tags:[\"{ENEMY_TAG_PREFIX}{key}\"{mark}],IsBaby:0b}}",
         description.body, place.x, place.y, place.z
     );
     server

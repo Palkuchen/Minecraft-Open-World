@@ -16,7 +16,7 @@ use crate::convert::age_of_world;
 impl EventHandler<PlayerInteractEntityEvent> for Handler {
     async fn handle(&self, _server: Server, event: EventRef<'_, PlayerInteractEntityEvent>) {
         let Ok(mut attack) = event.get() else { return };
-        if !matches!(attack.action, EntityInteractionAction::Attack) {
+        if attack.cancelled || !matches!(attack.action, EntityInteractionAction::Attack) {
             return;
         }
         let now = age_of_world(&attack.player);

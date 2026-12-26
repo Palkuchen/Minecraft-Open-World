@@ -1,27 +1,21 @@
 //! Commands for trying out the combat. Only operators may use them, unless the server opens them to everyone.
 
-use std::{env, sync::Arc};
+use std::sync::Arc;
 
 use pumpkin_plugin_api::{
-    Context, Player, Server, TextComponent,
+    Context, Server, TextComponent,
     command::{Command, CommandError, CommandNode, CommandSender, ConsumedArgs},
     commands::CommandHandler,
     permission::{Permission, PermissionDefault, PermissionLevel},
 };
 
-use crate::{
-    Combat,
-    convert::point,
-    enemies::summon,
-    fighters::{Armory, weapon_item},
-};
+use crate::{Combat, convert::point, enemies::summon, fighters::Armory, settings};
 
 const COMMAND: &str = "probe";
 const PERMISSION: &str = "combat-plugin:probe";
 /// Set to `true` on servers where every player is an invited guest.
 const FOR_EVERYONE: &str = "PROBE_FOR_EVERYONE";
 const SPAWN_DISTANCE: f64 = 8.0;
-const FULL_FOOD: u8 = 20;
 /// Without a name, the command summons the first one.
 const NORMAL_ENEMIES: [&str; 3] = ["schlicklaeufer", "tranwerfer", "pollerknecht"];
 
@@ -65,7 +59,7 @@ pub async fn register(context: &Context, combat: &Arc<Combat>) -> Result<(), Str
 }
 
 fn who_may_probe() -> PermissionDefault {
-    if env::var(FOR_EVERYONE).is_ok_and(|value| value == "true") {
+    if settings::is_true(FOR_EVERYONE) {
         PermissionDefault::Allow
     } else {
         PermissionDefault::Op(PermissionLevel::Two)
@@ -85,16 +79,18 @@ impl CommandHandler for ProbeCommand {
         match self.step {
             Step::Arm => {
                 let slot = player.get_selected_slot();
-                self.arm(&player, &[(slot, Armory::KEYS[0])]).await;
+                self.combat
+                    .fighters
+                    .arm(&player, &[(slot, Armory::KEYS[0])])
+                    .await;
             }
             Step::ArmFully => {
-                let slots: Vec<_> = (0..).zip(Armory::KEYS).collect();
-                self.arm(&player, &slots).await;
+                self.combat.fighters.arm_fully(&player).await;
             }
             Step::EnterRoom => self
                 .combat
                 .room
-                .enter(&server, &self.combat, &player)
+                .enter_with_neighbours(&server, &self.combat, &player)
                 .await
                 .map_err(failed)?,
             Step::Summon(key) => {
@@ -106,19 +102,6 @@ impl CommandHandler for ProbeCommand {
             }
         }
         Ok(1)
-    }
-}
-
-impl ProbeCommand {
-    async fn arm(&self, player: &Player, weapons: &[(u8, &str)]) {
-        for (slot, key) in weapons {
-            if let Some(weapon) = self.combat.fighters.armory().find(key) {
-                let item = weapon_item::create(key, weapon).await;
-                player.set_inventory_item(*slot, Some(item)).await;
-            }
-        }
-        player.set_health(player.get_max_health());
-        player.set_food_level(FULL_FOOD).await;
     }
 }
 

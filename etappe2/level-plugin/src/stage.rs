@@ -2,9 +2,14 @@ use pumpkin_plugin_api::{
     GameRule, GameRuleValue, Result, Server,
     common::BlockPos,
     host::world::{BlockFlags, WorldSpawnLocation},
+    world::World,
 };
 
-use crate::level::{FLOOR_Y, GATE_HALF_WIDTH, GATE_HEIGHT, Level};
+use crate::{
+    chunks::chunk_at,
+    gate::{GATE_HEIGHT, Gate},
+    level::{Border, Level},
+};
 
 const FRAME_BLOCK: &str = "minecraft:smooth_quartz";
 /// The plugin takes the belongings of the dead itself and announces deaths on all levels.
@@ -24,41 +29,55 @@ pub async fn build(server: &Server, level: &Level) -> Result<()> {
     for (rule, value) in GAME_RULES {
         world.set_game_rule(rule, GameRuleValue::Bool(value));
     }
-    world.set_spawn_location(spawn_at_arrival(level));
-    let side = GATE_HALF_WIDTH + 1;
-    let top = FLOOR_Y + GATE_HEIGHT + 1;
-    for x in -side..=side {
-        for y in FLOOR_Y + 1..=top {
-            let is_side = x.abs() == side;
-            if !is_side && y != top {
-                continue;
-            }
-            let block = if is_side && y == top {
-                LIGHT_BLOCK
-            } else {
-                FRAME_BLOCK
-            };
-            let position = BlockPos {
-                x,
-                y,
-                z: level.gate_z,
-            };
-            world
-                .set_block_by_name(position, block.to_owned(), BlockFlags::NOTIFY_LISTENERS)
-                .await;
-        }
+    world.set_spawn_location(spawn_at_arrival(&level.gate));
+    if let Some(border) = &level.border {
+        draw_border(&world, border);
+    }
+    if level.gate.has_frame {
+        build_frame(&world, &level.gate).await;
     }
     Ok(())
 }
 
+fn draw_border(world: &World, &Border { x, z, size }: &Border) {
+    let border = world.get_world_border();
+    border.set_center(x, z);
+    border.set_size(size);
+}
+
+async fn build_frame(world: &World, gate: &Gate) {
+    let side = gate.half_width + 1;
+    for aside in -side..=side {
+        let BlockPos { x, z, .. } = gate.block(aside, 0);
+        let (chunk_x, chunk_z) = chunk_at(x.into(), z.into());
+        world.load_chunk(chunk_x, chunk_z, true).await;
+        for up in 0..=GATE_HEIGHT {
+            let (is_side, is_top) = (aside.abs() == side, up == GATE_HEIGHT);
+            let block = match (is_side, is_top) {
+                (true, true) => LIGHT_BLOCK,
+                (false, false) => continue,
+                _ => FRAME_BLOCK,
+            };
+            world
+                .set_block_by_name(
+                    gate.block(aside, up),
+                    block.to_owned(),
+                    BlockFlags::NOTIFY_LISTENERS,
+                )
+                .await;
+        }
+    }
+}
+
 /// Pumpkin sends the ground around the world spawn first. Arriving figures are moved to their
 /// place before the rest follows, so the spawn has to share their chunk or they sink in.
-fn spawn_at_arrival(level: &Level) -> WorldSpawnLocation {
+fn spawn_at_arrival(gate: &Gate) -> WorldSpawnLocation {
+    let (x, y, z) = gate.arrival;
     WorldSpawnLocation {
         pos: BlockPos {
-            x: 0,
-            y: FLOOR_Y + 1,
-            z: level.arrival_z.floor() as i32,
+            x: x.floor() as i32,
+            y: y.floor() as i32,
+            z: z.floor() as i32,
         },
         yaw: 0.0,
         pitch: 0.0,

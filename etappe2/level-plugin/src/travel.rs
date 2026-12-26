@@ -48,8 +48,8 @@ async fn turn_back(hub: &Hub, player: &Player, account: &str) {
         tracing::warn!("figure {figure} stays frozen: {error}");
         return;
     }
-    let (x, _, _) = player.get_position();
-    let spot = hub.level.gate_spot(x, player.get_yaw(), player.get_pitch());
+    let gate = &hub.level.gate;
+    let spot = gate.arrival_spot(gate.offset_of(player), player.get_yaw(), player.get_pitch());
     place(player, &spot).await;
     if let Some(resident) = hub.roster.lock().residents.get_mut(account) {
         resident.phase = Phase::Active;

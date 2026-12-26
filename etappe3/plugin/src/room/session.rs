@@ -3,11 +3,13 @@ use std::{collections::HashMap, sync::Arc};
 use combat_rules::{Tick, enemy::Description, retreat::Retreat};
 use pumpkin_plugin_api::common::Position;
 
-use super::{display::Display, plan};
+use super::{display::Display, plan::Plan};
 use crate::{convert::point, enemies::Watched};
 
 /// Four seconds, as long as one or two attacks of the boss.
 const RETREAT_TIME: Tick = 80;
+/// A stand-in appears a moment after its player is gone.
+const STAND_IN_DELAY: Tick = 20;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stage {
@@ -24,6 +26,9 @@ struct Member {
     /// Where they came from and go back to.
     origin: Position,
     retreat: Retreat,
+    last_seen: Tick,
+    /// The connection broke, and only the stand-in is here.
+    is_away: bool,
 }
 
 /// One fight in the room, from entering to leaving.
@@ -58,7 +63,15 @@ impl Session {
 
     pub fn admit(&mut self, player: String, origin: Position, now: Tick) {
         let retreat = Retreat::new(now, RETREAT_TIME);
-        self.members.insert(player, Member { origin, retreat });
+        self.members.insert(
+            player,
+            Member {
+                origin,
+                retreat,
+                last_seen: now,
+                is_away: false,
+            },
+        );
     }
 
     pub const fn has_seen_boss(&self) -> bool {
@@ -69,14 +82,41 @@ impl Session {
         self.members.is_empty()
     }
 
-    /// Players who are no longer on the server have left the fight.
-    pub fn keep_only(&mut self, online: &[String]) {
-        self.members.retain(|member, _| online.contains(member));
+    /// Players who are neither online nor have a stand-in have left the fight.
+    pub fn count_present(&mut self, online: &[String], stand_ins: &[String], now: Tick) {
+        self.members.retain(|name, member| {
+            let is_online = online.contains(name);
+            member.is_away |= !is_online;
+            if is_online || stand_ins.contains(name) {
+                member.last_seen = now;
+            }
+            now - member.last_seen <= STAND_IN_DELAY
+        });
+    }
+
+    /// Lets somebody in who came back or never left properly. Returns whether they were missing.
+    pub fn readmit(
+        &mut self,
+        player: String,
+        way_out: impl FnOnce() -> Position,
+        now: Tick,
+    ) -> bool {
+        if matches!(self.stage, Stage::Leaving(_)) {
+            return false;
+        }
+        match self.members.get_mut(&player) {
+            Some(member) => std::mem::take(&mut member.is_away),
+            None => {
+                self.admit(player, way_out(), now);
+                true
+            }
+        }
     }
 
     /// Returns nothing for players who do not take part.
     pub fn follow(
         &mut self,
+        plan: &Plan,
         player: &str,
         place: Position,
         is_alive: bool,
@@ -84,10 +124,10 @@ impl Session {
     ) -> Option<Step> {
         let member = self.members.get_mut(player)?;
         let place = point(place);
-        let step = if !is_alive || !plan::contains(place) {
+        let step = if !is_alive || !plan.contains(place) {
             Step::Gone
         } else {
-            member.retreat.update(now, plan::is_at_exit(place));
+            member.retreat.update(now, plan.is_at_exit(place));
             let is_over = matches!(self.stage, Stage::Leaving(at) if now >= at);
             if is_over || member.retreat.is_done() {
                 Step::GoesBack(member.origin)

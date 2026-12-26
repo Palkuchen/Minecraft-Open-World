@@ -42,7 +42,7 @@ pub enum Place {
         pitch: f32,
     },
     Gate {
-        offset_x: f64,
+        offset: f64,
         yaw: f32,
         pitch: f32,
     },

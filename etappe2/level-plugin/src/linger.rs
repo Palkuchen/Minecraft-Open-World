@@ -3,6 +3,7 @@
 use std::{collections::HashSet, sync::Arc};
 
 use figures::state::{FigureState, Place};
+use plugin_messages::stand_in_tag;
 use pumpkin_plugin_api::{
     EntityType, Player, TextComponent,
     world::{Entity, EquipmentSlot, World},
@@ -37,6 +38,7 @@ pub async fn replace_player(hub: &Hub, player: &Player, account: &str) {
     stand_in.set_rotation(player.get_yaw(), player.get_pitch());
     stand_in.set_custom_name(TextComponent::text(&name));
     stand_in.set_custom_name_visible(true);
+    stand_in.add_scoreboard_tag(&stand_in_tag(account));
     dress(&stand_in, &state).await;
     let id = stand_in.get_id().cast_signed();
     if let Some(Resident {

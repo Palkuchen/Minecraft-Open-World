@@ -1,3 +1,4 @@
+use plugin_messages::ToLevel;
 use pumpkin_plugin_api::{
     Server,
     events::{EventHandler, EventRef, PlayerInteractEvent},
@@ -5,7 +6,10 @@ use pumpkin_plugin_api::{
 };
 
 use super::Handler;
-use crate::convert::age_of_world;
+use crate::{
+    convert::{age_of_world, player_entity_id},
+    level_link,
+};
 
 /// Right click while sneaking, at the air, a block or an enemy. The client reports all of them
 /// as the use of the held item.
@@ -30,7 +34,10 @@ impl EventHandler<PlayerInteractEvent> for Handler {
         }
         if let Some((area, surge)) = self.0.fighters.surge(&click.player, now) {
             let world = click.player.get_world();
-            self.0.enemies.receive_surge(&world, &area, &surge).await;
+            if self.0.enemies.receive_surge(&world, &area, &surge).await {
+                let fighter = player_entity_id(&click.player);
+                level_link::tell(ToLevel::Fought { fighter }).await;
+            }
         }
         click.cancelled = true;
         let _ = event.set(click);

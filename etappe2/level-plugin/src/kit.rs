@@ -1,9 +1,12 @@
-//! What a new figure starts with. The odd values help tests to recognise every lost or changed one.
+//! What a new figure starts with.
 
 use figures::death::Heritage;
-use pumpkin_plugin_api::{Enchantment, ItemStack, ItemStackExt, Player, TextComponent};
+use plugin_messages::{COMBAT_PLUGIN, ToCombat, encode};
+use pumpkin_plugin_api::{
+    Enchantment, ItemStack, ItemStackExt, Player, TextComponent, ipc::send_ipc_message,
+};
 
-use crate::convert::restore::restore_item;
+use crate::{convert::restore::restore_item, level::Kit};
 
 const HEALTH: f32 = 20.0;
 /// Below the level at which natural healing starts.
@@ -17,8 +20,39 @@ const SHIELD_SLOT: u8 = 40;
 const SWORD_DAMAGE: i32 = 7;
 const SHARPNESS: u32 = 2;
 const BREAD_COUNT: u8 = 5;
+const FULL_FOOD: u8 = 20;
+/// Food is the only way to heal, and a dead figure is lost for good.
+const PROVISIONS: u8 = 16;
 
-pub async fn equip(player: &Player, figure: i64, tokens: u8, heritage: &Heritage) {
+pub async fn equip(player: &Player, account: &str, figure: i64, kit: Kit, heritage: &Heritage) {
+    player.set_health(HEALTH);
+    match kit {
+        Kit::Test { tokens } => equip_for_test(player, figure, tokens).await,
+        Kit::Combat => equip_for_combat(player, account).await,
+    }
+    for entry in &heritage.storage {
+        player
+            .set_ender_chest_item(entry.slot, restore_item(&entry.item))
+            .await;
+    }
+    player.send_health();
+}
+
+async fn equip_for_combat(player: &Player, account: &str) {
+    player
+        .set_inventory_item(BREAD_SLOT, Some(ItemStack::of("bread", PROVISIONS)))
+        .await;
+    player.set_food_level(FULL_FOOD).await;
+    let arm = ToCombat::Arm {
+        account: account.to_owned(),
+    };
+    let answer = send_ipc_message(COMBAT_PLUGIN.to_owned(), encode(&arm)).await;
+    if !matches!(answer, Ok(Ok(_))) {
+        tracing::error!("{account} begins without weapons: {answer:?}");
+    }
+}
+
+async fn equip_for_test(player: &Player, figure: i64, tokens: u8) {
     let sword = ItemStack::of("iron_sword", 1);
     sword.set_damage(SWORD_DAMAGE).await;
     sword
@@ -36,15 +70,8 @@ pub async fn equip(player: &Player, figure: i64, tokens: u8, heritage: &Heritage
     for (slot, item) in items {
         player.set_inventory_item(slot, Some(item)).await;
     }
-    for entry in &heritage.storage {
-        player
-            .set_ender_chest_item(entry.slot, restore_item(&entry.item))
-            .await;
-    }
-    player.set_health(HEALTH);
     player.set_food_level(FOOD).await;
     player.set_experience_level(EXPERIENCE_LEVEL).await;
-    player.send_health();
 }
 
 /// Exists only once in all levels, so a test can find every lost or doubled one.
