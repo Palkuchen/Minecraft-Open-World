@@ -11,7 +11,7 @@ use tokio::task::LocalSet;
 
 use crate::{report::Report, scenario::ScenarioOptions};
 
-const USAGE: &str = "usage: etappe1-bots <combat|portal|load|raid|place|enemy|enemy-stage|duel|foes|weapons|boss|room|remains|access> [--pumpkin PATH] [--plugin PATH] [--combat-plugin PATH] [--run-dir PATH] \
+const USAGE: &str = "usage: etappe1-bots <combat|portal|load|raid|place|enemy|enemy-stage|duel|foes|weapons|boss|room|remains|access|journey|guests> [--pumpkin PATH] [--plugin PATH] [--combat-plugin PATH] [--run-dir PATH] [--runtime PATH] \
 [--address HOST:PORT] [--name NAME] [--bots N] [--group N] [--mobs N] [--seconds N] [--rounds N] [--swap-seconds N] [--arena FILE]";
 
 #[tokio::main]
@@ -51,6 +51,7 @@ fn parse_options(mut args: impl Iterator<Item = String>) -> Result<ScenarioOptio
             "--plugin" => options.plugin = PathBuf::from(value),
             "--combat-plugin" => options.combat_plugin = PathBuf::from(value),
             "--run-dir" => options.run_dir = PathBuf::from(value),
+            "--runtime" => options.runtime = PathBuf::from(value),
             "--address" => options.address = value,
             "--name" => options.name = value,
             "--bots" => options.bots = value.parse()?,

@@ -60,6 +60,16 @@ profile_by_name_url = "http://{address}/profile/{{username}}"
         )
     }
 
+    /** Where Velocity asks about a login. */
+    pub fn session_url(&self) -> String {
+        format!("http://{}/session", self.address)
+    }
+
+    /** Where an invitation asks for the number of an account. */
+    pub fn profile_url(&self) -> String {
+        format!("http://{}/profile", self.address)
+    }
+
     pub fn shut_down(self) {
         self.task.abort();
     }
@@ -70,15 +80,11 @@ async fn answer(mut stream: TcpStream, logins: &Mutex<HashMap<String, Login>>) -
     let length = stream.read(&mut request).await?;
     let request = String::from_utf8_lossy(&request[..length]);
     let path = request.split(' ').nth(1).unwrap_or_default();
-    let mut parts = path.trim_start_matches('/').split('/');
-    let (question, name) = (
-        parts.next().unwrap_or_default(),
-        parts.next().unwrap_or_default(),
-    );
+    let (question, name) = question_in(path);
     let login = logins.lock().get(name).copied();
     let is_known = match question {
         "profile" => login.is_some(),
-        "join" => login == Some(Login::Genuine),
+        "join" | "session" => login == Some(Login::Genuine),
         _ => false,
     };
     let response = if is_known {
@@ -88,6 +94,15 @@ async fn answer(mut stream: TcpStream, logins: &Mutex<HashMap<String, Login>>) -
     };
     stream.write_all(response.as_bytes()).await?;
     Ok(())
+}
+
+/** Pumpkin asks for `/join/NAME`, Velocity for `/session?username=NAME&serverId=...`. */
+fn question_in(path: &str) -> (&str, &str) {
+    let path = path.trim_start_matches('/');
+    match path.split_once("?username=") {
+        Some((question, rest)) => (question, rest.split('&').next().unwrap_or_default()),
+        None => path.split_once('/').unwrap_or((path, "")),
+    }
 }
 
 fn profile(name: &str) -> String {
