@@ -1,9 +1,13 @@
 //! Enemies that wait at fixed places of a level and come back a while after they were beaten.
 
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::atomic::{AtomicI64, Ordering};
 
 use combat_rules::{Tick, geometry::Point};
-use pumpkin_plugin_api::{Server, world::World};
+use plugin_chunks::chunk_at;
+use pumpkin_plugin_api::{
+    Server,
+    world::{Entity, World},
+};
 
 use super::{Enemies, body::summon_marked, victims::Victim};
 use crate::{convert::entity_id, settings};
@@ -11,7 +15,8 @@ use crate::{convert::entity_id, settings};
 /// Entries like `schlicklaeufer 62 26`, separated by semicolons.
 const SETTING: &str = "ENCOUNTERS";
 const SEPARATOR: char = ';';
-const CHECK_INTERVAL: Tick = 20;
+/// Dead bodies lie around for 20 ticks, so none of them is missed.
+const CHECK_INTERVAL: Tick = 10;
 const REST_TIME: Tick = 1200;
 /// Nobody should see an enemy appear out of nothing right in front of them.
 const NEAREST: f64 = 16.0;
@@ -27,15 +32,8 @@ struct Encounter {
     x: i32,
     z: i32,
     tag: String,
-    state: Mutex<State>,
-}
-
-#[derive(Clone, Copy)]
-enum State {
-    /// The enemy comes when somebody gets near, but not before this tick.
-    Waiting(Tick),
-    /// The enemy with this id is there.
-    Present(i32),
+    /// The enemy does not come before this tick.
+    rests_until: AtomicI64,
 }
 
 impl Encounters {
@@ -67,9 +65,10 @@ impl Encounters {
             .iter()
             .map(|victim| victim.target.position)
             .collect();
+        let entities = world.get_entities();
         for encounter in &self.0 {
             encounter
-                .update(server, &world, enemies, &victims, now)
+                .update(server, &world, enemies, &entities, &victims, now)
                 .await;
         }
     }
@@ -89,15 +88,18 @@ impl Encounter {
             x,
             z,
             tag: format!("encounter.{number}"),
-            state: Mutex::new(State::Waiting(0)),
+            rests_until: AtomicI64::default(),
         })
     }
 
+    /// An enemy without a body was not beaten: Pumpkin puts it away with its chunk, and not every
+    /// one comes back from there.
     async fn update(
         &self,
         server: &Server,
         world: &World,
         enemies: &Enemies,
+        entities: &[Entity],
         victims: &[Point],
         now: Tick,
     ) {
@@ -110,53 +112,45 @@ impl Encounter {
             .iter()
             .map(|victim| victim.horizontal_distance(place))
             .fold(f64::INFINITY, f64::min);
-        let state = *self.state();
-        match state {
-            State::Present(id) => {
-                let is_there = world
-                    .get_entity_by_id(id)
-                    .is_some_and(|entity| !entity.is_dead());
-                if !is_there {
-                    *self.state() = State::Waiting(now + REST_TIME);
-                } else if nearest > FORGOTTEN {
-                    enemies.dismiss_one(world, id);
-                    *self.state() = State::Waiting(now);
-                }
-            }
-            State::Waiting(until) if now >= until && nearest <= FURTHEST => {
-                if self.recognise(world) || nearest < NEAREST {
-                    return;
-                }
-                let height = world.get_motion_blocking_height(self.x, self.z);
-                let place = Point::new(place.x, f64::from(height + 1), place.z);
-                summon_marked(
-                    server,
-                    enemies.library(),
-                    &self.enemy,
-                    place,
-                    Some(&self.tag),
-                )
-                .await;
-                self.recognise(world);
-            }
-            State::Waiting(_) => {}
-        }
-    }
-
-    /// The enemy may already be there, for example since the last check.
-    fn recognise(&self, world: &World) -> bool {
-        let known = world
-            .get_entities()
+        let bodies = entities
             .iter()
-            .find(|entity| entity.has_scoreboard_tag(&self.tag) && !entity.is_dead())
-            .map(entity_id);
-        if let Some(id) = known {
-            *self.state() = State::Present(id);
+            .filter(|entity| entity.has_scoreboard_tag(&self.tag));
+        let (alive, gone): (Vec<_>, Vec<_>) = bodies.partition(|entity| !entity.is_dead());
+        if !alive.is_empty() {
+            let wanted = usize::from(nearest <= FORGOTTEN);
+            for surplus in alive.into_iter().skip(wanted) {
+                enemies.dismiss_one(world, entity_id(surplus));
+            }
+        } else if gone.into_iter().any(has_no_health) {
+            self.rests_until.store(now + REST_TIME, Ordering::Release);
+        } else if now >= self.rests_until.load(Ordering::Acquire)
+            && (NEAREST..=FURTHEST).contains(&nearest)
+        {
+            self.appear(server, world, enemies, place).await;
         }
-        known.is_some()
     }
 
-    fn state(&self) -> MutexGuard<'_, State> {
-        self.state.lock().unwrap_or_else(PoisonError::into_inner)
+    async fn appear(&self, server: &Server, world: &World, enemies: &Enemies, place: Point) {
+        let (chunk_x, chunk_z) = chunk_at(self.x, self.z);
+        // The height of land that is not there yet is the bottom of the world.
+        if !world.is_chunk_loaded(chunk_x, chunk_z) {
+            return;
+        }
+        let height = world.get_motion_blocking_height(self.x, self.z);
+        let place = Point::new(place.x, f64::from(height + 1), place.z);
+        summon_marked(
+            server,
+            enemies.library(),
+            &self.enemy,
+            place,
+            Some(&self.tag),
+        )
+        .await;
     }
+}
+
+/// Pumpkin also calls a body dead that it just puts away.
+fn has_no_health(body: &Entity) -> bool {
+    body.as_living()
+        .is_some_and(|living| living.get_health() <= 0.0)
 }
