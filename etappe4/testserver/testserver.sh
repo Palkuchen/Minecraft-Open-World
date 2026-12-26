@@ -2,6 +2,7 @@
 # Town, second level, combat and permadeath on one server.
 source "$(dirname "${BASH_SOURCE[0]}")/scripts/common.sh"
 source "$TESTSERVER_DIR/scripts/guests.sh"
+source "$REPO_DIR/etappe2/scripts/lifecycle.sh"
 
 readonly USAGE="usage: testserver.sh start [--guests] | stop | status | reset
        testserver.sh guests | invite NAME... | uninvite NAME...
@@ -39,12 +40,15 @@ start() {
             exit 1
         fi
     done
+    launch watchdog "$RUNTIME_DIR" /dev/null "$TESTSERVER_DIR/scripts/watchdog.sh"
     echo "$LISTEN:$PROXY_PORT, invited players only: $GUESTS_ONLY" > "$MODE_FILE"
     echo "Ready on $(cat "$MODE_FILE")"
 }
 
 stop() {
     local name
+    # First, or it would start the levels again.
+    end watchdog TERM
     for name in "${STOP_ORDER[@]}"; do
         "$TESTSERVER_DIR/scripts/service.sh" stop "$name"
     done
@@ -52,7 +56,7 @@ stop() {
 
 status() {
     local name
-    for name in "${SERVICES[@]}"; do
+    for name in "${SERVICES[@]}" watchdog; do
         if is_running "$name"; then echo "$name: running"; else echo "$name: stopped"; fi
     done
     ! is_running proxy || cat "$MODE_FILE"

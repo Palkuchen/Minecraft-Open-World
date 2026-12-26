@@ -19,6 +19,7 @@ readonly FILES=(
     etappe4/testserver/scripts/common.sh
     etappe4/testserver/scripts/guests.sh
     etappe4/testserver/scripts/service.sh
+    etappe4/testserver/scripts/watchdog.sh
     etappe4/testserver/testserver.sh
     target/release/keeper
 )

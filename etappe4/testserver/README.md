@@ -52,6 +52,12 @@ Beide Arten zu starten teilen sich Figuren und Gästeliste. Dieselbe Person hat 
 
 Bei einer glibc vor 2.38 ersetzt ein Startskript das Programm `tools/pumpkin/target/release/pumpkin`, wie dort unter „Ältere glibc“ beschrieben.
 
+## Wenn eine Ebene stehen bleibt
+
+Beim Prüfen blieb Ebene B einmal ohne Fehlermeldung stehen: Die Zeit lief nicht weiter, niemand konnte mehr etwas tun. Die Ursache ist offen. Der Stillstand ließ sich danach nicht wiederholen, weder im Zeitraffer ohne Spieler (umgerechnet fast sechs Stunden) noch mit Bots an derselben Stelle.
+
+Deshalb läuft `scripts/watchdog.sh` mit. Steht die Zeit einer Ebene rund eine halbe Minute oder ist die Ebene abgestürzt, startet er sie neu. Spieler dort müssen neu beitreten und haben den zuletzt gespeicherten Stand. Was er getan hat, steht in `logs/watchdog.log`. Taucht dort etwas auf, bitte zusammen mit dem Log der Ebene aufheben.
+
 ## Aufbau
 
 Proxy, Figurendienst und beide Ebenen sind eigene Programme. Auf jeder Ebene laufen zwei Plugins, die auch einzeln funktionieren: `level-plugin` für Figuren und Portal, `combat-plugin` für den Kampf. Was sie sich gegenseitig mitteilen, steht in [`plugin-messages`](../plugin-messages/src/lib.rs):
